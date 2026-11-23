@@ -122,6 +122,49 @@ Entries are append-only. Corrections are added as new entries that reference the
 - [ ] **Teammate B — Yelzhan** — signature: ______; date: ______
 - **Team G0 status:** Open. Both teammates' sign-offs are required to pass G0.
 
+## 2026-11-24 — G0 approval record (supersedes the status lines of the two G0 entries above)
+- **Type:** decision record. The earlier entries are left unchanged; this entry records the current status.
+- **Decisions covered (all six G0 items, IMPLEMENTATION_PLAN §1.1):**
+  1. ADR-002 Amendment 1 — Tier 1 is the finals deliverable; Tier 2 optional;
+  2. ADR-009 — modular Python architecture;
+  3. ADR-010 — Python 3.11, pytest, Ruff, NumPy, pandas, Streamlit;
+  4. ADR-012 — private GitHub repository, feature branches, pull requests, GitHub Actions;
+  5. ADR-013 — staged gates, protected evidence and rehearsal period;
+  6. U-13 — pip with a fully pinned `requirements-lock.txt`.
+- **Teammate A — Sanzhar: DIRECT approval of all six items, including ADR-013.**
+  - Provenance: stated by Sanzhar (project owner) in a written instruction to the documentation assistant, recorded 2026-11-24.
+  - This extends his 2026-11-23 approval, which did not list ADR-013.
+- **Teammate B — Yelzhan: REPORTED agreement — SECONDHAND.**
+  - Provenance: Sanzhar reported, in the same 2026-11-24 instruction, that Yelzhan agreed to all G0 decisions.
+  - **No direct statement, signature or written confirmation from Yelzhan is recorded in this repository.**
+  - The date and channel of Yelzhan's agreement are not recorded.
+- **G0 status: PROVISIONAL.**
+  - The 2026-11-23 rule requires both teammates' sign-off. One is direct; one is secondhand.
+  - **Full PASS requires Yelzhan's direct confirmation**, by any one of:
+    - his own signature line added below (via his own commit or PR);
+    - a GitHub PR approval of this entry from his account;
+    - a written message from him, quoted here with its date and channel.
+- **Sign-off lines:**
+  - [x] Sanzhar — direct — 2026-11-24
+  - [ ] Yelzhan — direct confirmation: ______ date: ______ channel: ______
+- **When Yelzhan confirms directly:** change "provisional" to "Accepted (G0, <date>)" in ADR-002 (Amendment 1), ADR-009, ADR-010, ADR-012, ADR-013, U-13 and IMPLEMENTATION_PLAN §1, in a separate commit.
+
+## 2026-11-24 — G0 PASS (appended; the entries above are unchanged)
+- **Type:** gate decision.
+- **Approval policy:** IMPLEMENTATION_PLAN §1.2 (added 2026-11-24) now accepts **documented verbal approval** alongside written approval, labelled separately.
+- **Decisions approved (all six G0 items):** ADR-002 Amendment 1, ADR-009, ADR-010, ADR-012, ADR-013, U-13.
+- **Sanzhar — WRITTEN approval (direct).** Given in his written instructions on 2026-11-23 (items other than ADR-013) and 2026-11-24 (all six items, including ADR-013); see the two entries above.
+- **Yelzhan — VERBAL approval, as reported by Sanzhar.**
+  - Channel: phone call between Sanzhar and Yelzhan.
+  - Items: all six G0 decisions.
+  - Date of the call: **not specified**.
+  - Reported by: Sanzhar, in writing, on **2026-11-24** (reporting date).
+  - **No written signature or written message from Yelzhan exists.** This record is a report of a verbal approval, not a signature.
+- **G0 status: PASS (2026-11-24)** under the policy in §1.2.
+  - This supersedes the "Open" status of the 2026-11-23 entry and the "PROVISIONAL" status of the earlier 2026-11-24 entry.
+  - Both of those entries are kept as history.
+- **Optional follow-up:** if Yelzhan later confirms in writing, append a new entry. The gate result does not change.
+
 ## Held-out evaluation log
 *Every held-out attempt recorded in `results/<suite>/test/ATTEMPTS.jsonl` is mirrored here: attempt ID, date, protocol version, outcome, deviation ID if any. **No attempts yet.***
 
@@ -140,7 +183,7 @@ Entries are append-only. Corrections are added as new entries that reference the
 | U-10 | Tier 2 parameter ranges and whether any can be sourced from verified concept literature (only relevant if G3 is considered) | G3, M7 (optional) | R-3 |
 | U-11 | Whether demo script / Q&A live in the repository | M6 | Team |
 | U-12 | Licence, and judge access to the code (private repository proposed in ADR-012) | Before any external sharing; not a G0 item | Team |
-| U-13 | **Proposed for G0 (not yet approved):** Python 3.11; pip with a fully pinned `requirements-lock.txt` (ADR-010) | G0 | Both teammates |
+| U-13 | **Decided — G0 PASS (2026-11-24):** Python 3.11; pip with a fully pinned `requirements-lock.txt` (ADR-010) | G0 (closed) | Both teammates |
 | U-14 | Whether ADR-001 should be marked "superseded in part by ADR-002" | Docs hygiene | Team |
 | U-15 | Length P of the protected evidence-and-rehearsal period (proposed ≥ 3 wd) | G1 | Team |
 | U-16 | Anti-windup method (back-calculation proposed; conditional integration as alternative), the Tt rule and the derivative-filter constant | G1 (needed by M2-T5) | Developer |

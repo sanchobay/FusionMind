@@ -28,7 +28,7 @@
 - References listed in `docs/RESEARCH_LOG.md` are **unverified candidates** until marked "Verified".
 
 ## Start (V0.1 legacy demo)
-Use Python 3.11 for the preliminary M1 setup. Full team sign-off on G0 is pending. Run the commands from the repository root.
+Use Python 3.11 for the preliminary M1 setup. G0 passed on 2026-11-24: Sanzhar approved in writing; Yelzhan approved verbally by phone, as reported by Sanzhar (approval policy: docs/IMPLEMENTATION_PLAN.md §1.2). Run the commands from the repository root.
 
 ### Install from the lock
 
