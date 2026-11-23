@@ -27,6 +27,13 @@ def simulate(target: float, disturbance: bool = False, steps: int = 80) -> pd.Da
         command = clamp(setpoint + kp * (setpoint - response))
         perturbation = -1.7 if disturbance and 30 <= step < 44 else 0.0
         response = clamp(response + alpha * (command - response) + perturbation)
-        records.append({"step": step, "target": setpoint, "response": response,
-                        "command": command, "disturbance": perturbation})
+        records.append(
+            {
+                "step": step,
+                "target": setpoint,
+                "response": response,
+                "command": command,
+                "disturbance": perturbation,
+            }
+        )
     return pd.DataFrame.from_records(records)

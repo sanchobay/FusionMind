@@ -195,3 +195,11 @@ Entries are append-only. Corrections are added as new entries that reference the
 - Observation (with file path):
 - Interpretation:
 - Limitation:
+
+## 2026-11-24 (Asia/Almaty) — M1 engineering verification
+
+- **Environment:** macOS 26.6.2 (ARM64), CPython 3.11.18, pip 26.2.2, NumPy 2.4.6, pandas 3.1.1, Streamlit 1.67.0, pytest 9.2.0, and Ruff 0.17.6.
+- **Offline installation:** downloaded the macOS wheels and the pinned setuptools 80.9.0 build backend ahead of time. Installed the lock and the editable package in a fresh venv with `--no-index --find-links` and the pip cache disabled. The macOS sandbox rejected a test connection outside loopback. The constrained editable `[dev]` install, `pip check`, wheel build, and import from outside the checkout all passed.
+- **Offline launch:** with the same network policy, the headless Streamlit server bound to `127.0.0.1`. The health endpoint and app root returned HTTP 200, and Streamlit AppTest rendered three metrics without exceptions. The project configuration disables telemetry. Launching an installed environment uses no wheelhouse.
+- **Compatibility:** T-LEG-01..04 passed. Ruff lint and formatting checks passed. All 42 golden cases matched the original Git blob and current `simulate` output exactly. The full SHA-256 and fixture provenance are recorded in `tests/data/README.md`.
+- **CI and platform checks:** actionlint 1.7.7 accepted the PR, main-push, and manual trigger configuration. All 40 CPython 3.11 Windows x64 wheels and their active dependency metadata matched the lock in the local metadata check. Hosted macOS and Windows jobs and native Windows offline installation remain unverified.
