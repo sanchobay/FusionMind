@@ -1,14 +1,157 @@
 # Test Plan
-1. Unit test: repeat identical inputs and compare outputs.
-2. Boundary test: all normalized response values remain in [0, 100].
-3. Disturbance test: toggling disturbance produces a different response in the affected interval.
-4. UI smoke test: app opens, sliders work, CSV downloads.
-5. Research verification: all chart labels match actual modeled variables and units.
-6. Scientific integrity: any empirical statement links to evidence and limitations.
-7. Demo rehearsal: run offline with local dependencies installed.
+**Version:** 0.5 | **Date:** 2026-11-23 | **Status:** Draft — tests specified; **none of the new tests are implemented yet**
 
-## Proposed evaluation metrics for later comparative study
-- Mean absolute tracking error over the full time horizon.
-- Maximum overshoot and response stabilization time, where applicable.
-- Input variation / control effort (normalized proxy; **not** real energy use).
-- Repeatability, stress-case behavior and reported failure cases.
+*FusionMind — a reduced-order, fusion-propulsion-inspired control and optimization study.*
+
+## 1. Principles
+- Every PRD requirement maps to at least one test ID. **Every test ID has a milestone.**
+- Tests check closed-form expectations wherever possible.
+- Tests are deterministic. Tolerances are stated per test; rtol means `|a − b| ≤ rtol·|b|`.
+- ⚙ = automated in CI (macOS + Windows). ✋ = manual, recorded in the PR or the research log.
+- **Conventions under test** are those in TRD §3:
+  - t_k = k·dt;
+  - trace row k holds pre-update values;
+  - zero-order hold on the command and the disturbance;
+  - update order per TRD §3.5.
+- **A test only involves controllers that exist at its milestone:**
+  - M2–M3: `legacy_ffp`, `pid_fixed`, and PID with explicit gains;
+  - from M4: also B1, B2, C, C_nom.
+
+## 2. Legacy tests (existing; migrated to pytest in M1)
+| ID | Test | Status | Milestone |
+|---|---|---|---|
+| T-LEG-01 | Identical inputs → identical DataFrame | Passing (4/4 run on 2026-11-23, Python 3.9.6 venv) | existing; M1 migration |
+| T-LEG-02 | Response and command within [0, 100] | Passing | existing; M1 |
+| T-LEG-03 | Disturbance changes the response somewhere (weak; superseded by T-MOD-04) | Passing | existing; M1 |
+| T-LEG-04 | Invalid target / steps → `ValueError` | Passing | existing; M1 |
+
+## 3. Reproducibility and pairing (T-REP)
+| ID | Test | Pass condition | Milestone |
+|---|---|---|---|
+| T-REP-01 ⚙ | Same `EpisodeInputs` + controller → same trace | All arrays bit-equal | M2 |
+| T-REP-02 ⚙ | Dev-split suite evaluated twice in fresh processes | `episodes.csv` and `summary.json` SHA-256 identical | M3 |
+| T-REP-03 ⚙ | Sampled-parameter columns identical across controllers, per key | Equal | M3 |
+| T-REP-04 ⚙ | Figures regenerated from a `run_id` | Identical data tables | M6 |
+| T-REP-05 ⚙ | Cross-OS metric agreement | rtol ≤ 1e-12 | M3 |
+| T-REP-06 ⚙ | Global `random` / `numpy.random` state advanced before a run | Trace unchanged | M2 |
+| T-REP-07 ⚙ | **Paired inputs:** for every key, `EpisodeInputs.sha256` is identical for every controller available at the milestone; the trace columns `w` and `v` equal `EpisodeInputs.disturbance` and `.meas_noise` | Equal | M2 (legacy_ffp, pid_fixed); re-run at M4 including B1/B2/C/C_nom |
+| T-REP-08 ⚙ | **Stream independence:** changing the noise level leaves the params and disturbance arrays unchanged; changing the disturbance profile leaves the params and noise unchanged | Bit-equal | M2 |
+| T-REP-09 ⚙ | Controllers consume no plant-stream random numbers | Draw counts independent of the controller | M2 |
+| T-REP-10 ⚙ | **Array immutability:** writing to any `EpisodeInputs` array or finished trace array raises `ValueError`; mutating the caller's source array after construction does not change `EpisodeInputs`; recomputed `sha256` equals the stored value | Pass | M2 |
+
+## 4. Model and simulation contracts (T-MOD; optional Tier 2: T-PHY)
+### 4.0 Test fixtures and preconditions
+**Fixture F0** (the default for T-MOD / T-CTL):
+- surrogate plant with K = 1, d = 0, α ∈ (0, 1);
+- no state bounds;
+- v ≡ 0, w ≡ 0;
+- actuator limits wide enough that **no saturation occurs** — each test asserts `sat ≡ False` unless saturation is the subject;
+- x0 = r[0];
+- horizon N stated per test.
+
+Closed-loop tests also need a **stable configuration**: for legacy FF+P, |1 − α(1+Kp)| < 1 (asserted). PID tests use gains from a fixture table that has been checked to give decaying error on F0 (asserted in the test). Each row below states only what differs from F0.
+
+### 4.1 Tests
+
+| ID | Test | Pass condition | Milestone |
+|---|---|---|---|
+| T-MOD-01 ⚙ | **Golden:** wrapper vs. V0.1 arrays from commit `2a8c4c0` (TRD §3.8 mapping) | Targets 0..100 step 5 × disturbance on/off; abs error ≤ 1e-12 | M2 |
+| T-MOD-02 ⚙ | Closed-loop pole — F0, `legacy_ffp`, setpoint step at k = 0 | e[k+1]/e[k] = 1 − α(1+Kp) within 1e-9 for all k with \|e[k]\| > 1e-12 | M2 |
+| T-MOD-03 ⚙ | Steady-state offset — F0 with constant w ≠ 0 from k = 0, `legacy_ffp`, N large enough that \|1 − α(1+Kp)\|^N < 1e-9 | x − r → w/(α(1+Kp)) within 1e-6 | M2 |
+| T-MOD-04 ⚙ | **Disturbance onset at step s** — F0 with w[k] = δ for k ≥ s (vs. δ = 0), `legacy_ffp` or `pid_fixed` | For k ≤ s, the columns `r, y_true, v, y_meas, u_cmd, u_applied, u_eff, sat` are equal; `w[k]` differs from k = s; `y_true` first differs at k = s+1; `u_cmd` first differs at k = s+1 | M2 |
+| T-MOD-05 ⚙ | Delay timing — F0 with d ∈ {0, 1, 3}, `u_init` = x0/K, open-loop recording controller that steps `u_cmd` at k₀ > d | `y_true` constant up to k₀ + d, first changes at k₀ + d + 1 | M2 |
+| T-MOD-06 ⚙ | Saturation | `u_applied` within limits; `sat[k]` iff `u_applied[k] ≠ u_cmd[k]` | M2 |
+| T-MOD-07 ⚙ | Plant gain — F0 with K ∈ {0.5, 2}, open loop, constant u inside the limits | `y_true` → K·u within 1e-9 | M2 |
+| T-MOD-08 ⚙ | Update order and trace convention (recording controller) | `act` sees `y_meas[k]` from the pre-update state; `observe_applied` runs after `act` and before `plant.step`; trace length N; `x_final` stored separately | M2 |
+| T-MOD-09 ⚙ | Delay-buffer initialization — F0 with d ∈ {1, 3}, K > 0, `u_init` = x0/K inside the limits, r ≡ x0, `pid_fixed` with I[0] = `u_init` | `u_eff[k] = u_init` for k < d; `y_true ≡ x0` for all k (no start-up transient) | M2 |
+| T-MOD-10 ⚙ | Disturbance entry point | With α = 0 and a single pulse w[s] = δ: x[s+1] − x[s] = δ | M2 |
+| T-PHY-01..06 ⚙ | Tier 2: F = ṁvₑ; P_jet = ½Fvₑ; steady-state F = 2ηP/vₑ; Isp = vₑ/g₀ (sourced); time-step convergence; power bounds and rate limit | TRD §4; tolerances fixed in M7 | M7 (only if G3 passes) |
+
+## 5. Controllers and tuning (T-CTL, T-TUN)
+| ID | Test | Pass condition | Milestone |
+|---|---|---|---|
+| T-CTL-01 ⚙ | `legacy_ffp` law | `u_cmd = r + Kp(r − y_meas)` | M2 |
+| T-CTL-02 ⚙ | **P-only PID:** Ki = Kd = 0 | `u_cmd = Kp·e + I[0]` exactly, on every step, including saturated steps (integrator disabled, TRD §3.6); with `u_init = 0` this is pure P | M2 |
+| T-CTL-03 ⚙ | Integral action — F0 with constant w ≠ 0, PID with Ki > 0 from the stable fixture table, no saturation (asserted) | Final \|e\| ≤ 1e-6 | M2 |
+| T-CTL-04 ⚙ | Back-calculation anti-windup — F0 with narrow limits forcing saturation for a known interval, Ki > 0, Tt > 0 | Per saturated step, ΔI = dt·(Ki·e + (u_applied − u_cmd)/Tt); post-saturation overshoot lower than with anti-windup disabled | M2 |
+| T-CTL-05 ⚙ | `reset()` restores the initial state | Repeated episodes identical | M2 |
+| T-CTL-06 ⚙ | Every **registered** controller runs on every suite scenario | Finite outputs | M3 (legacy_ffp, pid_fixed); M4 (+ B1, B2, C, C_nom) |
+| T-CTL-07 ⚙ | Saturation feedback | `observe_applied` receives the clipped `u_applied` | M2 |
+| T-CTL-08 ⚙ | Bumpless start, no derivative kick — F0 (so y_meas[0] = y_true[0] = r[0]), Tf > 0 | u_cmd[0] = u_init; a later setpoint step adds no D-term impulse | M2 |
+| T-CTL-09 ⚙ | Ki = 0 integrator frozen | I unchanged across a forced-saturation interval | M2 |
+| T-TUN-01 ⚙ | Budget accounting | B2 and C each perform exactly M candidate evaluations = M·n_T `run_episode` calls; B1 makes 0; C_nom makes M·n_T | M4 |
+| T-TUN-02 ⚙ | Split access | Before G2, tuners accept dev inputs only; tune inputs need a valid prereg lock (fixture lock in tests) | M4 |
+| T-TUN-03 ⚙ | Tuner determinism | Same seed → same gains | M4 |
+| T-TUN-04 ⚙ | Optimizer sanity on a synthetic objective with a known optimum | Within tolerance | M4 |
+| T-TUN-05 ⚙ | **Parity:** B2 and C share the gain bounds, the objective object and the tuning batch `T` | Equal | M4 |
+| T-TUN-06 ⚙ | **Identical schedule and failure accounting:** the episode keys evaluated per candidate are identical, in order, for B2 and C; an injected failing episode counts against the budget and gives J = +∞ for both tuners; failures are logged | Pass | M4 |
+
+## 6. Metrics and statistics (T-MET, T-STA) — synthetic signals
+| ID | Check | Milestone |
+|---|---|---|
+| T-MET-01 ⚙ | IAE as a left Riemann sum over k = 0..N−1; `x_final` excluded | M3 |
+| T-MET-02 ⚙ | Overshoot %: known peak; none → 0; \|r − y0\| < ε → N/A | M3 |
+| T-MET-03 ⚙ | 2% settling time: entry; re-exit; never → flag | M3 |
+| T-MET-04 ⚙ | Total variation of `u_applied` | M3 |
+| T-MET-05 ⚙ | Saturation fraction | M3 |
+| T-MET-06 ⚙ | Constraint-violation count — **Tier 2 only** (ADR-008) | M7 (only if G3 passes) |
+| T-MET-07 ⚙ | Metrics use `y_true`, not `y_meas` | M3 |
+| T-STA-01 ⚙ | Bootstrap CI reproducible for a fixed seed | M3 |
+| T-STA-02 ⚙ | Coverage sanity on synthetic data | M3 |
+| T-STA-03 ⚙ | Sign convention: Δ = C − B2; "C better" → negative | M3 |
+
+## 7. Comparison, schedule, protocol integrity, provenance and UI
+| ID | Test | Pass condition | Milestone |
+|---|---|---|---|
+| T-CMP-01 ⚙ | Paired design in results | Same `EpisodeInputs.sha256` for every controller row per key | M3 |
+| T-CMP-02 ⚙ | Dev / tune / test disjointness | Pairwise-disjoint keys; distinct `split_id`s | M3 |
+| T-CMP-03 ⚙ | `summary.json` = recomputation from `episodes.csv` | Equal | M3 |
+| T-CMP-04 ⚙ | Failure list = E-P episodes with Δ(C − B2) > 0 | Equal | M5 |
+| T-CMP-05 ⚙ | E-S grid complete, each cell with its override hash | Complete | M5 |
+| T-CMP-06 ⚙ | Tier 2 schema parity | Validates against the Tier 1 schema | M7 (only if G3 passes) |
+| T-CMP-07 ⚙ | Primary contrast C − B2 computed on E-P only; B1 contrasts descriptive | `summary.json` fields | M5 |
+| T-CMP-08 ⚙ | **Schedule completeness:** the evaluator runs exactly the blocks, families and controllers declared in `experiments/tier1-v1.toml`; E-P uses only `primary` families; nothing extra is run | Fixture schedule at M3; real schedule at M5 | M3, M5 |
+| T-SCN-01 ⚙ | Suite loads; version, hash and scenarios present | | M3 |
+| T-SCN-02 ⚙ | Any suite edit changes its hash | | M3 |
+| T-SCN-03 ⚙ | After G2, CI fails if any G2-immutable file hash (TRD §7.5) differs from the prereg lock | | M3 (fixture lock); enforced from G2 |
+| T-SCN-04 ⚙ | Every family has `role` ∈ {primary, supplementary}; at least one primary | | M3 |
+| T-INT-01 ⚙ | **Ancestry checker on fixture repositories:** a fixture repo with tags `prereg` → tuning results → `gains` → test results → `results` passes; each wrong order fails, as does a test manifest missing a lock | Pass | M3 |
+| T-INT-02 ⚙ | **Lock requirements by split:** tune without a prereg lock → refused; tune with a prereg lock and **no** gains lock → allowed, manifest gains fields `null`; test without a gains lock → refused | Pass | M3 |
+| T-INT-03 ⚙ | Hash mismatch on any G2-immutable item → tune and test refused | Raises | M3 |
+| T-INT-04 ⚙ | Dirty tree → tune and test refused | Raises | M3 |
+| T-INT-05 ⚙ | **Attempt before inputs:** a `started` entry is written to `ATTEMPTS.jsonl` before the first test-split `EpisodeInputs` is generated (instrumented generator); a `completed` entry is written with `run_id` and hashes | Order verified | M3 |
+| T-INT-06 ⚙ | No code path builds test-split inputs except the guarded evaluator (static check + sentinel) | Pass | M3 |
+| T-INT-07 ✋ | Labels match the modelled variables and units | Reviewer checklist | M6 |
+| T-INT-08 ⚙ | **Actual ancestry after evaluation:** `cli verify --ancestry` on the real repository after the test-results commit | Pass; output stored with the results | M5 |
+| T-INT-09 ⚙ | **No silent repeat:** with any existing entry in `ATTEMPTS.jsonl`, a test run is refused; with `--rerun --deviation <id>`, it is allowed only if `<id>` exists in the fixture RESEARCH_LOG, and the new attempt is appended (never overwritten) | Pass | M3 |
+| T-INT-10 ⚙ | **Interrupted attempt:** a simulated crash after `started` leaves the entry in place; the authorized re-run reproduces the same `episode_inputs_sha256` | Pass | M3 |
+| T-INT-11 ⚙ | **No reuse of exposed cases:** a new protocol version whose test `split_id` appears in another `protocol/*.prereg.toml` is refused | Raises | M3 |
+| T-INT-12 ⚙ | **Gains-lock ancestry:** a test run on a commit that does not descend from the gains tag, or with a gains lock that mismatches the tuning manifests, is refused | Raises | M3 |
+| T-PRV-01 ⚙ | Manifest schema v3, with split-dependent lock fields (TRD §6) | | M3 |
+| T-PRV-02 ⚙ | `payload_sha256` matches the files | | M3 |
+| T-PRV-03 ⚙ | Every `Parameter` has a unit and a tag; E has a `source_id` | | M2 |
+| T-PRV-04 ⚙ | Every `source_id` used in configs refers to a register entry with status "Verified" (needs U-09). Tier 1 uses: the B1 tuning rule (C-05) | | M4 |
+| T-UI-01 ⚙ | Banner: title + subtitle + status line on first render | AppTest | M6 |
+| T-UI-02 ⚙ | Tier 1 axes labelled "dimensionless" | AppTest | M6 |
+| T-UI-03 ⚙ | No "final tracking error" headline metric | AppTest | M6 |
+| T-UI-04 ⚙ | Forbidden-term scan of all app text **excluding the exact registered title string** (TRD §9.1), and only when subtitle and status line are present in the same view: "AI-powered", "AI controller", "fusion engine simulator", "validated", "machine learning", "neural" | AppTest | M6 |
+| T-UI-05 ✋⚙ | Telemetry disabled ⚙; offline launch ✋ | | M1, M6 |
+| T-UI-06 ⚙ | Tier 2 units and the caption "follows from assumed inputs" | AppTest | M7 (only if G3 passes) |
+
+## 8. Claims and branding checklist (Gate G4 — ✋, both teammates sign)
+**Title exemption.** The exact registered title is not itself checked as an empirical claim, provided the subtitle and status line appear with it. Every other statement is checked.
+- [ ] Every appearance of the title carries the subtitle **and** a current status line.
+- [ ] No imagery, icon or name suggests a real vehicle, reactor, flight hardware or an affiliation.
+- [ ] Nothing says or implies a fusion plasma, reactor or engine simulation or validation.
+- [ ] No "AI-powered", "AI controller", "machine learning", "neural network" or "learns". "AI-driven optimization" appears only with its ADR-004 definition and only if C was evaluated; otherwise it is marked "planned".
+- [ ] Result statements use "optimization-based tuning vs. equal-budget grid search", and are about **tracking performance** only.
+- [ ] **G4-E variant:** every shown result comes from the completed held-out attempt recorded in `ATTEMPTS.jsonl` (`run_id`), with CI, failure cases and null/negative findings; supplementary blocks are labelled; any repeated or interrupted attempt is disclosed.
+- [ ] **G4-I variant:** no tune- or test-split numbers are shown; the materials list accepted vs. pending milestones and say "experiments pending"; live runs are labelled "dev split · illustrative · not evidence"; any started but uncompleted held-out attempt is disclosed.
+- [ ] Every citation shown has status "Verified".
+- [ ] Tier 2 result statements appear only if G3 passed **and** M7 (including its own held-out evaluation and claims review) completed before G4, using the TRD §9.2 Tier 2 wording (assumed inputs, black-box source, not fusion physics); otherwise at most "designed, not implemented".
+- [ ] The limitations slide lists the [S] assumptions, the [F] items, and the held-out-protection limitation (TRD §7.6).
+
+## 9. Demo rehearsal (✋, protected period)
+- Offline runs of the legacy demo and dev-split illustrative episodes **are allowed**.
+- Tune and test runs are **not allowed**.
+- Backup recording; timed 90-second script; 15-question Q&A.

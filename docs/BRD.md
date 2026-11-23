@@ -1,28 +1,90 @@
 # BRD — Business / Research Requirements Document
-**Version:** 0.1 | **Owner:** FusionMind team | **Status:** Draft
+**Version:** 0.4 | **Date:** 2026-11-23 | **Owner:** FusionMind team | **Status:** Draft — Tier 1 scope approved (ADR-002; Amendment 1 proposed); other decisions proposed
 
-## Purpose
-Deliver an honest, understandable research demonstration for an international student innovation competition. 'Business' here refers to stakeholders and project value, not commercial deployment.
+**Registered title (unchanged):** FusionMind: AI-Driven Optimization and Intelligent Control of Fusion Propulsion Systems for Deep Space Exploration
+**Scoped subtitle (mandatory wherever the title appears):** *A reduced-order, fusion-propulsion-inspired control and optimization study.*
+**Implementation status (2026-11-23):** Research prototype · no fusion or plasma simulation · optimization-based tuning: **not yet implemented** · no experimental results · finals deliverable: Tier 1 only.
 
-## Problem
-Advanced space-propulsion concepts create interesting control challenges, but an accurate validated fusion-propulsion model is beyond the scope of a short student project. The team needs a transparent educational simulator first, then an evidence-based case study of control methods if time and sources permit.
+*The registered title is a name, exempt from empirical-claim checks only when shown with the subtitle and this status line (ADR-003). It does not state that an AI or a fusion simulation exists or has been validated.*
 
-## Stakeholders
-- Competition judges: require clear problem, novelty, reproducible evidence, limitations.
-- Team members: require shared workflow, well-defined ownership, accessible code.
-- Research readers: require assumptions, references, and reproducibility.
+'Business' in this document means stakeholders and project value, not commercial deployment.
 
-## Success criteria
-- Demo launches reliably on a laptop without network access after dependencies are installed.
-- Every displayed metric is labeled as illustrative or validated with an explicit source.
-- Judges can understand the research question and control feedback loop in 60 seconds.
-- At least one documented baseline control experiment, with tests and charts.
-- Team can explain exactly what has **not** been implemented.
+## 1. Purpose
+Deliver a scientifically defensible, reproducible **Tier 1** control-and-optimization study for the WISPO finals (December 2026, exact date to be confirmed). The registered title names the long-term research direction. The subtitle and a status line (ADR-003) describe what the project actually delivers. The title never implies that an AI or a fusion simulation has been implemented or validated.
 
-## Non-goals
-- Real hardware fusion, reactor construction, plasma confinement engineering or physical vehicle performance prediction.
-- Claims of commercially feasible fusion propulsion.
-- Optimized real-world propulsion design parameters.
+## 2. Problem statement
+Fusion propulsion concepts would need a power source, a power-conversion stage and an exhaust stage, all working under uncertainty and limits. Controlling such a chain is an open engineering problem. A validated fusion-propulsion model, and any plasma model, is beyond what a two-student team can build and defend before the finals. The defensible contribution is a transparent, reproducible comparison of controller-tuning methods:
+- **Tier 1:** on an abstract plant.
+- **Tier 2:** on a reduced-order propulsion-chain model whose power source is a parametric, uncertain black box standing in for a fusion source.
 
-## Risks
-Scientific overclaiming, time pressure, unvalidated model assumptions, collaborator merge conflicts, unreliable demo environment.
+## 3. Approved research scope (ADR-002)
+| Tier | Content | Status |
+|---|---|---|
+| **Tier 1 — guaranteed deliverable** | Reproducible robust-control benchmark on a dimensionless surrogate plant (first-order + delay, parameter uncertainty, actuator saturation, sensor noise). A tuned classical baseline is compared with optimization-based tuning under a fair, pre-registered protocol. | Not implemented |
+| **Tier 2 — optional future work** | Reduced-order power-to-thrust model: uncertain, rate-limited parametric power source → constant-efficiency conversion → exhaust described by established rocket relations (thrust, specific impulse, jet power). It would reuse the Tier 1 controllers and harness. | Not implemented; **only if feasibility Gate G3 passes (default: no-go)**; never displaces the protected period (ADR-013) |
+| **Scope C — deferred** | 0-D burning-plasma power balance / burn control. | Future work only; not delivered |
+
+### Research question (working wording; the final wording is fixed at pre-registration, Gate G2)
+Does derivative-free optimization of PID gains over a distribution of uncertain plants give better held-out tracking performance than **equal-budget grid search over the same gains (primary comparator)**? The question covers **tracking performance only** (primary outcome: paired IAE difference, proposed). Tier 1 defines no constraint-violation outcome (ADR-008). Nominal-model PID tuning is reported as an additional reference (ADR-006). The finals question is asked on the Tier 1 surrogate; a Tier 2 version is optional.
+
+No hypothesis direction, effect size or success threshold is fixed in this document (see RESEARCH_LOG).
+
+## 4. Project objectives
+| ID | Objective | Measurable evidence |
+|---|---|---|
+| OBJ-1 | Build a modular, tested simulation core (plant / controller / scenario / evaluator) | Test suite green in CI; legacy behaviour reproduced by a golden test |
+| OBJ-2 | Define and freeze a reproducible experimental protocol before any tune- or test-split run | Pre-registration entry + protocol lock committed (G2); gains lock (G2b) before the single test run; evaluator guard tests green |
+| OBJ-3 | Produce a fair Tier 1 controller comparison with uncertainty estimates | Results file + table with paired bootstrap 95% CIs, failure cases and sensitivity sweep |
+| OBJ-4 | (Optional — only if G3 passes) Extend the comparison to the Tier 2 propulsion-chain model | Tier 2 results under its own pre-registration; physics-identity tests green |
+| OBJ-5 | Present the evidence honestly and reproducibly | Every figure regenerated by script; claims checklist (TEST_PLAN §8) signed by both teammates |
+
+## 5. Stakeholders
+- **Competition judges:** need a clear problem, a defensible method, reproducible evidence and explicit limitations.
+- **Team (two students, currently one developer):** need a sequenced plan with fallbacks, clear ownership and accessible code.
+- **Research readers:** need assumptions, verified references and reproducibility.
+
+## 6. Success criteria
+1. The demo launches on a laptop with no network access once dependencies are installed.
+2. The Tier 1 comparison is complete, pre-registered, reproducible, and reported with CIs and failure cases. **This is enough for project success.** A null or negative result counts as success if the protocol was followed (Gate G4-E). If the experiment cannot be completed in time, an honest infrastructure-only presentation with experiments explicitly pending (Gate G4-I) is the defined fallback.
+3. Every displayed quantity is labelled dimensionless or carries a unit, and every model parameter is tagged [E] established, [S] simplifying assumption or [F] future.
+4. Judges can understand the research question and the feedback loop in 60 seconds.
+5. The team can state exactly what is **not** implemented and what is **not** claimed (README, TRD §9).
+6. A protected evidence-and-rehearsal period of P working days before the finals is kept (proposed P ≥ 3; ADR-013).
+7. (Optional — only if G3 passes) A Tier 2 comparison under its own pre-registered protocol.
+
+## 7. Scientific limitations (binding)
+- **[E] Established:** standard feedback-control and optimization methods (Tier 1). For the **optional** Tier 2 only (not scheduled unless G3 passes): the textbook rocket relations it would use (thrust = mass flow × exhaust velocity; jet power = ½ × thrust × exhaust velocity; specific impulse = exhaust velocity / standard gravity; Tsiolkovsky equation). Also standard feedback-control and optimization methods.
+- **[S] Simplifying assumptions:** the Tier 1 plant is abstract. The Tier 2 power source is a black-box first-order system with assumed ranges, not fusion physics. Conversion efficiency is a constant swept parameter. There is no nozzle, plasma, neutronics, thermal or structural modelling. All Tier 2 numerical values are assumptions (or taken from cited concept studies), not predictions.
+- **[F] Future research:** 0-D plasma power balance (Scope C), magnetic-nozzle physics, thermal management, real-device data, any learned (machine-learning) controller beyond the stretch goal.
+- Outputs are **not** engine performance predictions and are **not** validated against any device.
+
+## 8. Non-goals
+- Simulating fusion plasma, a fusion reactor or a fusion engine.
+- Predicting thrust, specific impulse, mission duration or feasibility for any real or proposed vehicle.
+- Hardware, reactor or plasma-confinement engineering.
+- Claims of commercial or technical feasibility of fusion propulsion.
+- Deep learning / neural-network controllers in the MVP.
+
+## 9. Tiered deliverables
+| Deliverable | Tier | Milestone(s) | Required for finals? |
+|---|---|---|---|
+| Modular simulation core + CI | 1 | M1, M2 | Yes |
+| Evaluation harness, metrics, provenance, test-split guard | 1 | M3 | Yes |
+| Tuners (B1 reference, B2 equal-budget grid, C optimizer) | 1 | M4 | Yes |
+| Protocol freeze + gains freeze | 1 | Gates G2, G2b | Yes |
+| Tier 1 comparison results + sensitivity (single locked test run) | 1 | M5 | Yes |
+| Evidence pack (G4-E) or infrastructure pack (G4-I), minimal dashboard, claims checklist | 1 | M6, Gate G4-E / G4-I | Yes |
+| Protected evidence and rehearsal period | 1 | after G4 | Yes |
+| Tier 2 propulsion-chain model + comparison | 2 | M7 | **Optional — only if G3 passes** |
+
+## 10. Risks
+| ID | Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|---|
+| R-01 | Scientific overclaiming (title and branding vs. evidence) | High | High | Mandatory subtitle **and** status line; branding rule and claims policy (ADR-003, ADR-004); claims checklist at G4 |
+| R-02 | Schedule: one developer, finals date unconfirmed | High | High | Tier 1 only on the critical path; Tier 2 default no-go; protected period P; scope-reduction ladder; confirm E-day by G1 (U-01) |
+| R-03 | Unfair or contaminated comparison | Medium | High | Equal-budget grid search as primary comparator; identical exogenous inputs per episode; dev/tune/test splits; protocol and gains locks; single test run (ADR-006, ADR-007, ADR-011) |
+| R-04 | Tier 2 outputs read as real engine performance | Medium | High | Parameter provenance tags; UI banner; "assumed input → formula → output" explanation |
+| R-05 | Unverified or misattributed citations | Medium | High | Citation register with verification status (RESEARCH_LOG); unverified sources are never cited publicly |
+| R-06 | Unreliable demo environment | Medium | Medium | Offline dry run, pinned dependencies, backup recording |
+| R-07 | "Why AI?" challenge from judges | High | Medium | Precise naming rule (ADR-004); present optimization honestly; report null results |
+| R-08 | Second teammate unavailable for review | Medium | Medium | Claims checklist and code review are required gates; schedule them early |

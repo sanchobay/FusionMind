@@ -1,14 +1,34 @@
 # FusionMind — Research Prototype
 
-**Project:** AI-Driven Optimization and Intelligent Control of Fusion Propulsion Systems for Deep Space Exploration  
-**Status:** V0.1 research scaffold / educational control demonstrator  
-**Competition:** WISPO Bali Finals, December 2026
+**Registered title:** FusionMind: AI-Driven Optimization and Intelligent Control of Fusion Propulsion Systems for Deep Space Exploration
+**Scope:** *A reduced-order, fusion-propulsion-inspired control and optimization study.*
+**Competition:** WISPO Bali Finals, December 2026 (exact date to be confirmed)
+**Status line:** Research prototype · no fusion or plasma simulation · optimization-based tuning: **not yet implemented** · finals deliverable: Tier 1 only
 
-## What this is
-An interactive **abstract dynamic-system control demonstrator** that explores feedback control and disturbances. The current equations and numerical values are illustrative: **not** a verified fusion reactor, nuclear system, or rocket propulsion model. No performance or energy-saving claims should be made from this demo.
+> The registered title names the research direction. It does **not** mean that an AI controller or a fusion-propulsion simulation has been implemented or validated (ADR-003, ADR-004).
 
-## Start
-Python 3.10+ recommended.
+## Project status (2026-11-23)
+| Item | Status |
+|---|---|
+| Scientific scope | **Approved:** Scope B, in tiers (ADR-002) |
+| Tier 1 — robust-control benchmark on a dimensionless surrogate plant (**finals deliverable**) | Specified; **not implemented** |
+| Tier 2 — reduced-order power-to-thrust model with a parametric, uncertain power source | **Optional future work**; built only if feasibility Gate G3 passes (default: not built) |
+| Scope C — 0-D plasma burn modelling | **Deferred** (future work) |
+| Optimization-based controller tuning (candidate C), compared with equal-budget grid search (B2); nominal PID (B1) as reference | **Not implemented** (planned; ADR-004, ADR-006) |
+| Machine-learning / neural-network controller | **Not implemented, not planned for the MVP** |
+| Experimental results | **None yet.** No protocol is frozen (Gate G2). The held-out test split can only be evaluated after the protocol and gains locks are committed following the single canonical workflow in TRD §7.6, with every held-out attempt recorded and disclosed. |
+| Current app (`app.py`) | V0.1 **legacy toy demo**: a dimensionless first-order system with a feedforward + proportional controller |
+
+## Scientific disclaimer
+- This project does **not** simulate fusion plasma, a fusion reactor or a fusion engine. Nothing here has been validated against any real device.
+- **Established [E]:** standard control and optimization methods (Tier 1). Tier 2 is optional and not scheduled; **if** built, it would use standard rocket relations (thrust, jet power, specific impulse) with assumed inputs.
+- **Assumptions [S]:** the Tier 1 plant is abstract. The planned Tier 2 power source is a black-box stand-in for a fusion source with *assumed* parameter ranges. Any Tier 2 thrust or Isp numbers will follow from assumed inputs and are **not performance predictions**.
+- **Future [F]:** plasma physics, magnetic-nozzle physics, thermal management, real-device data, learned controllers.
+- The current demo's numbers are illustrative. No performance, efficiency or energy claims should be made from it.
+- References listed in `docs/RESEARCH_LOG.md` are **unverified candidates** until marked "Verified".
+
+## Start (V0.1 legacy demo)
+**Proposed target (ADR-010, pending G0 sign-off):** Python 3.11, with pip and a fully pinned `requirements-lock.txt` introduced in M1. Until then, the commands below run the V0.1 legacy demo (the existing local venv is Python 3.9.6).
 
 ```bash
 python -m venv .venv
@@ -18,10 +38,26 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Run checks: `python -m unittest discover -s tests -v`.
+Run the checks from the repository root: `python -m unittest discover -s tests -v`. These are the 4 legacy tests (T-LEG-01..04). The test suite specified in `docs/TEST_PLAN.md` is not implemented yet.
+
+## Documentation map
+| Document | Purpose |
+|---|---|
+| `docs/BRD.md` | Scope, objectives, limitations, risks, tiered deliverables |
+| `docs/PRD.md` | Functional requirements with acceptance criteria and priorities |
+| `docs/TRD.md` | Architecture, interfaces, models, configuration, provenance, integrity rules |
+| `docs/IMPLEMENTATION_PLAN.md` | Milestones M1–M6 (+ optional M7), gates G0–G4 (G4-E evidence / G4-I infrastructure-only), protected rehearsal period |
+| `docs/TEST_PLAN.md` | Test IDs and the claims checklist |
+| `docs/ADR-001.md` … `docs/ADR-013.md` | Architecture and scientific decisions (ADR-002 decision accepted, Amendment 1 proposed; ADR-003 title/subtitle accepted, rest proposed; others proposed) |
+| `docs/RESEARCH_LOG.md` | Decisions, unresolved items, citation register, future pre-registration |
 
 ## Workflow
-Read `docs/BRD.md` → `docs/PRD.md` → `docs/TRD.md` → `docs/IMPLEMENTATION_PLAN.md` before making major changes. Use feature branches and Pull Requests. Record experimental assumptions and conclusions in `docs/RESEARCH_LOG.md`.
+- Read the BRD → PRD → TRD → implementation plan before making major changes.
+- One task = one branch = one Pull Request (see `CONTRIBUTING.md`). Never merge with failing tests.
+- Record assumptions, pre-registrations, runs and deviations in `docs/RESEARCH_LOG.md`.
 
 ## Research integrity
-This is an early proof-of-workflow. The 'intelligent' controller is **not implemented**. Future comparisons must report model assumptions, validation, control definitions, identical test scenarios, and measured uncertainty. Never present illustrative plots as measured experimental results.
+- Follow the branding rule and the may-state / must-not-state table in `docs/TRD.md` §9.
+- Every use of "AI", "intelligent" or "optimization" must point to implemented code, a test and a results run, or be explicitly marked "planned". Result statements say "optimization-based tuning", never "AI".
+- Never present illustrative plots, tuning-split results or single-seed curves as experimental evidence.
+- Report null and negative results.
