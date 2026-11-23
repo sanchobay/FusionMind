@@ -1,5 +1,5 @@
 # Implementation Plan — Tier 1 finals deliverable
-**Version:** 0.5 | **Date:** 2026-11-23 | **Status:** Draft — Tier 1 scope approved (ADR-002; Amendment 1 proposed, due at G0); schedule and gates proposed (ADR-013)
+**Version:** 0.5 | **Date:** 2026-11-23 | **Status:** Draft — Tier 1 scope approved (ADR-002); Amendment 1 and the schedule and gates (ADR-013) accepted at **G0 PASS on 2026-11-24** (approval policy §1.2; RESEARCH_LOG)
 
 *FusionMind — a reduced-order, fusion-propulsion-inspired control and optimization study.*
 
@@ -21,7 +21,7 @@
 
 | Gate | When | Pass condition (artifacts produced by) | Sign-off |
 |---|---|---|---|
-| **G0 Engineering start** | Before M1 | The §1.1 approvals for G0 | Both |
+| **G0 Engineering start** | Before M1 | The §1.1 approvals for G0. **Status: PASS (2026-11-24)** under §1.2 — Sanzhar: written approval; Yelzhan: verbal approval by phone, as reported by Sanzhar (call date not specified; no written signature). See RESEARCH_LOG 2026-11-24 "G0 PASS" | Both |
 | **G1 Foundation** | End of M1 | CI green on macOS + Windows from a fresh clone; T-LEG-01..04 under pytest (M1); §1.1 approvals for G1; E-day known and the gate calendar written here | Developer + reviewer |
 | **G2 Protocol freeze** = workflow step 1 | End of M4 | Fixture-based guard and ancestry tests green: T-INT-01..06, 09..12 (M3); tuner tests T-TUN-01..06 (M4); final configs for suite, parameters, controllers and experiment schedule (drafted M3-T3, M3-T4, M4-T4); pre-registration entry + prereg lock committed and tagged; §1.1 approvals for G2 | Both |
 | **G2b Gains freeze** = workflow step 3 | During M5, after M5-T1 | Tuning results committed (M5-T1); gains lock committed and tagged | Both |
@@ -42,6 +42,19 @@ Exactly one of G4-E / G4-I is signed. No switch from one to the other during the
 | G3 (optional) | New Tier 2 ADR | U-10 | M7 |
 
 Until G2, the claims rules of ADR-003 and ADR-004 apply **provisionally** to all documentation, as already done in the README and the BRD.
+
+### 1.2 Approval policy (added 2026-11-24)
+A gate sign-off marked "Both" needs an approval from **each** teammate, in one of these forms:
+
+| Form | Accepted evidence | How it is labelled |
+|---|---|---|
+| **Written (direct)** | The teammate's own signature line or commit, a PR approval from their account, or their own written message quoted with its date and channel | "written approval" |
+| **Verbal (documented)** | A spoken approval (in person or by call), recorded in RESEARCH_LOG with: who approved, which items, the channel, who reported it, and the reporting date. If the date of the conversation is not known, it is written as "not specified" — never estimated | "verbal approval, as reported by <reporter>" |
+
+**Rules:**
+- The two forms are always labelled differently. A verbal approval is never recorded as a signature.
+- A teammate may later add written confirmation of a verbal approval. That is recorded as a new log entry; it does not change the gate result.
+- A teammate may dispute a recorded verbal approval. The gate then returns to "open" until it is resolved, and this is logged.
 
 ## 2. M1 — Foundation (≈ 1.5–2 wd) · after G0
 | Task | Description | Files |
