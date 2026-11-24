@@ -1,0 +1,438 @@
+# FusionMind citation register (machine-readable mirror).
+# Status: PROPOSED (U-09, FM-M4-PREP 2026-11-24). Until U-09 is approved, the
+# human-readable table in docs/RESEARCH_LOG.md ("Citation register") remains
+# authoritative and the two must agree on IDs and statuses.
+#
+# Rules (enforced by T-PRV-04 and T-PRV-05 once implemented in M4):
+# - `id` is unique and matches ^C-[0-9]{2}$. Claim IDs are "<id>.<n>".
+# - `status` is one of: unverified | verified | rejected | not-located.
+#   "verified" means a teammate opened the source and confirmed every claim
+#   listed under it; it requires `verified_by`, `verified_on` (ISO date),
+#   a `doi` or `url`, and a non-empty `locator` (page, section or equation)
+#   on every claim.
+# - `record_check` says how the bibliographic record itself was checked:
+#   "not-checked" (details as recorded from memory) or "crossref" (record
+#   retrieved from the Crossref API for the DOI; `record_checked_on` given).
+#   A checked record is NOT a verified claim.
+# - Claim `status` is one of: pending | source-checked | verified.
+#   "source-checked": the reviewer read the claim in the primary text and
+#   recorded the locator (`checked_copy` names the copy read); a teammate has
+#   not yet confirmed it, so the source `status` stays "unverified".
+#   "verified": a teammate confirmed it (requires the source-level fields above).
+# - Missing details are omitted, never guessed. TOML has no null: an absent
+#   key means "unknown".
+# - Every `source_id` used in configs must refer to an entry whose status is
+#   "verified" (T-PRV-04).
+
+schema_version = 1
+
+[[sources]]
+id = "C-01"
+type = "journal-article"
+authors = ["Degrave et al."]
+title = "Deep reinforcement learning for magnetic control of tokamak plasmas (TCV)"
+year = 2022
+venue = "Nature"
+tag = "context"
+status = "unverified"
+record_check = "not-checked"
+required_by = "G4 (only if used in presentation materials)"
+[[sources.claims]]
+id = "C-01.1"
+text = "AI for fusion-plasma control is an active research area (context only)."
+status = "pending"
+locator = ""
+used_by = []
+
+[[sources]]
+id = "C-02"
+type = "journal-article"
+authors = ["Kates-Harbeck", "Svyatkovskiy", "Tang"]
+title = "Deep learning for disruption prediction"
+year = 2019
+venue = "Nature"
+tag = "context"
+status = "unverified"
+record_check = "not-checked"
+required_by = "G4 (only if used in presentation materials)"
+[[sources.claims]]
+id = "C-02.1"
+text = "Machine learning is studied for fusion disruption prediction (context only)."
+status = "pending"
+locator = ""
+used_by = []
+
+[[sources]]
+id = "C-03"
+type = "book"
+authors = ["Goebel", "Katz"]
+title = "Fundamentals of Electric Propulsion"
+year = 2008
+tag = "E"
+status = "unverified"
+record_check = "not-checked"
+required_by = "G3 (only if Tier 2 is considered)"
+[[sources.claims]]
+id = "C-03.1"
+text = "Thrust, jet power and specific-impulse relations (Tier 2 only)."
+status = "pending"
+locator = ""
+used_by = []
+
+[[sources]]
+id = "C-04"
+type = "book"
+authors = ["Åström", "Murray"]
+title = "Feedback Systems"
+tag = "E"
+status = "unverified"
+record_check = "not-checked"
+required_by = "G2 (only if metric definitions are cited)"
+[[sources.claims]]
+id = "C-04.1"
+text = "PID control and standard step-response performance metrics."
+status = "pending"
+locator = ""
+used_by = []
+
+[[sources]]
+id = "C-05"
+type = "journal-article"
+authors = ["Daniel E. Rivera", "Manfred Morari", "Sigurd Skogestad"]
+title = "Internal Model Control. 4. PID Controller Design"
+year = 1986
+venue = "Industrial & Engineering Chemistry Process Design and Development"
+volume = "25"
+issue = "1"
+pages = "252-265"
+doi = "10.1021/i200032a041"
+url = "https://doi.org/10.1021/i200032a041"
+tag = "E"
+status = "unverified"
+record_check = "crossref"
+record_checked_on = "2026-11-24"
+checked_copy = "Author-hosted scan, https://skoge.folk.ntnu.no/publications/1986/Rivera86/Rivera86.pdf (14 pages), read by the reviewer on 2026-11-24"
+record_note = "The printed title includes the series number '4.'; Crossref omits it. Equations were read from page images (the text layer is OCR). Teammate confirmation of every claim is still required before status can become verified."
+required_by = "M4-T1"
+[[sources.claims]]
+id = "C-05.1"
+text = "IMC-PID rule for g(s) = k exp(-theta s)/(tau s + 1), from a first-order Pade approximation of the delay (Table I case F; filter option 2, eq 66): k*kc = (2 tau + theta)/(2 eps + theta); tau_I = tau + theta/2; tau_D = tau*theta/(2 tau + theta). Series form of the same controller: c = (1 + tau s)(1 + theta s/2) / (k (theta/2 + eps) s)."
+status = "source-checked"
+locator = "p. 257, section V.1, eq (74); p. 259, Table II (row PID)"
+used_by = ["planned: configs/controllers/tier1.toml [B1]", "planned: src/fusionmind/tuning/nominal.py"]
+[[sources.claims]]
+id = "C-05.2"
+text = "Choice of the single tuning parameter eps (written lambda in earlier FusionMind drafts): eps is approximately the closed-loop time constant; Table II recommends eps/theta > 0.8 for the PID rule and eps > 0.1 tau always; eps/theta = 0.8 is stated as a better performance/robustness compromise than the ISE minimum at eps/theta = 0.68; eps > tau/10 is a practical requirement; with the first-order Pade approximation eps > theta/3 is a sufficient stability condition; significant plant uncertainty requires a larger eps; 'a good generally conservative initial guess is to set eps equal to the dominant time constant of the open-loop system'."
+status = "source-checked"
+locator = "p. 259, Table II (column 'recommended eps/theta (> 0.1 tau/theta always)') and Table I footnote a; p. 257, section IV.2; p. 260, section V.1 (text after Figures 4-5); p. 263, section VI"
+used_by = ["planned: configs/controllers/tier1.toml [B1]"]
+[[sources.claims]]
+id = "C-05.3"
+text = "Zero dead time: for the model k/(tau s + 1) the IMC controller is PI with kc*k = tau/eps and tau_I = tau (Table I entry A). Setting theta = 0 in Table II's PID row gives the same values with tau_D = 0 (derivation, not stated in the paper). The eps/theta recommendation is undefined at theta = 0; the eps > 0.1 tau requirement still applies. Applied to the model itself, the closed loop is stable for all eps > 0."
+status = "source-checked"
+locator = "p. 258, Table I entry A; p. 259, Table II; p. 260, section V.1 (eps > tau/10); p. 263, section VI (stability for all eps > 0)"
+used_by = ["planned: src/fusionmind/tuning/nominal.py"]
+[[sources.claims]]
+id = "C-05.4"
+text = "Controller form of all Table I entries: c = [kc/(tau_F s + 1)] (1 + 1/(tau_I s) + tau_D s), i.e. the ideal (non-interacting) PID acting on the error, optionally with a first-order lag tau_F; the Table II PID row uses filter option 2 and has no lag. The design is continuous-time and contains no actuator limits; the paper notes that practical PID controllers need an additional roll-off lag and anti-reset-windup."
+status = "source-checked"
+locator = "p. 259, Table I footnote a; p. 257 (option 2 and the remark that practical PIDs always include a lag); p. 259, text after Figure 3 (option 2 chosen for Table II); p. 263, section VI (anti-reset windup)"
+used_by = ["planned: src/fusionmind/tuning/nominal.py"]
+
+[[sources]]
+id = "C-06"
+type = "journal-article"
+authors = ["Reuven Rubinstein"]
+title = "The Cross-Entropy Method for Combinatorial and Continuous Optimization"
+year = 1999
+venue = "Methodology and Computing in Applied Probability"
+volume = "1"
+issue = "2"
+pages = "127-190"
+doi = "10.1023/A:1010091220143"
+url = "https://doi.org/10.1023/A:1010091220143"
+tag = "E"
+status = "unverified"
+record_check = "crossref"
+record_checked_on = "2026-11-24"
+record_note = "Replaces the earlier C-06 candidate (Rubinstein & Kroese book, now C-17). Full text NOT accessed: the publisher page and its PDF link serve a login/paywall stub; no copy in a legitimate open repository was found on 2026-11-24. C-18 (2005 tutorial) cites this paper for Algorithm 2.3 and for continuous optimization; that secondary attribution does not verify this entry."
+required_by = "M4-T3"
+[[sources.claims]]
+id = "C-06.1"
+text = "Cross-entropy method for continuous optimization as originally published (sampling family, elite selection and parameter updates for the continuous case)."
+status = "pending"
+locator = ""
+used_by = ["planned: src/fusionmind/tuning/cem.py"]
+[[sources.claims]]
+id = "C-06.2"
+text = "Convergence behaviour and limitations stated in the original paper."
+status = "pending"
+locator = ""
+used_by = ["planned: docs/ADR-006.md limitations"]
+
+[[sources]]
+id = "C-07"
+type = "preprint"
+authors = ["Hansen"]
+title = "The CMA Evolution Strategy: A Tutorial"
+venue = "arXiv"
+tag = "E"
+status = "unverified"
+record_check = "not-checked"
+required_by = "only if CMA-ES is discussed (not selected under proposed U-06)"
+[[sources.claims]]
+id = "C-07.1"
+text = "CMA-ES as an alternative derivative-free optimizer."
+status = "pending"
+locator = ""
+used_by = []
+
+[[sources]]
+id = "C-08"
+type = "conference-paper"
+authors = ["Mania", "Guy", "Recht"]
+title = "Simple random search provides a competitive approach to reinforcement learning"
+year = 2018
+tag = "E"
+status = "unverified"
+record_check = "not-checked"
+required_by = "FR-S-03 (stretch goal only)"
+[[sources.claims]]
+id = "C-08.1"
+text = "Derivative-free random search as a reinforcement-learning baseline (naming rule, ADR-004)."
+status = "pending"
+locator = ""
+used_by = []
+
+[[sources]]
+id = "C-09"
+type = "book"
+authors = ["Efron", "Tibshirani"]
+title = "An Introduction to the Bootstrap"
+year = 1993
+tag = "E"
+status = "unverified"
+record_check = "not-checked"
+required_by = "G2"
+[[sources.claims]]
+id = "C-09.1"
+text = "Bootstrap percentile confidence intervals."
+status = "pending"
+locator = ""
+used_by = []
+
+[[sources]]
+id = "C-10"
+type = "book"
+authors = ["Jahn"]
+title = "Physics of Electric Propulsion"
+year = 1968
+tag = "E"
+status = "unverified"
+record_check = "not-checked"
+required_by = "G3 (only if Tier 2 is considered)"
+[[sources.claims]]
+id = "C-10.1"
+text = "Alternative source for the Tier 2 rocket relations."
+status = "pending"
+locator = ""
+used_by = []
+
+[[sources]]
+id = "C-11"
+type = "report"
+title = "Project Daedalus final report (JBIS supplement)"
+year = 1978
+venue = "Journal of the British Interplanetary Society (supplement)"
+tag = "context"
+status = "unverified"
+record_check = "not-checked"
+required_by = "G4 (only if used in presentation materials)"
+[[sources.claims]]
+id = "C-11.1"
+text = "Fusion-propulsion concept studies exist (context only)."
+status = "pending"
+locator = ""
+used_by = []
+
+[[sources]]
+id = "C-12"
+type = "unidentified"
+title = "Direct Fusion Drive / PFRC concept papers (primary paper not yet identified)"
+tag = "context"
+status = "not-located"
+record_check = "not-checked"
+required_by = "G3 (only if Tier 2 is considered)"
+[[sources.claims]]
+id = "C-12.1"
+text = "Possible motivation for Tier 2 parameter ranges."
+status = "pending"
+locator = ""
+used_by = []
+
+[[sources]]
+id = "C-13"
+type = "standard"
+title = "Standard defining standard gravity g0 (source not yet identified)"
+tag = "E"
+status = "not-located"
+record_check = "not-checked"
+required_by = "G3 (only if Tier 2 is considered)"
+[[sources.claims]]
+id = "C-13.1"
+text = "Value of standard gravity g0 used in T-PHY-04."
+status = "pending"
+locator = ""
+used_by = []
+
+[[sources]]
+id = "C-14"
+type = "book"
+authors = ["Freidberg"]
+title = "Plasma Physics and Fusion Energy"
+year = 2007
+tag = "F"
+status = "unverified"
+record_check = "not-checked"
+required_by = "not required (Scope C future work)"
+[[sources.claims]]
+id = "C-14.1"
+text = "Plasma physics background (Scope C only)."
+status = "pending"
+locator = ""
+used_by = []
+
+[[sources]]
+id = "C-15"
+type = "journal-article"
+authors = ["Bosch", "Hale"]
+title = "Fusion cross-section / reactivity fits"
+year = 1992
+venue = "Nuclear Fusion"
+tag = "F"
+status = "unverified"
+record_check = "not-checked"
+required_by = "not required (Scope C future work)"
+[[sources.claims]]
+id = "C-15.1"
+text = "Fusion reactivity parametrisations (Scope C only)."
+status = "pending"
+locator = ""
+used_by = []
+
+[[sources]]
+id = "C-16"
+type = "journal-article"
+authors = ["Lawson"]
+title = "Lawson (1957) energy-balance criterion paper (exact title not recorded)"
+year = 1957
+venue = "Proceedings of the Physical Society B"
+tag = "F"
+status = "unverified"
+record_check = "not-checked"
+required_by = "not required (Scope C future work)"
+[[sources.claims]]
+id = "C-16.1"
+text = "Ignition / energy-balance criterion (Scope C only)."
+status = "pending"
+locator = ""
+used_by = []
+
+[[sources]]
+id = "C-17"
+type = "book"
+authors = ["Rubinstein", "Kroese"]
+title = "The Cross-Entropy Method"
+year = 2004
+tag = "E"
+status = "unverified"
+record_check = "not-checked"
+required_by = "optional secondary reference for C"
+record_note = "Formerly listed as C-06; moved here on 2026-11-24 when C-06 became the 1999 journal paper."
+[[sources.claims]]
+id = "C-17.1"
+text = "Book-length treatment of the cross-entropy method (optional secondary reference)."
+status = "pending"
+locator = ""
+used_by = []
+
+[[sources]]
+id = "C-18"
+type = "journal-article"
+authors = ["Pieter-Tjerk de Boer", "Dirk P. Kroese", "Shie Mannor", "Reuven Y. Rubinstein"]
+title = "A Tutorial on the Cross-Entropy Method"
+year = 2005
+venue = "Annals of Operations Research"
+volume = "134"
+issue = "1"
+pages = "19-67"
+doi = "10.1007/s10479-005-5724-z"
+url = "https://doi.org/10.1007/s10479-005-5724-z"
+tag = "E"
+status = "unverified"
+record_check = "crossref"
+record_checked_on = "2026-11-24"
+checked_copy = "Author-hosted copy, https://people.smp.uq.edu.au/DirkKroese/ps/aortut.pdf (49 pages, journal pagination 19-67), read by the reviewer on 2026-11-24"
+record_note = "Distinct source from C-06. It describes the generic CE optimization algorithm and its modifications; it does not state a Gaussian/normal update for continuous problems (it refers to Rubinstein 1999 and the 2004 book for that)."
+required_by = "M4-T3"
+[[sources.claims]]
+id = "C-18.1"
+text = "Generic CE optimization loop: sample N candidates from a parametric density f(.; v); compute the (1 - rho) sample quantile of performances; update v from the same sample by solving the stochastic program (22) with W = 1 using the elite samples; repeat. N, rho, the initial parameter and the stopping criterion are specified in advance."
+status = "source-checked"
+locator = "p. 34, Algorithm 2.3 (Main CE Algorithm for Optimization), eq (20), (22)"
+used_by = ["planned: src/fusionmind/tuning/cem.py"]
+[[sources.claims]]
+id = "C-18.2"
+text = "The parameter update (33) is the maximum-likelihood estimate of v from the elite samples."
+status = "source-checked"
+locator = "p. 36, Remark 2.5, eq (33)"
+used_by = ["planned: src/fusionmind/tuning/cem.py"]
+[[sources.claims]]
+id = "C-18.3"
+text = "Variant with a fixed number N_elite of best-performing samples per iteration, equivalent to rho_t = N_elite/N_t."
+status = "source-checked"
+locator = "p. 53 (FACE algorithm description)"
+used_by = ["planned: src/fusionmind/tuning/cem.py"]
+[[sources.claims]]
+id = "C-18.4"
+text = "Optional smoothed update v_t = alpha w_t + (1 - alpha) v_(t-1) (eq 35); alpha = 1 is the original rule; 0.4 <= alpha <= 0.9 found empirically best, mainly for discrete variables. The stopping rule (34) stops when the quantile is unchanged for d iterations."
+status = "source-checked"
+locator = "p. 34, Remark 2.3, eq (34), (35)"
+used_by = ["planned: docs/ADR-006.md A1"]
+[[sources.claims]]
+id = "C-18.5"
+text = "Limitations: the sampling densities are often observed to converge to a degenerate (Dirac) measure; there is no guarantee that CE will not get trapped in a local minimum; available convergence results are asymptotic and give no guidance on convergence rates."
+status = "source-checked"
+locator = "p. 34 (after Remark 2.3); p. 64 (discussion)"
+used_by = ["planned: docs/ADR-006.md A1 limitations"]
+[[sources.claims]]
+id = "C-18.6"
+text = "Algorithm 2.3 is applicable to both discrete and continuous problems, provided the family of densities and the parameter update rules are specified for the problem."
+status = "source-checked"
+locator = "p. 35, text after Remark 2.4"
+used_by = ["planned: docs/ADR-006.md A1"]
+
+[[sources]]
+id = "C-19"
+type = "journal-article"
+authors = ["Dirk P. Kroese", "Sergey Porotsky", "Reuven Y. Rubinstein"]
+title = "The Cross-Entropy Method for Continuous Multi-Extremal Optimization"
+year = 2006
+venue = "Methodology and Computing in Applied Probability"
+volume = "8"
+issue = "3"
+pages = "383-407"
+doi = "10.1007/s11009-006-9753-0"
+url = "https://doi.org/10.1007/s11009-006-9753-0"
+tag = "E"
+status = "unverified"
+record_check = "crossref"
+record_checked_on = "2026-11-24"
+record_note = "Candidate source for the Gaussian continuous CE variant. Full text NOT accessed: the user-supplied mirror (optimata.com, contopt_fin.pdf) refused connections and the CORE copy returned HTTP 403 on 2026-11-24. Whether contopt_fin.pdf is this paper is not confirmed."
+required_by = "M4-T3 (if used to support the Gaussian update)"
+[[sources.claims]]
+id = "C-19.1"
+text = "CE method for continuous optimization with normal (Gaussian) sampling densities, including mean and standard-deviation updates from elite samples and any smoothing."
+status = "pending"
+locator = ""
+used_by = ["planned: src/fusionmind/tuning/cem.py"]

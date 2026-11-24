@@ -356,6 +356,74 @@ Entries are append-only. Corrections are added as new entries that reference the
 - **Artifacts.** `results/tier1-v1/dev/tier1-v1__dev__6ca812ce9ddd8d47/`. Payload size was 9,362 bytes (5,177 for `episodes.csv` and 4,185 for `summary.json`). With the 1,506-byte manifest, the total was 10,868 bytes.
 - **Verification.** `verify --summary` recomputed the summary and checked both payload hashes. The manifest identifies split `dev`, split ID `0`, and has null lock and attempt fields. The run is **dev split · illustrative · not evidence**.
 
+## 2026-11-24 — FM-M4-PREP: source checks and M4 decision package (all still Proposed; earlier entries unchanged)
+
+- **Type:** decision preparation / correction. No code, tests or dependencies changed. No tune or held-out run was made.
+- **C-05 (Rivera, Morari & Skogestad, 1986), DOI 10.1021/i200032a041.**
+  - The bibliographic record was retrieved from Crossref on 2026-11-24: *Ind. Eng. Chem. Process Des. Dev.* 25(1), 252–265, January 1986. Crossref gives the title as "Internal model control: PID controller design", without the series number recorded earlier.
+  - The full text was **not accessible** to the reviewer (the publisher returned HTTP 403).
+  - **Pending:** the FOPDT IMC-PID expressions, the λ guidance, the zero-dead-time form and the assumed controller form (claims C-05.1–C-05.4). **Status: Unverified.**
+- **C-06 is redefined** as Rubinstein (1999), "The Cross-Entropy Method for Combinatorial and Continuous Optimization", DOI 10.1023/A:1010091220143.
+  - Crossref, 2026-11-24: *Methodology and Computing in Applied Probability* 1(2), 127–190, September 1999.
+  - The full text was **not accessible** (the publisher redirected to a login).
+  - **Pending:** the algorithm sections or equations, and the convergence limitations (claims C-06.1, C-06.2). **Status: Unverified.**
+  - The earlier C-06 candidate (Rubinstein & Kroese, 2004 book) is kept as **C-17**, Unverified.
+- **A checked bibliographic record is not a verification.** "Verified" still requires a teammate to open the source and record locators (register rules below).
+- **Prepared for approval (Proposed):**
+  - ADR-006 Amendment 2 (A1–A12);
+  - U-05: B1 is the IMC-PID FOPDT rule from the nominal values shared with C_nom, with zero budget and no episode data;
+  - U-06: CEM in NumPy with no new dependency;
+  - U-09: `docs/citations.toml` with the T-PRV-04/T-PRV-05 rules.
+- **Documents updated.** TRD §3.3 (proposed tuner interface), TRD §7.3, TEST_PLAN (T-TUN-07..10, T-PRV-05) and IMPLEMENTATION_PLAN M4 tasks.
+- **No numeric G2 value was chosen.**
+- **Still not done:**
+  - approvals by Sanzhar and Yelzhan (IMPLEMENTATION_PLAN §1.2);
+  - verification of C-05 and C-06 by a teammate;
+  - G2 and G2b remain Pending.
+
+## 2026-11-24 — FM-M4 scientific source verification (reviewer source check; all entries still Unverified; earlier entries unchanged)
+
+- **Type:** source check / correction. No code, tests or dependencies changed. No tune or held-out run was made. Nothing is Accepted.
+- **C-05, source-checked.**
+  - **Copy read:** the author-hosted scan at https://skoge.folk.ntnu.no/publications/1986/Rivera86/Rivera86.pdf. The text layer is OCR, so equations were read from page images.
+  - **Title:** the printed title is "Internal Model Control. 4. PID Controller Design", so the series number in our original register text is correct.
+  - **FOPDT PID rule** (eq 74, p. 257; Table II, p. 259): k·kc = (2τ + θ)/(2ε + θ); τI = τ + θ/2; τD = τθ/(2τ + θ).
+  - **PI rule** (eq 75, p. 257; Table I entry A, p. 258): kc·k = τ/ε; τI = τ.
+  - **Controller form:** ideal PID, kc(1 + 1/(τI·s) + τD·s), with an optional lag (Table I footnote a, p. 259).
+  - **ε guidance:**
+    - ε/θ > 0.8 and ε > 0.1·τ always (Table II, p. 259);
+    - ε/θ = 0.8 is a better compromise than the ISE minimum at 0.68 (p. 260);
+    - ε > τ/10 (p. 260);
+    - ε > θ/3 with the first-order Padé approximation (p. 257);
+    - "set ε equal to the dominant time constant" as a conservative initial guess (p. 263, §VI).
+  - **Zero delay:** the rule reduces to the PI rule of Table I entry A.
+- **Mapping to the TRD §3.6 PID:** exact in the gains: Kp = kc, Ki = kc/τI, Kd = kc·τD. Deviations [S]: discrete time, derivative on the measurement, the Tf = Td/10 filter, saturation with anti-windup, and the Padé approximation. They are listed in ADR-006 Amendment 2, U-05.
+- **C-06 (Rubinstein, 1999): not accessible.**
+  - The publisher page and its PDF link serve a login or paywall stub.
+  - No copy in a legitimate open repository was found by web search on 2026-11-24.
+  - Claims C-06.1 and C-06.2 stay **pending**.
+- **New register entries:**
+  - **C-18:** de Boer, Kroese, Mannor & Rubinstein (2005), *Annals of Operations Research* 134(1), 19–67, DOI 10.1007/s10479-005-5724-z (Crossref-checked).
+    - Read in the author-hosted copy at https://people.smp.uq.edu.au/DirkKroese/ps/aortut.pdf. The user approved this download on 2026-11-24.
+    - **Source-checked:** the generic CE optimization algorithm (Algorithm 2.3, p. 34), the ML update (Remark 2.5, p. 36), the fixed elite count (p. 53), smoothing with α = 1 as the original rule (Remark 2.3, p. 34), and continuous applicability (p. 35).
+    - **Limitations:** convergence to a single-point (Dirac) measure (p. 34); possible trapping in a local minimum; only asymptotic convergence results (p. 64).
+    - C-18 is a **distinct source**. It cites Rubinstein (1999), but nothing in it is attributed to C-06.
+  - **C-19:** Kroese, Porotsky & Rubinstein (2006), *Methodology and Computing in Applied Probability* 8(3), 383–407, DOI 10.1007/s11009-006-9753-0 (Crossref-checked).
+    - The user-supplied mirror (optimata.com, `contopt_fin.pdf`) refused connections, and the CORE copy returned HTTP 403. It is not confirmed that `contopt_fin.pdf` is this paper.
+    - Claim C-19.1 (the Gaussian continuous variant) stays **pending**.
+- **CEM design provenance** (ADR-006 Amendment 2, A1):
+  - **From C-18:** the sample → elite → refit loop, the fixed elite count, the ML refit, and the absence of smoothing.
+  - **Derivation:** elite mean and elite standard deviation as the Gaussian ML estimates.
+  - **FusionMind choices [S]:** the independent Gaussian family (pending C-06.1 or C-19.1), unit-cube scaling, clipping, σ₀, σ_min, the fixed iteration count instead of a stopping rule, the best-evaluated return, and tie ordering.
+- **Proposed change (needs team approval):** C's `source_id` becomes C-18. C-06 remains the original reference if it becomes accessible and verified.
+- **Register rules:** claim status `source-checked` was added in `docs/citations.toml`. Source-level statuses are unchanged: **all remain Unverified** until a teammate confirms them.
+
+## 2026-11-24 — Preliminary M4 implementation and audit
+
+- Preliminary development of M4-T2 (B2 grid search) and M4-T4 (shared objective and budget accounting) began before formal approval of ADR-006 Amendment 2. Development used only synthetic inputs and the dev split. No tune or held-out test data was accessed.
+- The audit aligned grid arithmetic with the proposed expression, tied objective windows to the suite family, and added checks for actual episode calls and non-finite selections.
+- Recheck the implementation against the final approved ADR-006 wording before enabling protected tuning or using selected gains. ADR-006 Amendment 2 and U-05, U-06, and U-09 remain Proposed. G2 and G2b remain pending.
+
 ## Held-out evaluation log
 *Every held-out attempt recorded in `results/<suite>/test/ATTEMPTS.jsonl` is mirrored here: attempt ID, date, protocol version, outcome, deviation ID if any. **No attempts yet.***
 
@@ -366,11 +434,11 @@ Entries are append-only. Corrections are added as new entries that reference the
 | U-02 | Judging criteria, presentation format, whether subtitle and "AI" interpretation are acceptable | ADR-003, ADR-004 | Team (R-1) |
 | U-03 | Staged ADR approvals — single source: IMPLEMENTATION_PLAN §1.1 (G0: ADR-002 Amendment 1, ADR-009/010/012/013; G1: ADR-005/011; before M3: ADR-007 Part A, ADR-008; before M4: ADR-006; G2: ADR-003 claims part, ADR-004, ADR-007 Part B) | G0 … G2 | Both teammates |
 | U-04 | Who verifies citations, and by when | G2, G3 | Team |
-| U-05 | Nominal PID tuning method for B1 and its verified source | M4-T1 | Developer + R-2 |
-| U-06 | Candidate optimizer: cross-entropy method (proposed) vs. CMA-ES | M4-T3 | Developer |
+| U-05 | Nominal PID tuning method for B1 and its verified source. **2026-11-24: proposed** — IMC-PID FOPDT rule (C-05) from shared nominal values, zero budget, no episode data (ADR-006 Amendment 2); formulas pending C-05 verification | M4-T1 | Developer + R-2 |
+| U-06 | Candidate optimizer: cross-entropy method (proposed) vs. CMA-ES. **2026-11-24: proposed** — CEM per ADR-006 A1 (NumPy, no new dependency); CMA-ES, DE and PSO not used; C-06 verification pending | M4-T3 | Developer |
 | U-07 | Primary metric (IAE proposed). Primary comparator **proposed as B2** (equal-budget grid search), with B1 as reference (ADR-006, revised 2026-11-23) — awaiting approval | G2 | Both |
 | U-08 | Sample size per family, `budget_episodes`, bootstrap resamples, decision thresholds | G2 | Both |
-| U-09 | Machine-readable mirror of the citation register (location and format) for test T-PRV-04 | M4 | Developer |
+| U-09 | Machine-readable mirror of the citation register (location and format) for test T-PRV-04. **2026-11-24: proposed** — `docs/citations.toml` (schema in its header; T-PRV-04, T-PRV-05) | M4 | Developer |
 | U-10 | Tier 2 parameter ranges and whether any can be sourced from verified concept literature (only relevant if G3 is considered) | G3, M7 (optional) | R-3 |
 | U-11 | Whether demo script / Q&A live in the repository | M6 | Team |
 | U-12 | Licence, and judge access to the code (private repository proposed in ADR-012) | Before any external sharing; not a G0 item | Team |
@@ -388,7 +456,7 @@ Entries are append-only. Corrections are added as new entries that reference the
 - *Verified* — a teammate opened the source and confirmed the exact claim; page or section recorded.
 - *Rejected* — not to be used.
 
-**No entry is verified yet.** The bibliographic details below are from memory and must be checked against the actual source.
+**No entry is verified yet.** The bibliographic details below are from memory and must be checked against the actual source. *(2026-11-24: C-05 and C-06 records were checked via Crossref; their claims are still unverified. A machine-readable mirror is proposed in `docs/citations.toml` (U-09); until U-09 is approved, this table is authoritative and the mirror must agree with it.)*
 
 | ID | Candidate source | Intended use | Tag | Status |
 |---|---|---|---|---|
@@ -396,8 +464,8 @@ Entries are append-only. Corrections are added as new entries that reference the
 | C-02 | Kates-Harbeck, Svyatkovskiy & Tang, *Nature* (2019) — deep learning for disruption prediction | Context | Context | Unverified |
 | C-03 | Goebel & Katz, *Fundamentals of Electric Propulsion* (2008) | [E] thrust, jet power, Isp relations | E | Unverified |
 | C-04 | Åström & Murray, *Feedback Systems* | [E] PID, performance metrics | E | Unverified |
-| C-05 | Rivera, Morari & Skogestad (1986), "Internal model control. 4. PID controller design", *Ind. Eng. Chem. Process Des. Dev.* | B1 tuning rules | E | Unverified |
-| C-06 | Rubinstein & Kroese, *The Cross-Entropy Method* (2004) | Candidate optimizer | E | Unverified |
+| C-05 | Rivera, Morari & Skogestad (1986), "Internal model control. 4. PID controller design", *Ind. Eng. Chem. Process Des. Dev.* — **record checked via Crossref 2026-11-24:** title "Internal model control: PID controller design", 25(1), 252–265, DOI 10.1021/i200032a041; **claims C-05.1–C-05.4 source-checked by the reviewer 2026-11-24 in the author-hosted scan (eq 74–75 p. 257; Table I p. 258–259; Table II p. 259; p. 260; p. 263)** — teammate confirmation pending | B1 tuning rules | E | Unverified |
+| C-06 | ~~Rubinstein & Kroese, *The Cross-Entropy Method* (2004)~~ (moved to C-17 on 2026-11-24) → Rubinstein (1999), "The Cross-Entropy Method for Combinatorial and Continuous Optimization", *Methodology and Computing in Applied Probability* 1(2), 127–190, DOI 10.1023/A:1010091220143 — **record checked via Crossref 2026-11-24**; full text not accessible (paywall; no legitimate open copy found 2026-11-24) | Candidate optimizer (original reference) | E | Unverified |
 | C-07 | Hansen, "The CMA Evolution Strategy: A Tutorial" (arXiv) | Alternative optimizer | E | Unverified |
 | C-08 | Mania, Guy & Recht (2018), "Simple random search provides a competitive approach to reinforcement learning" | Stretch FR-S-03; naming rule (ADR-004) | E | Unverified |
 | C-09 | Efron & Tibshirani, *An Introduction to the Bootstrap* (1993) | Bootstrap CI method | E | Unverified |
@@ -408,11 +476,14 @@ Entries are append-only. Corrections are added as new entries that reference the
 | C-14 | Freidberg, *Plasma Physics and Fusion Energy* (2007) | Scope C (future) only | F | Unverified |
 | C-15 | Bosch & Hale (1992), fusion cross-section / reactivity fits, *Nuclear Fusion* | Scope C (future) only | F | Unverified |
 | C-16 | Lawson (1957), *Proc. Phys. Soc. B* | Scope C (future) only | F | Unverified |
+| C-17 | Rubinstein & Kroese, *The Cross-Entropy Method* (2004) (formerly C-06) | Optional secondary reference for C | E | Unverified |
+| C-18 | de Boer, Kroese, Mannor & Rubinstein (2005), "A Tutorial on the Cross-Entropy Method", *Annals of Operations Research* 134(1), 19–67, DOI 10.1007/s10479-005-5724-z — record checked via Crossref; claims C-18.1–C-18.6 source-checked by the reviewer 2026-11-24 (author-hosted copy) | Generic CE optimization algorithm and its limitations; proposed `source_id` for C | E | Unverified |
+| C-19 | Kroese, Porotsky & Rubinstein (2006), "The Cross-Entropy Method for Continuous Multi-Extremal Optimization", *Methodology and Computing in Applied Probability* 8(3), 383–407, DOI 10.1007/s11009-006-9753-0 — record checked via Crossref; full text not accessed | Gaussian continuous CE variant (if accessible) | E | Unverified |
 
 ### Verification schedule aligned with Tier 1 (FM-003)
 | Required by | Entries | Condition |
 |---|---|---|
-| Before M4 | C-05 (B1 rule); C-06 **or** C-07 (whichever optimizer U-06 selects) | Always (Tier 1 uses them in configs or methods) |
+| Before M4 | C-05 (B1 rule); C-06 **or** C-07 (whichever optimizer U-06 selects) — *2026-11-24: C-06 under proposed U-06 (CEM); C-07 then only if CMA-ES is discussed. Later 2026-11-24: C-06 not accessible; proposed to verify C-18 instead (C-06 optional)* | Always (Tier 1 uses them in configs or methods) |
 | Before G2 | C-09 (bootstrap); C-04 (only if metric definitions are cited) | Always / if cited |
 | Before G4 | C-01, C-02, C-11 | Only if used in presentation materials |
 | G3 only | C-03 or C-10, C-12, C-13 | Only if Tier 2 is considered |

@@ -119,6 +119,17 @@ class Tuner(Protocol):
     def tune(self, episodes: Sequence[EpisodeInputs], budget_episodes: int, seed: int) -> TunedGains: ...
 ```
 
+**Proposed replacement for the `Tuner` interface (ADR-006 Amendment 2, A4–A6; not approved).** The budget unit is the candidate evaluation, not the episode. The shared objective owns the ordered batch `T`, so B2, C and C_nom cannot see different episodes (T-TUN-05). B1 is not a `Tuner`: it uses no objective and no budget.
+```python
+class Objective(Protocol):                     # one object per tuning run; C_nom's differs only by nominal parameters
+    def __call__(self, gains: Gains) -> CandidateResult: ...        # J (+inf on any failure), episodes run, failures
+class Tuner(Protocol):
+    name: str
+    def tune(self, objective: Objective, bounds: GainBounds, budget_candidates: int,
+             seed: int | None) -> TuningResult: ...                # selected gains, J, candidate log, budget_used, episodes_used
+def nominal_gains(nominal: PlantParams, rule: NominalRule, dt: float) -> Gains: ...   # B1 (U-05)
+```
+
 ### 3.4 Actuator saturation and transport delay
 - `u_applied[k] = clip(u_cmd[k], u_min, u_max)`, and `saturated[k] = (u_applied[k] ≠ u_cmd[k])`. Reject a non-finite command before clipping or sending feedback. Any rate limit is applied after clipping and also sets the flag.
 - **Delay:** the plant receives `u_eff[k] = u_applied[k − d]`, where d ≥ 0 is an integer number of steps sampled per episode. d = 0 means no delay.
@@ -279,6 +290,11 @@ The Tier 1 question is about **tracking performance only**:
   - B1 uses 0.
 - **Failed evaluations.** An episode that raises, or produces a non-finite output or metric, still **counts against the budget**. Its candidate gets J = +∞. The same rule applies to both tuners, and the failure is logged in the tuning manifest (T-TUN-06).
 - **Selection.** Each tuner returns the candidate with the lowest J on `T`. Ties go to the lexicographically smallest gain vector. **No re-evaluation outside the budget.**
+- **Precise tuner rules (ADR-006 Amendment 2, proposed).** The following are specified there: the CEM algorithm (A1), the grid construction (A2), the bounds validity with lo_Kp > 0 (A3), the budget unit and its equality check (A4), J (A5), the best-evaluated return (A6), the single frozen `tuning_seed` (A7), the frozen optimizer settings (A8), refusing J = +∞ at G2b (A9), the tuning-run outputs (A10), and the diagnostic-only status of tuning J (A11). B1 (U-05) uses the nominal values shared with C_nom, zero budget and no episode data.
+- **M3 integration (to be implemented in M4).**
+  - The M3 tune path evaluates fixed gains on `T` and cannot yet run: `_controllers` requires gains for B2, C and C_nom, and tune manifests record `budget_used` as zeros. M4 replaces this with the tuning driver of A10, behind the unchanged `authorize("tune")` guard.
+  - `verify_tuning_ancestry` currently sums `budget_used` across manifests. M4 adds the A4 equality check against M and M·n_T.
+  - `write_run` currently publishes exactly `episodes.csv` and `summary.json`. The A10 candidate log needs it to accept the tune-run payload set, with the same staging and payload hashing.
 
 ### 7.4 Splits and complete experimental schedule
 - **Three disjoint splits:** dev, tune and test. The **test split identity** is the pair `(suite_seed, test split_id)`.
@@ -307,7 +323,7 @@ Each paired bootstrap starts a fresh generator with the same recorded per-split 
 ### 7.5 Configuration mutability and the locks
 | File(s) | Before G2 | After G2 | After G2b |
 |---|---|---|---|
-| `configs/suites/tier1-v1.toml`, `configs/parameters/tier1.toml`, `configs/controllers/tier1.toml` (bounds, M, n_T, `T`, nominal values, PID structure constants), `configs/experiments/tier1-v1.toml` | Editable | **Immutable** (hashed in the prereg lock; T-SCN-03) | Immutable |
+| `configs/suites/tier1-v1.toml`, `configs/parameters/tier1.toml`, `configs/controllers/tier1.toml` (bounds, M, n_T, `T`, nominal values, PID structure constants; proposed by ADR-006 Amendment 2: grid counts, CEM settings P/E/σ₀/σ_min, `tuning_seed`, B1 ε rule (written λ in earlier drafts), `source_id`s), `configs/experiments/tier1-v1.toml` | Editable | **Immutable** (hashed in the prereg lock; T-SCN-03) | Immutable |
 | Code of the plant, runner, actuator, controllers, tuners, metrics, stats and evaluator | Editable | **Immutable** (commit recorded in the prereg lock) | Immutable |
 | `protocol/tier1-v1.prereg.toml` | Created at G2 | Immutable | Immutable |
 | `protocol/tier1-v1.gains.toml` (gains of B1, B2, C, C_nom + tuning `run_id`s and hashes) | — | Created at G2b | Immutable |
