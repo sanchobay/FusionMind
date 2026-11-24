@@ -341,6 +341,12 @@ Entries are append-only. Corrections are added as new entries that reference the
 - **Decision:** ADR-007 Part A, ADR-008 and U-17 are **Accepted**. The M3 approval prerequisite is **complete** under IMPLEMENTATION_PLAN §1.1–§1.2.
 - **Pending gates:** G2 (including ADR-007 Part B, U-07 and the numeric pre-registration choices) and G2b.
 
+## 2026-11-24 — FM-M3-FIX independent audit corrections
+
+- Disturbance-family failures retain `N/A` for overshoot and settling time. These metrics exclude inapplicable episodes and pairs from medians, sample counts and bootstrap strata. Full failure accounting remains available through IAE. The synthetic audit case now gives a median overshoot difference of +1.0 over three applicable step pairs.
+- Test split reuse checks include matching committed locks at sibling preregistration tags. Tune evaluations close when the relevant gains tag exists. Run payloads are staged before atomic publication, so failed dev publication leaves no empty results tree. The required held-out attempt record still precedes sampling.
+- TRD documents `code_dirty` and the shared bootstrap seed. TEST_PLAN lists the M3 pytest mappings. IMPLEMENTATION_PLAN records the clean-commit procedure for the official M3-T7 wall-clock measurement. No official runtime, real tune run or held-out result was produced during these corrections.
+
 ## Held-out evaluation log
 *Every held-out attempt recorded in `results/<suite>/test/ATTEMPTS.jsonl` is mirrored here: attempt ID, date, protocol version, outcome, deviation ID if any. **No attempts yet.***
 

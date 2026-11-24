@@ -7,7 +7,7 @@ from ..config import ParameterConfig
 from ..parameters import ConfigError, finite_float
 from ..plants.base import PlantParams
 from ..sim.actuator import clip
-from ..sim.inputs import EpisodeInputs, EpisodeKey, Streams
+from ..sim.inputs import DEV_SPLIT_ID, EpisodeInputs, EpisodeKey, Streams
 from .profiles import PulseDisturbance, StepSetpoint
 
 
@@ -22,8 +22,22 @@ class Scenario(Protocol):
 def sample_episode(
     scenario: Scenario, key: EpisodeKey, *, suite_seed: int
 ) -> EpisodeInputs:
-    """Build inputs with fresh streams tied to the suite seed and episode key."""
-    inputs = scenario.build_inputs(key, Streams.from_key(suite_seed, key))
+    """Public sampling is limited to development (including synthetic fixtures)."""
+    if key.split_id != DEV_SPLIT_ID:
+        raise ConfigError("protected split inputs require the guarded evaluator")
+    return _sample_episode(scenario, key, suite_seed=suite_seed)
+
+
+def _sample_episode(
+    scenario: Scenario, key: EpisodeKey, *, suite_seed: int
+) -> EpisodeInputs:
+    streams = Streams.from_key(suite_seed, key)
+    if key.split_id == DEV_SPLIT_ID:
+        inputs = scenario.build_inputs(key, streams)
+    elif isinstance(scenario, ProfileScenario):
+        inputs = scenario._build_inputs(key, streams)
+    else:
+        raise ConfigError("protected evaluation requires a validated profile scenario")
     if inputs.key != key or inputs.setpoint.size != scenario.horizon_steps:
         raise ConfigError("scenario returned inputs for a different key or horizon")
     if inputs.dt != scenario.dt:
@@ -79,6 +93,11 @@ class ProfileScenario:
         object.__setattr__(self, "u_init_rule", rule)
 
     def build_inputs(self, key: EpisodeKey, streams: Streams) -> EpisodeInputs:
+        if key.split_id != DEV_SPLIT_ID:
+            raise ConfigError("protected split inputs require the guarded evaluator")
+        return self._build_inputs(key, streams)
+
+    def _build_inputs(self, key: EpisodeKey, streams: Streams) -> EpisodeInputs:
         values = self.parameters.sample(streams.params)
         plant = PlantParams(
             values["alpha"], values["K"], values["d"], values["u_min"], values["u_max"]

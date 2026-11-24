@@ -1,0 +1,8 @@
+# Illustrative [S] development gains. Evaluated gains are pending G2b.
+[legacy_ffp]
+Kp = 0.4
+
+[pid_fixed]
+Kp = 0.6
+Ki = 0.07
+Kd = 0.15

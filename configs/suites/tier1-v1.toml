@@ -1,0 +1,26 @@
+# M3 draft. Roles, seed and metric thresholds below are illustrative.
+# Protected split sample counts and final G2 values are pending.
+suite_version = "tier1-v1"
+suite_seed = 103
+test_split_id = 2
+epsilon = 0.000001
+L_min = 12
+
+[samples]
+dev = 4
+
+[[families]]
+id = "step"
+scenario_index = 0
+role = "primary"
+response_type = "step"
+u_init_rule = "equilibrium"
+profile = { disturbance_level = 0.0 }
+
+[[families]]
+id = "pulse"
+scenario_index = 1
+role = "supplementary"
+response_type = "disturbance"
+u_init_rule = "equilibrium"
+profile = { r_target = 2.0 }
