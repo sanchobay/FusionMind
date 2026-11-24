@@ -49,7 +49,7 @@ No hypothesis direction, effect size or success threshold is fixed in this docum
 3. Every displayed quantity is labelled dimensionless or carries a unit, and every model parameter is tagged [E] established, [S] simplifying assumption or [F] future.
 4. Judges can understand the research question and the feedback loop in 60 seconds.
 5. The team can state exactly what is **not** implemented and what is **not** claimed (README, TRD §9).
-6. A protected evidence-and-rehearsal period of P working days before the finals is kept (proposed P ≥ 3; ADR-013).
+6. A protected evidence-and-rehearsal period of P working days before the finals is kept (proposed P = 3, subject to the official finals schedule; ADR-013).
 7. (Optional — only if G3 passes) A Tier 2 comparison under its own pre-registered protocol.
 
 ## 7. Scientific limitations (binding)
@@ -81,7 +81,7 @@ No hypothesis direction, effect size or success threshold is fixed in this docum
 | ID | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|
 | R-01 | Scientific overclaiming (title and branding vs. evidence) | High | High | Mandatory subtitle **and** status line; branding rule and claims policy (ADR-003, ADR-004); claims checklist at G4 |
-| R-02 | Schedule: one developer, finals date unconfirmed | High | High | Tier 1 only on the critical path; Tier 2 default no-go; protected period P; scope-reduction ladder; confirm E-day by G1 (U-01) |
+| R-02 | Schedule: one developer; team readiness deadline 2026-12-10, official presentation date unverified | High | High | Tier 1 only on the critical path; Tier 2 default no-go; protected period Dec 7–9; scope-reduction ladder; Dec 3 checkpoint for the G4-I path; verify the official date and re-plan if it is earlier (U-01) |
 | R-03 | Unfair or contaminated comparison | Medium | High | Equal-budget grid search as primary comparator; identical exogenous inputs per episode; dev/tune/test splits; protocol and gains locks; single test run (ADR-006, ADR-007, ADR-011) |
 | R-04 | Tier 2 outputs read as real engine performance | Medium | High | Parameter provenance tags; UI banner; "assumed input → formula → output" explanation |
 | R-05 | Unverified or misattributed citations | Medium | High | Citation register with verification status (RESEARCH_LOG); unverified sources are never cited publicly |

@@ -6,8 +6,8 @@
 ## 0. Planning basis
 - **Tier 1 is the required MVP.** Tier 2 (M7) is optional, only if G3 passes (§6.1), and never displaces the protected period.
 - **Capacity:** one developer, who is also the single operator for tuning and held-out runs. The second teammate owns the research track (§10) and the reviews.
-- **E-day** = the finals presentation date, unconfirmed (U-01). Gate dates are set backwards from E-day at G1. Effort is in working days (wd) and is unvalidated.
-- **Protected period:** P wd before E-day (proposed P ≥ 3, U-15), starting at G4.
+- **R-day = 2026-12-10 — the team-confirmed readiness deadline** (Sanzhar, 2026-11-24). All deliverables must be complete before it. **It is not a verified official presentation date**: the official WISPO presentation date is still unverified (U-01). If it turns out to be earlier than R-day, the calendar is re-planned. Gate dates (§1.3) are targets set backwards from R-day; effort is in working days (wd) and is unvalidated.
+- **Protected period:** **2026-12-07 to 2026-12-09** (Mon–Wed, P = 3 working days before R-day). **Accepted (G1) on 2026-11-24** (U-15). It starts at G4.
 - **The experimental workflow is defined once, in TRD §7.6.** This plan only schedules it.
 
 | Path | Sequence | Effort (unvalidated) |
@@ -22,12 +22,12 @@
 | Gate | When | Pass condition (artifacts produced by) | Sign-off |
 |---|---|---|---|
 | **G0 Engineering start** | Before M1 | The §1.1 approvals for G0. **Status: PASS (2026-11-24)** under §1.2 — Sanzhar: written approval; Yelzhan: verbal approval by phone, as reported by Sanzhar (call date not specified; no written signature). See RESEARCH_LOG 2026-11-24 "G0 PASS" | Both |
-| **G1 Foundation** | End of M1 | CI green on macOS + Windows from a fresh clone; T-LEG-01..04 under pytest (M1); §1.1 approvals for G1; E-day known and the gate calendar written here | Developer + reviewer |
+| **G1 Foundation** | End of M1 | **Status: PASS (2026-11-24)** — §1.2 sign-off recorded (Sanzhar written; Yelzhan verbal, in person, as reported by Sanzhar). Hosted macOS and Windows CI success is team-reported (RESEARCH_LOG "G1 PASS"). CI green on macOS + Windows from a fresh clone; T-LEG-01..04 under pytest (M1); §1.1 approvals for G1; **team readiness deadline (R-day) recorded and the gate calendar written here (§1.3)**. The verified official presentation date is **not** required for G1 | Developer + reviewer |
 | **G2 Protocol freeze** = workflow step 1 | End of M4 | Fixture-based guard and ancestry tests green: T-INT-01..06, 09..12 (M3); tuner tests T-TUN-01..06 (M4); final configs for suite, parameters, controllers and experiment schedule (drafted M3-T3, M3-T4, M4-T4); pre-registration entry + prereg lock committed and tagged; §1.1 approvals for G2 | Both |
 | **G2b Gains freeze** = workflow step 3 | During M5, after M5-T1 | Tuning results committed (M5-T1); gains lock committed and tagged | Both |
 | **G3 Tier 2 feasibility** (optional) | After M5 | Checklist §6.1. **Default: no-go** | Both |
-| **G4-E Evidence freeze — complete** = workflow step 6 | E-day − P | Workflow steps 4–5 complete (M5); T-INT-08 passed (M5-T4); evidence pack M6-E; claims checklist TEST_PLAN §8, E variant; tag `evidence-v1` | Both |
-| **G4-I Evidence freeze — infrastructure only** | E-day − P, when G4-E is not reachable | M1 and M2 accepted at minimum; infrastructure pack M6-I listing exactly which milestones are accepted and which are pending; **no** tune- or test-split numbers anywhere; any live runs labelled "dev split · illustrative · not evidence"; if a held-out attempt was started but not completed, it is disclosed (TRD §7.6); claims checklist, I variant; tag `infra-v1` | Both |
+| **G4-E Evidence freeze — complete** = workflow step 6 | End of 2026-12-06 (target; R-day − P) | Workflow steps 4–5 complete (M5); T-INT-08 passed (M5-T4); evidence pack M6-E; claims checklist TEST_PLAN §8, E variant; tag `evidence-v1` | Both |
+| **G4-I Evidence freeze — infrastructure only** | End of 2026-12-06 (target; R-day − P), when G4-E is not reachable | M1 and M2 accepted at minimum; infrastructure pack M6-I listing exactly which milestones are accepted and which are pending; **no** tune- or test-split numbers anywhere; any live runs labelled "dev split · illustrative · not evidence"; if a held-out attempt was started but not completed, it is disclosed (TRD §7.6); claims checklist, I variant; tag `infra-v1` | Both |
 
 Exactly one of G4-E / G4-I is signed. No switch from one to the other during the protected period.
 
@@ -56,6 +56,21 @@ A gate sign-off marked "Both" needs an approval from **each** teammate, in one o
 - A teammate may later add written confirmation of a verbal approval. That is recorded as a new log entry; it does not change the gate result.
 - A teammate may dispute a recorded verbal approval. The gate then returns to "open" until it is resolved, and this is logged.
 
+### 1.3 Calendar targets (2026-11-24; targets, not guaranteed completion dates)
+| Window | Work | Gate targets | Effort vs. window |
+|---|---|---|---|
+| Nov 24–25 (Tue–Wed) | G1 decisions and sign-off; M2 preparation | **G1:** Nov 25 | — |
+| Nov 26–29 (Thu–Sun) | M2 simulation core; M3 harness and guards | — | ≈ 5–5.5 wd in 4 days — **tightest window**; needs weekend work |
+| Nov 30–Dec 3 (Mon–Thu) | M4 tuners → **G2** → M5 (tuning → G2b → held-out evaluation → results) | **G2:** Dec 1; **G2b:** Dec 2; held-out evaluation and results: Dec 3 | ≈ 3.5–4 wd in 4 days |
+| Dec 4–6 (Fri–Sun) | M6 dashboard, poster, presentation, evidence pack | **G4-E or G4-I:** end of Dec 6 | ≈ 2–2.5 wd in 3 days |
+| **Dec 7–9 (Mon–Wed)** | **Protected period:** final validation, offline demonstrations, backups, poster review, rehearsal. **No new experimental work** (§8) | — | 3 wd |
+| **Dec 10 (Thu)** | **R-day — readiness deadline** | — | — |
+
+**Checkpoints:**
+- **End of Nov 29:** if M3 is not accepted, compress using the scope-reduction ladder (§11). Never by cutting the protected period.
+- **End of Dec 3:** if the held-out evaluation and T-INT-08 are not complete, M6 runs as **M6-I**, and the evidence freeze is **G4-I**.
+- **Tier 2 (M7)** is optional and has **no slot** in this calendar. G3 stays at its default no-go unless the team explicitly re-plans.
+
 ## 2. M1 — Foundation (≈ 1.5–2 wd) · after G0
 | Task | Description | Files |
 |---|---|---|
@@ -81,7 +96,7 @@ A gate sign-off marked "Both" needs an approval from **each** teammate, in one o
 | M2-T6 | Runner (TRD §3.5) | `sim/runner.py` |
 | M2-T7 | Compatibility wrapper | `model.py` |
 | M2-T8 | Tier 1 parameter file | `configs/parameters/tier1.toml` |
-| M2-T9 | Tests: T-MOD-01..10, T-CTL-01..05 and 07..09, T-REP-01, 06..10, T-PRV-03 (preconditions per TEST_PLAN §4.0) | `tests/` |
+| M2-T9 | Tests: T-MOD-01..10, T-CTL-01..05 and 07..10, T-REP-01, 06..11, T-PRV-03 (preconditions per TEST_PLAN §4.0) | `tests/` |
 
 ## 4. M3 — Harness and workflow guards (≈ 2.5 wd) · after M2 and the "before M3" approvals
 | Task | Description | Files |
@@ -139,8 +154,10 @@ The decision is logged in RESEARCH_LOG.
 
 A sensitivity tab is P1.
 
-## 8. Protected period
+## 8. Protected period (2026-12-07 to 2026-12-09, proposed)
 - **Allowed:**
+  - final validation of already-frozen artifacts;
+  - poster review;
   - rehearsals;
   - slide and script text;
   - Q&A;
@@ -170,7 +187,7 @@ If any M7 task is incomplete at the G4 date, Tier 2 is shown at most as "designe
 ## 10. Research track (second teammate)
 | Task | Description | Needed by |
 |---|---|---|
-| R-1 | E-day, format, judging criteria (U-01, U-02) | G1 |
+| R-1 | Verify the official presentation date, format and judging criteria (U-01 official part, U-02); re-plan if the date is earlier than R-day | As soon as possible; before G4 |
 | R-2 | Verify citations per the RESEARCH_LOG Tier 1 verification schedule | before M4 / G2 / G4, as listed there |
 | R-3/R-4 | Tier 2 sources and g₀ (C-13), only if G3 is considered | G3 |
 | R-5 | Draft the pre-registration | G2 |
