@@ -1,0 +1,149 @@
+# M2 illustrative, dimensionless assumptions for checking the simulation core.
+# This is an editable configuration and carries no experiment or freeze identity.
+
+[parameters.alpha]
+dtype = "float"
+range = [0.15, 0.25]
+distribution = "uniform"
+unit = "dimensionless"
+tag = "S"
+note = "Fraction of the state-to-equilibrium difference applied per step."
+constraints = { minimum = 0.0, minimum_inclusive = false, maximum = 1.0 }
+
+[parameters.K]
+dtype = "float"
+range = [0.8, 1.2]
+distribution = "uniform"
+unit = "dimensionless"
+tag = "S"
+note = "Plant gain relating a constant command to the undisturbed equilibrium."
+constraints = { minimum = 0.0, minimum_inclusive = false }
+
+[parameters.d]
+dtype = "int"
+range = [0, 3]
+distribution = "int_uniform"
+unit = "step"
+tag = "S"
+note = "Inclusive transport delay in simulation steps."
+constraints = { minimum = 0 }
+
+[parameters.u_min]
+dtype = "float"
+value = 0.0
+distribution = "fixed"
+unit = "dimensionless"
+tag = "S"
+note = "Illustrative lower actuator limit."
+
+[parameters.u_max]
+dtype = "float"
+value = 8.0
+distribution = "fixed"
+unit = "dimensionless"
+tag = "S"
+note = "Illustrative upper actuator limit."
+
+[parameters.dt]
+dtype = "float"
+value = 1.0
+distribution = "fixed"
+unit = "step"
+tag = "S"
+note = "Unit interval for the discrete Tier 1 model."
+constraints = { minimum = 0.0, minimum_inclusive = false }
+
+[parameters.horizon_steps]
+dtype = "int"
+value = 48
+distribution = "fixed"
+unit = "step"
+tag = "S"
+note = "Illustrative episode length."
+constraints = { minimum = 1 }
+
+[parameters.x0]
+dtype = "float"
+value = 2.0
+distribution = "fixed"
+unit = "dimensionless"
+tag = "S"
+note = "True state at the start of the episode."
+
+[parameters.r_initial]
+dtype = "float"
+value = 2.0
+distribution = "fixed"
+unit = "dimensionless"
+tag = "S"
+note = "Setpoint before the step."
+
+[parameters.r_target]
+dtype = "float"
+value = 3.0
+distribution = "fixed"
+unit = "dimensionless"
+tag = "S"
+note = "Setpoint from the step onward."
+
+[parameters.setpoint_step]
+dtype = "int"
+value = 5
+distribution = "fixed"
+unit = "step"
+tag = "S"
+note = "First sample with the new setpoint."
+constraints = { minimum = 0 }
+
+[parameters.disturbance_level]
+dtype = "float"
+value = -0.4
+distribution = "fixed"
+unit = "dimensionless"
+tag = "S"
+note = "Additive pulse applied to the state update."
+
+[parameters.disturbance_start]
+dtype = "int"
+value = 12
+distribution = "fixed"
+unit = "step"
+tag = "S"
+note = "First update with the disturbance pulse."
+constraints = { minimum = 0 }
+
+[parameters.disturbance_end]
+dtype = "int"
+value = 20
+distribution = "fixed"
+unit = "step"
+tag = "S"
+note = "First update after the disturbance pulse."
+constraints = { minimum = 0 }
+
+[parameters.disturbance_std]
+dtype = "float"
+value = 0.0
+distribution = "fixed"
+unit = "dimensionless"
+tag = "S"
+note = "Standard deviation of a zero-mean Gaussian disturbance added to the pulse."
+constraints = { minimum = 0.0 }
+
+[parameters.noise_std]
+dtype = "float"
+value = 0.03
+distribution = "fixed"
+unit = "dimensionless"
+tag = "S"
+note = "Standard deviation of zero-mean Gaussian measurement noise."
+constraints = { minimum = 0.0 }
+
+[parameters.N]
+dtype = "int"
+value = 10
+distribution = "fixed"
+unit = "dimensionless"
+tag = "S"
+note = "Derivative-filter ratio fixed by TRD §3.6 and ADR-005 Amendment 1."
+constraints = { minimum = 1 }

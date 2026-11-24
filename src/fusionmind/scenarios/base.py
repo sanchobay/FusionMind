@@ -1,0 +1,106 @@
+"""Scenario interface and controller-independent episode construction."""
+
+from dataclasses import dataclass, field
+from typing import Literal, Protocol
+
+from ..config import ParameterConfig
+from ..parameters import ConfigError, finite_float
+from ..plants.base import PlantParams
+from ..sim.actuator import clip
+from ..sim.inputs import EpisodeInputs, EpisodeKey, Streams
+from .profiles import PulseDisturbance, StepSetpoint
+
+
+class Scenario(Protocol):
+    id: str
+    horizon_steps: int
+    dt: float
+
+    def build_inputs(self, key: EpisodeKey, streams: Streams) -> EpisodeInputs: ...
+
+
+def sample_episode(
+    scenario: Scenario, key: EpisodeKey, *, suite_seed: int
+) -> EpisodeInputs:
+    """Build inputs with fresh streams tied to the suite seed and episode key."""
+    inputs = scenario.build_inputs(key, Streams.from_key(suite_seed, key))
+    if inputs.key != key or inputs.setpoint.size != scenario.horizon_steps:
+        raise ConfigError("scenario returned inputs for a different key or horizon")
+    if inputs.dt != scenario.dt:
+        raise ConfigError("episode dt must match scenario dt")
+    return inputs
+
+
+@dataclass(frozen=True)
+class ProfileScenario:
+    """M2 profile scenario built from a validated Tier 1 parameter set.
+
+    Tier 1 defaults to equilibrium initialization. Supplying only an explicit
+    u_init retains the original fixed-initialization call form.
+    """
+
+    id: str
+    parameters: ParameterConfig
+    u_init: float | None = None
+    u_init_rule: Literal["equilibrium", "fixed"] | None = field(
+        default=None, kw_only=True
+    )
+
+    @property
+    def horizon_steps(self) -> int:
+        return self.parameters["horizon_steps"].value
+
+    @property
+    def dt(self) -> float:
+        return self.parameters["dt"].value
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.id, str) or not self.id.strip():
+            raise ConfigError("scenario id must be a non-empty string")
+        rule = self.u_init_rule
+        if rule is None:
+            rule = "equilibrium" if self.u_init is None else "fixed"
+        if rule == "equilibrium":
+            if self.u_init is not None:
+                raise ConfigError(
+                    "equilibrium u_init_rule derives u_init from the sampled gain"
+                )
+        elif rule == "fixed":
+            u_init = finite_float(self.u_init, "fixed u_init")
+            if (
+                not self.parameters["u_min"].value
+                <= u_init
+                <= self.parameters["u_max"].value
+            ):
+                raise ConfigError("u_init must be within actuator limits")
+            object.__setattr__(self, "u_init", u_init)
+        else:
+            raise ConfigError("u_init_rule must be equilibrium or fixed")
+        object.__setattr__(self, "u_init_rule", rule)
+
+    def build_inputs(self, key: EpisodeKey, streams: Streams) -> EpisodeInputs:
+        values = self.parameters.sample(streams.params)
+        plant = PlantParams(
+            values["alpha"], values["K"], values["d"], values["u_min"], values["u_max"]
+        )
+        x0 = values["x0"]
+        u_init = self.u_init
+        if self.u_init_rule == "equilibrium":
+            u_init = clip(x0 / plant.K, plant.u_min, plant.u_max)
+        steps = self.horizon_steps
+        setpoint = StepSetpoint(
+            values["r_initial"], values["r_target"], values["setpoint_step"]
+        ).values(steps)
+        disturbance = PulseDisturbance(
+            values["disturbance_level"],
+            values["disturbance_start"],
+            values["disturbance_end"],
+        ).values(steps)
+        if values["disturbance_std"]:
+            disturbance += streams.disturbance.normal(
+                0.0, values["disturbance_std"], steps
+            )
+        noise = streams.noise.normal(0.0, values["noise_std"], steps)
+        return EpisodeInputs(
+            key, plant, setpoint, disturbance, noise, x0, u_init, self.dt
+        )

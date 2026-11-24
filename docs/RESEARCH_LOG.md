@@ -306,7 +306,7 @@ Entries are append-only. Corrections are added as new entries that reference the
 | U-16 | Back-calculation PID anti-windup convention of TRD §3.6 — **Accepted (G1)** on 2026-11-24 | G1 (closed; needed by M2-T5) | Developer |
 | U-18 | ~~Authoritative remote ledger~~ — **withdrawn 2026-11-23**: replaced by the Git workflow of TRD §7.6 (no decision needed) | — | — |
 | U-19 | Which scenario families are `primary` vs. `supplementary` | G2 | Both |
-| U-17 | Default `u_init` rule (equilibrium input x0/K proposed) and whether any scenario needs a different one | Before M3 (needed by M3-T3) | Developer |
+| U-17 | Tier 1 default selected in FM-M2-FIX. Resolve the equilibrium initial command after sampling K and clip it to the actuator limits. A scenario can declare a fixed override. See TRD §3.4. | Default resolved in M2; scenario-specific choices in M3-T3 | Developer |
 
 ## Citation register
 **Status values:**

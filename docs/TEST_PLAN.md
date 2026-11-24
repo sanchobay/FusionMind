@@ -65,7 +65,7 @@ Closed-loop tests also need a **stable configuration**: for legacy FF+P, |1 − 
 | T-MOD-07 ⚙ | Plant gain — F0 with K ∈ {0.5, 2}, open loop, constant u inside the limits | `y_true` → K·u within 1e-9 | M2 |
 | T-MOD-08 ⚙ | Update order and trace convention (recording controller) | `act` sees `y_meas[k]` from the pre-update state; `observe_applied` runs after `act` and before `plant.step`; trace length N; `x_final` stored separately | M2 |
 | T-MOD-09 ⚙ | Delay-buffer initialization — F0 with d ∈ {1, 3}, K > 0, `u_init` = x0/K inside the limits, r ≡ x0, `pid_fixed` with I[0] = `u_init` | `u_eff[k] = u_init` for k < d; `y_true ≡ x0` for all k (no start-up transient) | M2 |
-| T-MOD-10 ⚙ | Disturbance entry point | With α = 0 and a single pulse w[s] = δ: x[s+1] − x[s] = δ | M2 |
+| T-MOD-10 ⚙ | Disturbance entry point, recurrence only | Test the recurrence directly with α = 0 and a single pulse w[s] = δ: x[s+1] − x[s] = δ. Verify separately that the production plant configuration rejects α = 0. | M2 |
 | T-PHY-01..06 ⚙ | Tier 2: F = ṁvₑ; P_jet = ½Fvₑ; steady-state F = 2ηP/vₑ; Isp = vₑ/g₀ (sourced); time-step convergence; power bounds and rate limit | TRD §4; tolerances fixed in M7 | M7 (only if G3 passes) |
 
 ## 5. Controllers and tuning (T-CTL, T-TUN)
