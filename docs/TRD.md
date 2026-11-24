@@ -123,7 +123,10 @@ class Tuner(Protocol):
 - `u_applied[k] = clip(u_cmd[k], u_min, u_max)`, and `saturated[k] = (u_applied[k] ≠ u_cmd[k])`. Reject a non-finite command before clipping or sending feedback. Any rate limit is applied after clipping and also sets the flag.
 - **Delay:** the plant receives `u_eff[k] = u_applied[k − d]`, where d ≥ 0 is an integer number of steps sampled per episode. d = 0 means no delay.
 - **Delay-buffer initialization:** the FIFO holds d entries, all initialized to `u_init`. So for k < d, `u_eff[k] = u_init`.
-- **Initial command (U-17):** Tier 1 defaults to `u_init_rule = "equilibrium"`. After sampling K for each episode, set `u_init = clip(x0 / K, u_min, u_max)`. If clipping changes the value, the applied initial command cannot hold x0 at equilibrium. A scenario may declare `u_init_rule = "fixed"` with an explicit `u_init` within the actuator limits.
+- **Initial command (U-17):** Tier 1 defaults to `u_init_rule = "equilibrium"`. After sampling K for each episode, set `u_init = clip(x0 / K, u_min, u_max)`. If clipping changes the value, the applied initial command cannot hold x0 at equilibrium. A scenario may declare `u_init_rule = "fixed"` with an explicit `u_init` within the actuator limits. **M3 requirements (accepted with U-17):**
+  - (a) `u_init_rule` is declared per scenario family in the suite file (hashed at G2) and recorded in the manifest;
+  - (b) every episode records `u_init_clipped` (true if clipping changed x0/K); a primary step family with any clipped episode is refused at suite load;
+  - (c) under `equilibrium`, suite validation requires `r_initial == x0`, so the plant starts at rest.
 - **Saturation feedback:** after clipping, the runner calls `controller.observe_applied(k, u_cmd, u_applied)` before step k+1. Controllers must not compute the saturated value themselves.
 
 ### 3.5 Per-step update order (normative)
@@ -285,7 +288,15 @@ The Tier 1 question is about **tracking performance only**:
 | E-A ablation | test | primary | C vs. C_nom | Supplementary, descriptive |
 | E-X stress | test | supplementary only | C, B2, B1, legacy_ffp | Supplementary, descriptive |
 - All test blocks run in **one** held-out evaluation attempt (§7.6).
-- **Statistics:** median paired Δ (C − B2) pooled over E-P, with a percentile-bootstrap 95% CI, worst case and failure list. Per-family values are descriptive. Sample sizes, M, n_T, the number of resamples, thresholds and the decision rule are fixed at G2 (U-08).
+- **Statistics:** as defined normatively in ADR-008 §4–§5:
+  - failure accounting;
+  - aggregate lower medians, with failures ordered as +∞;
+  - successful-episode medians (descriptive);
+  - paired Δ (C − B2) over all E-P keys, with ±∞ for discordant failures and 0 for both-failed pairs;
+  - lower-median statistic, with a family-stratified paired percentile bootstrap (non-interpolating quantiles);
+  - the failure list and discordant-failure table.
+
+  Per-family values are descriptive. Sample sizes, M, n_T, the number of resamples, ε, L_min, the thresholds and the decision rule are fixed at G2 (U-08).
 
 ### 7.5 Configuration mutability and the locks
 | File(s) | Before G2 | After G2 | After G2b |
