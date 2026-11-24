@@ -28,11 +28,11 @@
 - References listed in `docs/RESEARCH_LOG.md` are **unverified candidates** until marked "Verified".
 
 ## Start (V0.1 legacy demo)
-Use Python 3.11 for the preliminary M1 setup. G0 passed on 2026-11-24: Sanzhar approved in writing; Yelzhan approved verbally by phone, as reported by Sanzhar (approval policy: docs/IMPLEMENTATION_PLAN.md §1.2). Run the commands from the repository root.
+**G0 PASS (2026-11-24).** Sanzhar approved directly in writing. Yelzhan approved verbally by phone, as reported by Sanzhar. The call date is unspecified. See `docs/IMPLEMENTATION_PLAN.md` §1.2 for the approval policy and `docs/RESEARCH_LOG.md` for the approval record.
 
 ### Install from the lock
 
-Create and activate a fresh virtual environment.
+From the repository root, create and activate a fresh Python 3.11 virtual environment.
 
 ```bash
 # macOS/Linux
@@ -88,7 +88,7 @@ python -m pip check
 | `docs/TRD.md` | Architecture, interfaces, models, configuration, provenance, integrity rules |
 | `docs/IMPLEMENTATION_PLAN.md` | Milestones M1–M6 (+ optional M7), gates G0–G4 (G4-E evidence / G4-I infrastructure-only), protected rehearsal period |
 | `docs/TEST_PLAN.md` | Test IDs and the claims checklist |
-| `docs/ADR-001.md` … `docs/ADR-013.md` | Architecture and scientific decisions (ADR-002 decision accepted, Amendment 1 proposed; ADR-003 title/subtitle accepted, rest proposed; others proposed) |
+| `docs/ADR-001.md` … `docs/ADR-013.md` | Architecture and scientific decisions. G0 accepted ADR-002 Amendment 1 and ADR-009, ADR-010, ADR-012, and ADR-013. ADR-003's title and subtitle are accepted and its remaining provisions are proposed. |
 | `docs/RESEARCH_LOG.md` | Decisions, unresolved items, citation register, future pre-registration |
 
 ## Workflow
