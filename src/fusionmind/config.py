@@ -66,11 +66,18 @@ def load_config(
     path: str | Path, *, verified_source_ids: Collection[str] = ()
 ) -> ParameterConfig:
     """Load a parameter file. Verified IDs must come from trusted register evidence."""
-    with Path(path).open("rb") as source:
-        try:
-            document = tomllib.load(source)
-        except tomllib.TOMLDecodeError as exc:
-            raise ConfigError(str(exc)) from exc
+    return parse_config(
+        Path(path).read_bytes(), verified_source_ids=verified_source_ids
+    )
+
+
+def parse_config(
+    raw: bytes, *, verified_source_ids: Collection[str] = ()
+) -> ParameterConfig:
+    try:
+        document = tomllib.loads(raw.decode())
+    except tomllib.TOMLDecodeError as exc:
+        raise ConfigError(str(exc)) from exc
     if set(document) != {"parameters"} or not isinstance(document["parameters"], dict):
         raise ConfigError("expected a single [parameters] table")
     if not document["parameters"]:
@@ -99,7 +106,15 @@ def load_tier1_config(
     path: str | Path, *, verified_source_ids: Collection[str] = ()
 ) -> ParameterConfig:
     """Load the M2 parameter set and check its required domains."""
-    config = load_config(path, verified_source_ids=verified_source_ids)
+    return parse_tier1_config(
+        Path(path).read_bytes(), verified_source_ids=verified_source_ids
+    )
+
+
+def parse_tier1_config(
+    raw: bytes, *, verified_source_ids: Collection[str] = ()
+) -> ParameterConfig:
+    config = parse_config(raw, verified_source_ids=verified_source_ids)
     fixed_floats = (
         "dt",
         "u_min",

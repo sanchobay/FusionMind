@@ -90,7 +90,7 @@ Closed-loop tests also need a **stable configuration**: for legacy FF+P, |1 − 
 | T-TUN-07 ⚙ | **B1 rule (U-05, Accepted 2026-11-25):** for fixture nominal values, τ = −dt/ln(1 − α_nom) and θ = d_nom·dt reproduce the discrete plant's step response exactly (derivation); the B1 gains equal the C-05 Table II PID expressions (eq 74, p. 257; Table II, p. 259) mapped by Kp = kc, Ki = kc/τI, Kd = kc·τD, with expected values taken only from the Verified source; with θ_nom = 0 the gains equal Table I entry A (PI, Kd = 0); zero `run_episode` calls; B1 and C_nom read the same nominal values; α_nom = 1 refused | Pass | M4 |
 | T-TUN-08 ⚙ | **CEM conformance (ADR-006 A1, A6):** G = M/P iterations with P·G = M (a config where P does not divide M is refused); one P×3 draw per iteration from `default_rng(tuning_seed)`; clipping to the unit cube; elite ranking by (J, gains) with +∞ last; σ floor applied; no early stop; the returned candidate is the best evaluated one (never the final mean) | Pass | M4 |
 | T-TUN-09 ⚙ | **Grid and bounds (A2, A3):** n_Kp·n_Ki·n_Kd = M, otherwise refused; linear spacing including both bounds; lexicographic order; bounds with lo_Kp ≤ 0, lo ≥ hi or non-finite values refused; every box point constructs a valid `PIDConfig` | Pass | M4 |
-| T-TUN-10 ⚙ | **Tuning provenance and gains-lock checks (A4, A7, A9, A10):** fixture tune run writes the candidate log, summary and schema-v3 manifest with `budget_used`, `episodes_used`, `tuning_seed` and payload hashes; the ancestry/gains check refuses budgets ≠ M (candidates) or ≠ M·n_T (episodes) and a selected J = +∞; a second run with the frozen seed reproduces identical payloads — **fixture locks only** | Pass | M4 |
+| T-TUN-10 ⚙ | **Tuning provenance, replay and gains-lock checks (A4, A7, A9, A10):** fixture runs publish the schema-v3 candidate log, summary, hashes and both budget units. Fresh Python processes reproduce the exact payload bytes. Verification rejects incorrect budgets, non-finite selections, retagged payloads with fabricated B2/C/C_nom scores or failure flags, altered CEM elite trajectories, wrong sample seeds, and mismatched code, configuration or runtime identities. An uncommitted run, forged capability or interrupted replay cannot authorize held-out evaluation. Replay after gains tagging reads only the locked tune run and writes no evidence. **Fixture locks and synthetic inputs only.** | Pass | M4 |
 
 ## 6. Metrics and statistics (T-MET, T-STA) — synthetic signals
 | ID | Check | Milestone |
@@ -172,6 +172,20 @@ Closed-loop tests also need a **stable configuration**: for legacy FF+P, |1 − 
 | T-INT-05, T-INT-09, T-INT-10 | `test_t_int_05_09_10_attempt_order_interruption_and_repeat` |
 | T-INT-11 | `test_t_int_11_reused_test_split_id_refused`, `test_t_int_11_history_remembers_retired_prereg_locks`, `test_t_int_11_unrelated_or_invalid_tags_do_not_reserve_split_ids` |
 | T-INT-12 | `test_t_int_01_12_tag_ancestry_and_tuning_manifest_integrity` |
+
+### M4 pytest traceability
+
+| Contract IDs | Pytest functions |
+|---|---|
+| T-TUN-01, T-TUN-05, T-TUN-06 | `test_t_tun_01_05_06_b2_and_c_share_budget_runner_and_order`, `test_t_tun_01_07_c_nom_uses_b1_nominal_and_preserves_exogenous_batch`, `test_t_tun_10_seed_budget_artifacts_and_guarded_gains_chain` |
+| T-TUN-02 | `test_preliminary_objective_rejects_protected_keys`, `test_t_int_02_and_t_prv_01_02_split_fields_and_payloads`, `test_t_int_04_dirty_tree_and_missing_gains_refused`, `test_t_int_02_tune_closed_after_matching_gains_tag` |
+| T-TUN-03, T-TUN-04 | `test_t_tun_03_04_seeded_cem_reproduces_a_synthetic_optimum`, `test_t_tun_04_seeded_cem_converges_near_an_interior_optimum`, `test_b2_finds_evaluated_optimum_of_synthetic_objective_deterministically` |
+| T-TUN-07 | `test_t_tun_07_b1_closed_form_and_exact_sampled_step`, `test_t_tun_07_b1_refuses_singular_alpha_and_non_tier1_dt`, `test_b1_guard_checks_positive_delay_region_and_keeps_zero_delay_pi`, `test_b1_rejects_exactly_epsilon_over_theta_point_eight` |
+| T-TUN-08 | `test_t_tun_08_draw_shape_elites_updates_clipping_and_best_seen`, `test_cem_refuses_invalid_settings`, `test_cem_rejects_invalid_budget_or_seed_before_simulation` |
+| T-TUN-09 | `test_t_tun_09_grid_is_linear_inclusive_and_lexicographic`, `test_t_tun_09_invalid_gain_bounds_rejected`, `test_t_tun_09_invalid_grid_budget_does_not_call_objective`, `test_grid_interior_is_bit_exact_to_proposed_a2_expression` |
+| T-TUN-10 | `test_tuning_integration.py` covers seed, budget, publication and gains-lock checks. `test_tuning_replay.py` covers coordinated fabrication, elite trajectory, seed and identity checks, capability scope, missing and interrupted replay, and exact cross-process replay after the gains tag. |
+| T-CTL-06, T-REP-07 | `test_t_ctl_06_t_rep_07_dev_controller_set_runs_on_every_paired_family` |
+| T-PRV-04, T-PRV-05 | `test_t_prv_04_05_authoritative_citation_register_and_method_links` |
 
 ## 8. Claims and branding checklist (Gate G4 — ✋, both teammates sign)
 **Title exemption.** The exact registered title is not itself checked as an empirical claim, provided the subtitle and status line appear with it. Every other statement is checked.

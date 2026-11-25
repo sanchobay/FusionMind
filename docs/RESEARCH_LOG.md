@@ -562,6 +562,14 @@ Entries are append-only. Corrections are added as new entries that reference the
 - **Register outcome:** Both sources and all ten claims are `verified`, with `verified_by = "Sanzhar Kuralbay"` and `verified_on = "2026-11-25"` at source level. This satisfies the C-05 and C-18 citation prerequisites for M4-T1 and M4-T3, respectively.
 - **Scope:** C-06 and C-19 retain `unverified` status. FusionMind-specific CEM choices retain the [S] tag. G2 and G2b remain Pending.
 
+## 2026-11-25 (Asia/Almaty) — M4 tuning replay and evidence integrity
+
+- The audit found that coordinated changes to candidate scores, summary, manifest and gains lock could retain valid hashes. The old CEM draw check used the logged scores to choose elites, so it could miss changes that left later draws unchanged.
+- The verifier now reconstructs the ordered tune batch from the tagged configuration and independently computes the objective and failure records for the frozen grid and both CEM trajectories. It compares the committed CSV and summary byte for byte, verifies the original publication, and requires a successful replay before gains verification or held-out authorization. Replay reads only the registered tune batch and leaves the evidence, attempt journal and optimization budgets unchanged.
+- Temporary Git fixtures confirmed that independent replay rejects four coordinated B2/C/C_nom score changes and a fabricated failure flag that passed the old internal checks. A self-consistent altered elite trajectory also fails. Fresh processes reproduced identical candidate and summary bytes on macOS arm64 with Python 3.11.18, NumPy 2.4.6 and pandas 3.1.1. This checks that environment and synthetic input set. Authorship still depends on trusted operators and Git references.
+- **Validation:** 279 pytest tests passed, including 18 new replay cases. Ruff lint, formatting and Git whitespace checks passed. All 42 legacy golden cases matched exactly. The citation register checks and verification of the committed M3 dev summary and payload hashes passed.
+- No real tune or held-out split was accessed. No protocol or gains tag was created in the project repository, and no final settings were selected. G2 and G2b remain Pending.
+
 ## Template for future entries
 - Date:
 - Type: decision / pre-registration / run / deviation / correction

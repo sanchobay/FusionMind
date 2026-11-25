@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .config import canonical_json
 from .evaluator import evaluate, make_summary
-from .protocol import verify_frozen
+from .protocol import verify_frozen, verify_gains_candidate, verify_replay_tuning
 from .provenance import ProtocolError, verify_ancestry, verify_payloads
 
 
@@ -22,9 +22,32 @@ def main():
     verify = sub.add_parser("verify")
     verify.add_argument("run", nargs="?", type=Path)
     checks = verify.add_mutually_exclusive_group(required=True)
-    checks.add_argument("--summary", action="store_true")
-    checks.add_argument("--ancestry", action="store_true")
-    checks.add_argument("--frozen", action="store_true")
+    checks.add_argument(
+        "--summary",
+        action="store_true",
+        help="check payload/summary consistency; committed tune runs also require numerical replay",
+    )
+    checks.add_argument(
+        "--ancestry",
+        action="store_true",
+        help="verify test-run tags, journal and tuning replay",
+    )
+    checks.add_argument(
+        "--frozen",
+        action="store_true",
+        help="verify preregistration and frozen inputs/code",
+    )
+    checks.add_argument(
+        "--gains-lock",
+        type=Path,
+        metavar="DRAFT",
+        help="verify a draft against committed and replayed tuning evidence",
+    )
+    checks.add_argument(
+        "--replay-tuning",
+        action="store_true",
+        help="recompute a committed tune run without writing evidence",
+    )
     args = parser.parse_args()
     try:
         if args.command == "evaluate":
@@ -39,12 +62,36 @@ def main():
             )
         elif args.frozen:
             verify_frozen(args.root)
+            print(
+                "Preregistration and frozen configuration checks passed where applicable."
+            )
+        elif args.gains_lock is not None:
+            if args.run is not None:
+                parser.error("verify --gains-lock takes only the draft lock path")
+            verify_gains_candidate(args.root, args.gains_lock)
+            print(
+                "Gains draft matches committed tuning evidence and independent numerical replay."
+            )
         elif args.run is None:
-            parser.error("verify --summary and --ancestry require a run directory")
+            parser.error(
+                "verify --summary, --ancestry and --replay-tuning require a run directory"
+            )
         elif args.ancestry:
             verify_ancestry(args.root, args.run)
+            print(
+                "Test ancestry, attempt journal and tuning numerical replay verified."
+            )
+        elif args.replay_tuning:
+            print(
+                f"Independent numerical replay verified: {verify_replay_tuning(args.root, args.run)}"
+            )
         else:
             manifest = verify_payloads(args.run)
+            if manifest["split"] == "tune":
+                print(
+                    f"Committed payload and independent numerical replay verified: {verify_replay_tuning(args.root, args.run)}"
+                )
+                return
             with (args.run / "episodes.csv").open(
                 encoding="utf-8", newline=""
             ) as stream:
@@ -56,6 +103,7 @@ def main():
                 != (args.run / "summary.json").read_bytes()
             ):
                 raise ProtocolError("summary does not match episodes.csv")
+            print("Internal payload hashes and summary verified.")
     except (ValueError, OSError, KeyError, TypeError) as exc:
         parser.exit(2, f"{exc}\n")
 

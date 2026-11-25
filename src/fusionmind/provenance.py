@@ -67,15 +67,39 @@ def validate_manifest(manifest):
         "test": (True,) * 5,
     }.get(manifest["split"]):
         raise ProtocolError("manifest lock fields do not match its split")
-    if set(manifest["payload_sha256"]) != {"episodes.csv", "summary.json"}:
-        raise ProtocolError("manifest must hash episodes.csv and summary.json")
+    if manifest["split"] == "tune":
+        fields = {
+            "tuning_seed",
+            "tuning_settings",
+            "tuning_settings_sha256",
+            "episodes_used",
+            "tuning_batch",
+            "sources",
+            "citation_register_sha256",
+            "frozen_config_sha256",
+        }
+        if not fields <= manifest.keys():
+            raise ProtocolError("tuning manifest is missing A10 provenance")
+        primary = "candidates.csv"
+    else:
+        primary = "episodes.csv"
+    if set(manifest["payload_sha256"]) != {primary, "summary.json"}:
+        raise ProtocolError(f"manifest must hash {primary} and summary.json")
 
 
-def write_run(root, metadata, episodes, summary):
+def runtime_identity():
+    return {
+        "python": platform.python_version(),
+        "platform": platform.platform(),
+        "packages": {name: version(name) for name in ("fusionmind", "numpy", "pandas")},
+    }
+
+
+def write_run(root, metadata, table, summary):
     created = utc_now()
     run_id = f"{metadata['suite_version']}__{metadata['split']}__{canonical_sha256((created, metadata))[:16]}"
     payloads = {
-        "episodes.csv": episodes,
+        ("candidates.csv" if metadata["split"] == "tune" else "episodes.csv"): table,
         "summary.json": canonical_json(summary) + b"\n",
     }
     manifest = {
@@ -85,10 +109,8 @@ def write_run(root, metadata, episodes, summary):
         "code_commit": git(root, "rev-parse", "HEAD").decode().strip(),
         "code_dirty": metadata["split"] == "dev"
         and bool(git(root, "status", "--porcelain", "--untracked-files=all")),
-        "python": platform.python_version(),
-        "platform": platform.platform(),
+        **runtime_identity(),
         "created_utc": created,
-        "packages": {name: version(name) for name in ("fusionmind", "numpy", "pandas")},
         "payload_sha256": {name: digest(payload) for name, payload in payloads.items()},
     }
     validate_manifest(manifest)

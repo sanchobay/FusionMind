@@ -6,3 +6,11 @@ Kp = 0.4
 Kp = 0.6
 Ki = 0.07
 Kd = 0.15
+
+# Verified method sources. Nominal inputs and optimizer settings await G2.
+[sources.B1]
+source_id = "C-05"
+
+[sources.C]
+source_id = "C-18"
+sampling_assumption_tag = "S"

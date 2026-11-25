@@ -161,9 +161,11 @@ def _family(spec, base, minimum):
 
 
 def load_suite(path: Path, parameters: Path) -> Suite:
-    raw = path.read_bytes()
+    return parse_suite(path.read_bytes(), load_tier1_config(parameters))
+
+
+def parse_suite(raw: bytes, base: ParameterConfig) -> Suite:
     spec = tomllib.loads(raw.decode())
-    base = load_tier1_config(parameters)
     version = identifier(spec["suite_version"])
     seed = nonnegative_int(spec["suite_seed"], "suite_seed")
     test_id = nonnegative_int(spec["test_split_id"], "test_split_id")

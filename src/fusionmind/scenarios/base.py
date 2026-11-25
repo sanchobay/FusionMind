@@ -1,14 +1,17 @@
 """Scenario interface and controller-independent episode construction."""
 
 from dataclasses import dataclass, field
-from typing import Literal, Protocol
+from typing import TYPE_CHECKING, Literal, Protocol
 
 from ..config import ParameterConfig
 from ..parameters import ConfigError, finite_float
 from ..plants.base import PlantParams
 from ..sim.actuator import clip
-from ..sim.inputs import DEV_SPLIT_ID, EpisodeInputs, EpisodeKey, Streams
+from ..sim.inputs import DEV_SPLIT_ID, TUNE_SPLIT_ID, EpisodeInputs, EpisodeKey, Streams
 from .profiles import PulseDisturbance, StepSetpoint
+
+if TYPE_CHECKING:
+    from ..protocol import TuneAccess
 
 
 class Scenario(Protocol):
@@ -29,8 +32,21 @@ def sample_episode(
 
 
 def _sample_episode(
-    scenario: Scenario, key: EpisodeKey, *, suite_seed: int
+    scenario: Scenario,
+    key: EpisodeKey,
+    *,
+    suite_seed: int,
+    tune_access: "TuneAccess | None" = None,
 ) -> EpisodeInputs:
+    if key.split_id == TUNE_SPLIT_ID or tune_access is not None:
+        from ..protocol import ProtocolError, require_tune_access
+
+        access = require_tune_access(tune_access)
+        if suite_seed != access.suite.suite_seed or not any(
+            key == registered and scenario is family.scenario
+            for family, registered in access.batch
+        ):
+            raise ProtocolError("sample does not match the registered tune batch")
     streams = Streams.from_key(suite_seed, key)
     if key.split_id == DEV_SPLIT_ID:
         inputs = scenario.build_inputs(key, streams)

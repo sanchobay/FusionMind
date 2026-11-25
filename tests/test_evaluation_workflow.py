@@ -19,7 +19,13 @@ from fusionmind.protocol import ProtocolError
 from fusionmind.provenance import validate_manifest, verify_ancestry, verify_payloads
 from fusionmind.scenarios.base import sample_episode
 from fusionmind.scenarios.suite import load_suite
-from fusionmind.sim.inputs import EpisodeInputs, PlantParams, Streams
+from fusionmind.sim.inputs import (
+    DEV_SPLIT_ID,
+    TUNE_SPLIT_ID,
+    EpisodeInputs,
+    PlantParams,
+    Streams,
+)
 
 PROJECT = Path(__file__).resolve().parents[1]
 SUITE = "tier1-v1"
@@ -30,7 +36,7 @@ SCHEDULE = f"configs/experiments/{SUITE}.toml"
 PREREG = f"protocol/{SUITE}.prereg.toml"
 GAINS = f"protocol/{SUITE}.gains.toml"
 ATTEMPTS = f"results/{SUITE}/test/ATTEMPTS.jsonl"
-TUNING = f"results/{SUITE}/tune/fixture/manifest.json"
+CITATIONS = "docs/citations.toml"
 
 
 def git(root, *args):
@@ -51,12 +57,24 @@ def commit(root):
 
 
 @pytest.fixture
-def repo(tmp_path):
-    for name in (SUITE_PATH, PARAMS, CONTROLLERS, SCHEDULE):
+def repo(tmp_path, monkeypatch):
+    for name in (
+        SUITE_PATH,
+        PARAMS,
+        CONTROLLERS,
+        SCHEDULE,
+        CITATIONS,
+        "pyproject.toml",
+        "requirements-lock.txt",
+    ):
         dest = tmp_path / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(PROJECT / name, dest)
-    write(tmp_path, "src/fusionmind/fixture.py", "pass\n")
+    shutil.copytree(
+        PROJECT / "src/fusionmind",
+        tmp_path / "src/fusionmind",
+        ignore=shutil.ignore_patterns("__pycache__"),
+    )
     write(
         tmp_path,
         "docs/RESEARCH_LOG.md",
@@ -69,6 +87,7 @@ def repo(tmp_path):
     git(tmp_path, "config", "user.name", "FusionMind fixture")
     git(tmp_path, "config", "commit.gpgsign", "false")
     commit(tmp_path)
+    install_synthetic_tune_sampler(monkeypatch)
     return tmp_path
 
 
@@ -76,7 +95,7 @@ def suite(root):
     return load_suite(root / SUITE_PATH, root / PARAMS)
 
 
-def prepare_prereg(root):
+def prepare_prereg(root, *, tuning_edit=lambda text: text):
     suite_path = root / SUITE_PATH
     write(
         root,
@@ -93,18 +112,36 @@ def prepare_prereg(root):
         "# Ordered sensitivity grid pending G2.",
         "variants = [{alpha = 0.18}, {K = 1.1}]",
     )
-    # There are no optimizers in M3. Use the registered fixture controllers for T-tune.
-    schedule = schedule.replace(
-        'controllers = ["B2", "C", "C_nom", "B1"]',
-        'controllers = ["legacy_ffp", "pid_fixed"]',
-    )
     controls = (root / CONTROLLERS).read_text(encoding="utf-8")
-    write(
-        root,
-        CONTROLLERS,
-        controls
-        + "\n[tuning]\nbatch = [{scenario_index = 0, sample_index = 1}, {scenario_index = 0, sample_index = 0}]\n",
-    )
+    fixture_settings = """
+[tuning]
+M = 8
+n_T = 2
+tuning_seed = 37
+batch = [{scenario_index = 0, sample_index = 1}, {scenario_index = 0, sample_index = 0}]
+[tuning.nominal]
+alpha = 0.25
+K = 1.1
+d = 2
+[tuning.bounds.lower]
+Kp = 0.25
+Ki = 0.0
+Kd = 0.0
+[tuning.bounds.upper]
+Kp = 0.75
+Ki = 0.25
+Kd = 0.5
+[tuning.grid]
+n_Kp = 2
+n_Ki = 2
+n_Kd = 2
+[tuning.cem]
+population_size = 4
+elite_count = 2
+sigma0 = 0.3
+sigma_min = 0.05
+"""
+    write(root, CONTROLLERS, controls + tuning_edit(fixture_settings))
     write(root, SCHEDULE, schedule)
     head = commit(root)
     frozen = "\n".join(
@@ -121,33 +158,33 @@ def prepare_prereg(root):
     git(root, "tag", f"{SUITE}-prereg")
 
 
-def prepare_gains(root):
-    prereg_hash = protocol.digest((root / PREREG).read_bytes())
-    tuning = write(
-        root,
-        TUNING,
-        canonical_json(
-            {
-                "protocol_hash": prereg_hash,
-                "split": "tune",
-                "suite_version": SUITE,
-                "gains_hash": None,
-                "code_dirty": False,
-                "code_commit": git(root, "rev-parse", "HEAD"),
-            }
-        ),
-    )
-    commit(root)
+def freeze_tuning_fixture(root, output, *, gains=None, preview=False):
+    manifest_path = output / "manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    relative = manifest_path.relative_to(root).as_posix()
+    if git(root, "status", "--porcelain"):
+        commit(root)
     lines = [
-        f'protocol_hash = "{prereg_hash}"',
+        f'protocol_hash = "{manifest["protocol_hash"]}"',
         "[tuning_manifests]",
-        f'"{TUNING}" = "{protocol.digest(tuning.read_bytes())}"',
+        f'"{relative}" = "{protocol.digest(manifest_path.read_bytes())}"',
     ]
-    for name in ("C", "B2", "B1", "C_nom"):
-        lines.extend((f"[gains.{name}]", "Kp = 0.5", "Ki = 0.07", "Kd = 0.1"))
-    write(root, GAINS, "\n".join(lines) + "\n")
+    for name, selected in (manifest["gains"] if gains is None else gains).items():
+        lines.append(f"[gains.{name}]")
+        lines.extend(f"{key} = {value!r}" for key, value in selected.items())
+    draft = write(root, GAINS, "\n".join(lines) + "\n")
+    if preview:
+        cli(root, "verify", "--gains-lock", str(draft))
     commit(root)
     git(root, "tag", f"{SUITE}-gains")
+    return manifest_path
+
+
+def prepare_gains(root):
+    with pytest.MonkeyPatch.context() as patch:
+        synthetic_sampler(root, patch, "tune")
+        output = evaluate(root, SUITE, "tune")
+    return freeze_tuning_fixture(root, output)
 
 
 def read_rows(run):
@@ -159,13 +196,26 @@ def journal(repo):
     return [json.loads(line) for line in (repo / ATTEMPTS).read_bytes().splitlines()]
 
 
-def cli(repo, *args):
+def invoke_cli(repo, *args):
+    # Protected CLI fixtures install the same synthetic sampler in each process.
+    # The wrapper invokes the real parser; it is never a production entry point.
+    launch = (
+        "import runpy, sys; from pytest import MonkeyPatch; "
+        "from fusionmind.cli import main; fixture = runpy.run_path(sys.argv.pop(1)); "
+        "fixture['install_synthetic_tune_sampler'](MonkeyPatch()); main()"
+    )
     return subprocess.run(
-        [sys.executable, "-m", "fusionmind.cli", "--root", str(repo), *args],
+        [sys.executable, "-c", launch, __file__, "--root", str(repo), *args],
         text=True,
         capture_output=True,
-        check=True,
-    ).stdout.strip()
+        check=False,
+    )
+
+
+def cli(repo, *args):
+    result = invoke_cli(repo, *args)
+    result.check_returncode()
+    return result.stdout.strip()
 
 
 def test_t_scn_01_02_04_and_t_rep_11_explicit_family_indices(repo):
@@ -343,9 +393,18 @@ def test_t_int_02_and_t_prv_01_02_split_fields_and_payloads(repo, monkeypatch):
         evaluate(repo, SUITE, "tune")
     prepare_prereg(repo)
     with monkeypatch.context() as patch:
-        synthetic_sampler(repo, patch, "tune")
+        calls = synthetic_sampler(repo, patch, "tune")
         tune = evaluate(repo, SUITE, "tune")
-    assert [r["sample_index"] for r in read_rows(tune)] == ["1", "1", "0", "0"]
+    assert [key.sample_index for key in calls] == [1, 0]
+    assert [
+        item["key"]["sample_index"] for item in verify_payloads(tune)["tuning_batch"]
+    ] == [1, 0]
+    assert verify_payloads(tune)["budget_used"] == {
+        "B1": 0,
+        "B2": 8,
+        "C": 8,
+        "C_nom": 8,
+    }
     manifest = verify_payloads(tune)
     assert (
         manifest["protocol_hash"]
@@ -372,34 +431,59 @@ def test_t_int_02_and_t_prv_01_02_split_fields_and_payloads(repo, monkeypatch):
         verify_payloads(dev)
 
 
+def synthetic_inputs(scenario, key, *, suite_seed):
+    n = scenario.horizon_steps
+    if scenario.id == "step":
+        r = np.r_[np.full(5, 2.0), np.full(n - 5, 3.0)]
+        disturbance = np.zeros(n)
+    else:
+        r = np.full(n, 2.0)
+        disturbance = np.r_[np.zeros(12), np.full(8, -0.4), np.zeros(n - 20)]
+    # Synthetic arrays with seed-dependent noise, independent of the real suite RNG.
+    noise = np.full(n, (suite_seed % 101) / 1_000_000)
+    return EpisodeInputs(
+        key, PlantParams(0.2, 1, 1, 0, 8), r, disturbance, noise, 2, 2, 1
+    )
+
+
+def install_synthetic_tune_sampler(monkeypatch):
+    real = evaluator._sample_episode
+
+    def sample(scenario, key, *, suite_seed, tune_access=None):
+        if key.split_id == DEV_SPLIT_ID:
+            return real(scenario, key, suite_seed=suite_seed)
+        assert key.split_id == TUNE_SPLIT_ID
+        protocol.require_tune_access(tune_access)
+        return synthetic_inputs(scenario, key, suite_seed=suite_seed)
+
+    monkeypatch.setattr(evaluator, "_sample_episode", sample)
+
+
 def synthetic_sampler(repo, monkeypatch, split, *, interrupt=False):
     calls = []
+    fallback = evaluator._sample_episode
 
-    def synthetic(scenario, key, *, suite_seed):
-        assert key.split_id == {"test": 2, "tune": 1}[split]
+    def synthetic(scenario, key, *, suite_seed, tune_access=None):
+        if key.split_id != {"test": 2, "tune": 1}[split]:
+            return fallback(
+                scenario, key, suite_seed=suite_seed, tune_access=tune_access
+            )
         if split == "test":
             assert journal(repo)[-1]["status"] == "started"
+        else:
+            protocol.require_tune_access(tune_access)
         calls.append(key)
         if interrupt:
             raise RuntimeError("simulated interruption")
-        n = scenario.horizon_steps
-        if scenario.id == "step":
-            r = np.r_[np.full(5, 2.0), np.full(n - 5, 3.0)]
-            disturbance = np.zeros(n)
-        else:
-            r = np.full(n, 2.0)
-            disturbance = np.r_[np.zeros(12), np.full(8, -0.4), np.zeros(n - 20)]
-        # Synthetic deterministic arrays only. No suite RNG or held-out sampler is called.
-        return EpisodeInputs(
-            key, PlantParams(0.2, 1, 1, 0, 8), r, disturbance, np.zeros(n), 2, 2, 1
-        )
+        return synthetic_inputs(scenario, key, suite_seed=suite_seed)
 
     monkeypatch.setattr(evaluator, "_sample_episode", synthetic)
     return calls
 
 
 @pytest.mark.parametrize(
-    "artifact", [SUITE_PATH, PARAMS, CONTROLLERS, SCHEDULE, "src/fusionmind/fixture.py"]
+    "artifact",
+    [SUITE_PATH, PARAMS, CONTROLLERS, SCHEDULE, "src/fusionmind/sim/runner.py"],
 )
 def test_t_scn_03_and_t_int_03_committed_frozen_changes_rejected(
     repo, artifact, monkeypatch
@@ -481,14 +565,14 @@ def test_t_int_11_reused_test_split_id_refused(repo, monkeypatch):
 
 def test_t_int_01_12_tag_ancestry_and_tuning_manifest_integrity(repo, monkeypatch):
     prepare_prereg(repo)
-    prepare_gains(repo)
+    manifest_path = prepare_gains(repo)
     calls = synthetic_sampler(repo, monkeypatch, "test")
     head = git(repo, "rev-parse", "HEAD")
     git(repo, "tag", "-f", f"{SUITE}-gains", "HEAD~3")
     with pytest.raises(ProtocolError, match="ancestor"):
         evaluate(repo, SUITE, "test")
     git(repo, "tag", "-f", f"{SUITE}-gains", head)
-    (repo / TUNING).write_bytes((repo / TUNING).read_bytes() + b"\n")
+    manifest_path.write_bytes(manifest_path.read_bytes() + b"\n")
     commit(repo)
     with pytest.raises(
         ProtocolError, match="manifest.json does not match|tuning manifest"
@@ -638,7 +722,10 @@ def test_t_int_11_unrelated_or_invalid_tags_do_not_reserve_split_ids(repo):
         commit(repo)
     git(repo, "tag", "tier1-v7-prereg")  # No matching lock in the tagged commit.
     auth = protocol.authorize(
-        repo, suite(repo), "test", (SUITE_PATH, PARAMS, CONTROLLERS, SCHEDULE)
+        repo,
+        suite(repo),
+        "test",
+        (SUITE_PATH, PARAMS, CONTROLLERS, SCHEDULE),
     )
     assert auth.gains_hash and not (repo / ATTEMPTS).exists()
 
@@ -648,7 +735,7 @@ def test_t_int_02_tune_closed_after_matching_gains_tag(repo, monkeypatch):
     paths = (SUITE_PATH, PARAMS, CONTROLLERS, SCHEDULE)
     git(repo, "tag", "other-v1-gains")
     assert protocol.authorize(repo, suite(repo), "tune", paths).gains_hash is None
-    prepare_gains(repo)
+    manifest_path = prepare_gains(repo)
     calls = synthetic_sampler(repo, monkeypatch, "tune")
     with pytest.raises(ProtocolError, match="tune is closed after tier1-v1-gains"):
         evaluate(repo, SUITE, "tune")
@@ -656,7 +743,7 @@ def test_t_int_02_tune_closed_after_matching_gains_tag(repo, monkeypatch):
     assert sorted(
         p.parent.name
         for p in (repo / "results" / SUITE / "tune").glob("*/manifest.json")
-    ) == ["fixture"]
+    ) == [manifest_path.parent.name]
 
 
 @pytest.mark.parametrize("failure", ["staging", "publication"])

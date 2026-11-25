@@ -1,4 +1,4 @@
-"""Preliminary deterministic B2 grid search (proposed ADR-006 A2 and A6)."""
+"""Preliminary deterministic B2 grid search (accepted ADR-006 A2 and A6)."""
 
 from collections.abc import Iterator
 from dataclasses import dataclass
