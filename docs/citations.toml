@@ -1,7 +1,8 @@
-# FusionMind citation register (machine-readable mirror).
-# Status: PROPOSED (U-09, FM-M4-PREP 2026-11-24). Until U-09 is approved, the
-# human-readable table in docs/RESEARCH_LOG.md ("Citation register") remains
-# authoritative and the two must agree on IDs and statuses.
+# FusionMind scientific citation register.
+# Status: ACCEPTED as the citation register (U-09, 2026-11-25). This file is
+# authoritative; the human-readable table in docs/RESEARCH_LOG.md ("Citation
+# register") mirrors it and must agree on IDs and statuses (T-PRV-05).
+# Accepting U-09 verifies no source: every entry keeps its own status below.
 #
 # Rules (enforced by T-PRV-04 and T-PRV-05 once implemented in M4):
 # - `id` is unique and matches ^C-[0-9]{2}$. Claim IDs are "<id>.<n>".
@@ -108,35 +109,37 @@ pages = "252-265"
 doi = "10.1021/i200032a041"
 url = "https://doi.org/10.1021/i200032a041"
 tag = "E"
-status = "unverified"
+status = "verified"
+verified_by = "Sanzhar Kuralbay"
+verified_on = "2026-11-25"
 record_check = "crossref"
 record_checked_on = "2026-11-24"
-checked_copy = "Author-hosted scan, https://skoge.folk.ntnu.no/publications/1986/Rivera86/Rivera86.pdf (14 pages), read by the reviewer on 2026-11-24"
-record_note = "The printed title includes the series number '4.'; Crossref omits it. Equations were read from page images (the text layer is OCR). Teammate confirmation of every claim is still required before status can become verified."
+checked_copy = "Author-hosted scan, https://skoge.folk.ntnu.no/publications/1986/Rivera86/Rivera86.pdf (14 pages), read by the reviewer on 2026-11-24. Independently rechecked by ChatGPT Work (AI reviewer), 2026-11-25 Asia/Almaty, from rendered journal pp. 256-260 and 263 of the author-hosted PDF."
+record_note = "The printed title includes the series number '4.'; Crossref omits it. Equations were read from page images (the text layer is OCR). Sanzhar Kuralbay directly attested to personally confirming all listed claims against journal pp. 256–260 and 263 on 2026-11-25 (Asia/Almaty)."
 required_by = "M4-T1"
 [[sources.claims]]
 id = "C-05.1"
 text = "IMC-PID rule for g(s) = k exp(-theta s)/(tau s + 1), from a first-order Pade approximation of the delay (Table I case F; filter option 2, eq 66): k*kc = (2 tau + theta)/(2 eps + theta); tau_I = tau + theta/2; tau_D = tau*theta/(2 tau + theta). Series form of the same controller: c = (1 + tau s)(1 + theta s/2) / (k (theta/2 + eps) s)."
-status = "source-checked"
-locator = "p. 257, section V.1, eq (74); p. 259, Table II (row PID)"
+status = "verified"
+locator = "p. 256, section IV.1, filter option 2, eq (66); p. 257, eq (71), (73), (74); p. 258, Table I case F; p. 259, Table II PID row"
 used_by = ["planned: configs/controllers/tier1.toml [B1]", "planned: src/fusionmind/tuning/nominal.py"]
 [[sources.claims]]
 id = "C-05.2"
-text = "Choice of the single tuning parameter eps (written lambda in earlier FusionMind drafts): eps is approximately the closed-loop time constant; Table II recommends eps/theta > 0.8 for the PID rule and eps > 0.1 tau always; eps/theta = 0.8 is stated as a better performance/robustness compromise than the ISE minimum at eps/theta = 0.68; eps > tau/10 is a practical requirement; with the first-order Pade approximation eps > theta/3 is a sufficient stability condition; significant plant uncertainty requires a larger eps; 'a good generally conservative initial guess is to set eps equal to the dominant time constant of the open-loop system'."
-status = "source-checked"
-locator = "p. 259, Table II (column 'recommended eps/theta (> 0.1 tau/theta always)') and Table I footnote a; p. 257, section IV.2; p. 260, section V.1 (text after Figures 4-5); p. 263, section VI"
+text = "Eps is the sole tuning parameter. For most Table I cases it corresponds to the closed-loop time constant, with 1/eps approximately the closed-loop bandwidth. For delayed FOPDT PID, Table II recommends eps/theta > 0.8 and eps > 0.1 tau. Figure 4 gives the nominal step-response ISE minimum at eps/theta = 0.68, with 0.8 a better practical compromise. Significant plant uncertainty within the controller bandwidth calls for larger eps. Section IV.2 gives eps > theta/3 as a sufficient stability condition for the first-order Pade design. Option 2 also has a practical high-frequency recommendation eps > beta, with beta = theta/2 in this design. Section VI suggests the dominant open-loop time constant as a generally conservative initial guess."
+status = "verified"
+locator = "p. 257, eq (68), section IV.2; p. 259, Table I footnote a (comment 5), Table II (PID recommendation); p. 260, section V.1 and Fig. 4; p. 263, section VI"
 used_by = ["planned: configs/controllers/tier1.toml [B1]"]
 [[sources.claims]]
 id = "C-05.3"
-text = "Zero dead time: for the model k/(tau s + 1) the IMC controller is PI with kc*k = tau/eps and tau_I = tau (Table I entry A). Setting theta = 0 in Table II's PID row gives the same values with tau_D = 0 (derivation, not stated in the paper). The eps/theta recommendation is undefined at theta = 0; the eps > 0.1 tau requirement still applies. Applied to the model itself, the closed loop is stable for all eps > 0."
-status = "source-checked"
-locator = "p. 258, Table I entry A; p. 259, Table II; p. 260, section V.1 (eps > tau/10); p. 263, section VI (stability for all eps > 0)"
+text = "For the exact zero-delay model k/(tau s + 1), case A gives the PI transfer function (1 + tau s)/(k eps s), with kc*k = tau/eps and tau_I = tau. The Table II PID row also gives tau_D = 0 when theta = 0 (algebraic limit). The ratio eps/theta applies when theta > 0. The practical eps > tau/10 guidance still applies. For the exact continuous case-A model the closed-loop pole is -1/eps and is stable for every eps > 0."
+status = "verified"
+locator = "p. 256, section IV.1, Remark 1; p. 257, eq (72), (75); p. 258, Table I case A; p. 259, Table II PID row; p. 260, section V.1; p. 263, section VI"
 used_by = ["planned: src/fusionmind/tuning/nominal.py"]
 [[sources.claims]]
 id = "C-05.4"
-text = "Controller form of all Table I entries: c = [kc/(tau_F s + 1)] (1 + 1/(tau_I s) + tau_D s), i.e. the ideal (non-interacting) PID acting on the error, optionally with a first-order lag tau_F; the Table II PID row uses filter option 2 and has no lag. The design is continuous-time and contains no actuator limits; the paper notes that practical PID controllers need an additional roll-off lag and anti-reset-windup."
-status = "source-checked"
-locator = "p. 259, Table I footnote a; p. 257 (option 2 and the remark that practical PIDs always include a lag); p. 259, text after Figure 3 (option 2 chosen for Table II); p. 263, section VI (anti-reset windup)"
+text = "Table I uses the continuous classical feedback form c = [kc/(tau_F s + 1)] (1 + 1/(tau_I s) + tau_D s). Table II PID uses option 2, without the additional lag in the ideal formula. The paper discusses a practical high-frequency roll-off lag and anti-reset windup. Its controller formula includes no discrete-time, actuator saturation or anti-windup law."
+status = "verified"
+locator = "p. 256, eq (62), (66); p. 257, option 2 and practical roll-off; p. 259, Table I footnote a and text after Fig. 3; p. 263, section VII"
 used_by = ["planned: src/fusionmind/tuning/nominal.py"]
 
 [[sources]]
@@ -156,7 +159,7 @@ status = "unverified"
 record_check = "crossref"
 record_checked_on = "2026-11-24"
 record_note = "Replaces the earlier C-06 candidate (Rubinstein & Kroese book, now C-17). Full text NOT accessed: the publisher page and its PDF link serve a login/paywall stub; no copy in a legitimate open repository was found on 2026-11-24. C-18 (2005 tutorial) cites this paper for Algorithm 2.3 and for continuous optimization; that secondary attribution does not verify this entry."
-required_by = "M4-T3"
+required_by = "optional (U-06 uses C-18 as the primary methodology reference)"
 [[sources.claims]]
 id = "C-06.1"
 text = "Cross-entropy method for continuous optimization as originally published (sampling family, elite selection and parameter updates for the continuous case)."
@@ -179,7 +182,7 @@ venue = "arXiv"
 tag = "E"
 status = "unverified"
 record_check = "not-checked"
-required_by = "only if CMA-ES is discussed (not selected under proposed U-06)"
+required_by = "only if CMA-ES is discussed (not selected under U-06, Accepted 2026-11-25)"
 [[sources.claims]]
 id = "C-07.1"
 text = "CMA-ES as an alternative derivative-free optimizer."
@@ -369,46 +372,48 @@ pages = "19-67"
 doi = "10.1007/s10479-005-5724-z"
 url = "https://doi.org/10.1007/s10479-005-5724-z"
 tag = "E"
-status = "unverified"
+status = "verified"
+verified_by = "Sanzhar Kuralbay"
+verified_on = "2026-11-25"
 record_check = "crossref"
 record_checked_on = "2026-11-24"
-checked_copy = "Author-hosted copy, https://people.smp.uq.edu.au/DirkKroese/ps/aortut.pdf (49 pages, journal pagination 19-67), read by the reviewer on 2026-11-24"
-record_note = "Distinct source from C-06. It describes the generic CE optimization algorithm and its modifications; it does not state a Gaussian/normal update for continuous problems (it refers to Rubinstein 1999 and the 2004 book for that)."
+checked_copy = "Author-hosted copy, https://people.smp.uq.edu.au/DirkKroese/ps/aortut.pdf (49 pages, journal pagination 19-67), read by the reviewer on 2026-11-24. Independently rechecked by ChatGPT Work (AI reviewer), 2026-11-25 Asia/Almaty, from rendered journal pp. 30, 33-36, 53 and 64 of the author-hosted PDF."
+record_note = "Distinct source from C-06. It describes the generic CE optimization algorithm and its modifications; it does not state a Gaussian/normal update for continuous problems (it refers to Rubinstein 1999 and the 2004 book for that). Sanzhar Kuralbay directly attested to personally confirming all listed claims against journal pp. 30, 33–36, 53 and 64 on 2026-11-25 (Asia/Almaty)."
 required_by = "M4-T3"
 [[sources.claims]]
 id = "C-18.1"
-text = "Generic CE optimization loop: sample N candidates from a parametric density f(.; v); compute the (1 - rho) sample quantile of performances; update v from the same sample by solving the stochastic program (22) with W = 1 using the elite samples; repeat. N, rho, the initial parameter and the stopping criterion are specified in advance."
-status = "source-checked"
-locator = "p. 34, Algorithm 2.3 (Main CE Algorithm for Optimization), eq (20), (22)"
+text = "For maximization, sample N candidates from f(.; v_(t-1)) and take the empirical (1-rho)-quantile gamma_t of their scores. Use the same sample in program (22) with W = 1, so each observation with S(X_i) >= gamma_t contributes to the update. Repeat according to the stopping criterion. The initial parameter, N, rho and stopping criterion are specified in advance."
+status = "verified"
+locator = "p. 30, eq (20), (22); p. 33, eq (30), (33); p. 34, Algorithm 2.3; p. 35, Remark 2.4"
 used_by = ["planned: src/fusionmind/tuning/cem.py"]
 [[sources.claims]]
 id = "C-18.2"
 text = "The parameter update (33) is the maximum-likelihood estimate of v from the elite samples."
-status = "source-checked"
-locator = "p. 36, Remark 2.5, eq (33)"
+status = "verified"
+locator = "p. 33, eq (33); p. 36, Remark 2.5 (eq (37) and the following elite-only argmax)"
 used_by = ["planned: src/fusionmind/tuning/cem.py"]
 [[sources.claims]]
 id = "C-18.3"
-text = "Variant with a fixed number N_elite of best-performing samples per iteration, equivalent to rho_t = N_elite/N_t."
-status = "source-checked"
-locator = "p. 53 (FACE algorithm description)"
+text = "FACE refits using exactly the N_elite best-performing samples at each iteration with adaptive sample size N_t and threshold S_(N_t-N_elite+1). The paper expresses the elite fraction as rho_t = N_elite/N_t. Exact top-N_elite selection differs from the literal inclusive quantile rule in (20) and (22). At rho_t = N_elite/N_t the indices differ by one for 0 < N_elite < N_t, and score ties can further increase the threshold set. FACE does not prescribe the FusionMind tie break."
+status = "verified"
+locator = "p. 53, section 4.2 (FACE); compare p. 30, eq (20), (22) and p. 36, Remark 2.5"
 used_by = ["planned: src/fusionmind/tuning/cem.py"]
 [[sources.claims]]
 id = "C-18.4"
-text = "Optional smoothed update v_t = alpha w_t + (1 - alpha) v_(t-1) (eq 35); alpha = 1 is the original rule; 0.4 <= alpha <= 0.9 found empirically best, mainly for discrete variables. The stopping rule (34) stops when the quantile is unchanged for d iterations."
-status = "source-checked"
-locator = "p. 34, Remark 2.3, eq (34), (35)"
+text = "Remark 2.3 gives optional smoothing v_t = alpha w_t + (1 - alpha) v_(t-1), with alpha = 1 recovering the original update. The range 0.4 <= alpha <= 0.9 is empirical and the discussion emphasizes discrete variables. Algorithm 2.3's example stopping rule is gamma_t = gamma_(t-1) = ... = gamma_(t-d), i.e. d consecutive unchanged transitions."
+status = "verified"
+locator = "p. 34, Algorithm 2.3 step 4, eq (34); Remark 2.3, eq (35)"
 used_by = ["planned: docs/ADR-006.md A1"]
 [[sources.claims]]
 id = "C-18.5"
-text = "Limitations: the sampling densities are often observed to converge to a degenerate (Dirac) measure; there is no guarantee that CE will not get trapped in a local minimum; available convergence results are asymptotic and give no guidance on convergence rates."
-status = "source-checked"
-locator = "p. 34 (after Remark 2.3); p. 64 (discussion)"
+text = "Degeneration to a Dirac measure is a numerical observation in many applications. CE can get trapped in a local minimum. The convergence results discussed on p. 64 are typically asymptotic. The cited asymptotic result for two modifications of Algorithm 2.3 gives no rate guidance. This provides no finite-budget global-optimum guarantee for FusionMind."
+status = "verified"
+locator = "p. 34, paragraph after Remark 2.3; p. 64, concluding discussion"
 used_by = ["planned: docs/ADR-006.md A1 limitations"]
 [[sources.claims]]
 id = "C-18.6"
 text = "Algorithm 2.3 is applicable to both discrete and continuous problems, provided the family of densities and the parameter update rules are specified for the problem."
-status = "source-checked"
+status = "verified"
 locator = "p. 35, text after Remark 2.4"
 used_by = ["planned: docs/ADR-006.md A1"]
 

@@ -424,6 +424,55 @@ Entries are append-only. Corrections are added as new entries that reference the
 - The audit aligned grid arithmetic with the proposed expression, tied objective windows to the suite family, and added checks for actual episode calls and non-finite selections.
 - Recheck the implementation against the final approved ADR-006 wording before enabling protected tuning or using selected gains. ADR-006 Amendment 2 and U-05, U-06, and U-09 remain Proposed. G2 and G2b remain pending.
 
+## 2026-11-24 — M4 decision approval record (formal team acceptance PENDING; earlier entries unchanged)
+
+- **Items:**
+  1. **ADR-006 Amendment 2, A1–A12.**
+  2. **U-05:** B1 uses the IMC-PID analytical rule (C-05) as a supporting baseline.
+  3. **U-06:** CEM is optimizer C. **C-18 is its primary methodology reference instead of the unverified C-06.** Project-specific algorithm choices remain tagged [S].
+  4. **U-09:** `docs/citations.toml` is the scientific citation register.
+- **Sanzhar — direct written approval.**
+  - **Channel:** his own written message to the documentation assistant in the FusionMind repository session (Claude Code), dated 2026-11-24.
+  - **Wording:** the message lists the four items above and says Sanzhar "has directly confirmed on 2026-11-24 that both teammates agree with the proposed M4 decisions".
+  - **Label:** written approval.
+- **Yelzhan — approval as reported by Sanzhar.**
+  - **Reporter and reporting date:** Sanzhar, in writing, on 2026-11-24.
+  - **Approved items:** the four items above.
+  - **Date of Yelzhan's agreement:** not specified.
+  - **Channel: not specified.** The report does not say whether Yelzhan approved in person, by call, or in a written message of their own. IMPLEMENTATION_PLAN §1.2 requires the channel for a documented verbal approval. A written approval would instead need Yelzhan's own message quoted with its date and channel.
+- **Decision:** ADR-006 Amendment 2, U-05, U-06 and U-09 remain **Proposed**. The "Before M4" approval prerequisite (IMPLEMENTATION_PLAN §1.1) is **not yet complete**.
+- **Single missing detail:** the channel of Yelzhan's approval. Once Sanzhar reports it, a new entry can record the approval and mark the four items Accepted, with no other change.
+- **Methodology approval is not source verification.**
+  - C-05, C-06, C-18 and C-19 keep their register status: **Unverified**.
+  - The claims C-05.1–C-05.4 and C-18.1–C-18.6 are *source-checked by the reviewer* only.
+  - A teammate still has to open the cited pages and record the confirmation (`verified_by`, `verified_on`) before T-PRV-04 lets B1 or C cite them.
+- **Not done:** no optimizer was implemented, no tune or test split was evaluated, and G2 and G2b remain Pending.
+
+## 2026-11-25 — M4 team approval finalized (earlier entries unchanged)
+
+- **Decisions:**
+  1. ADR-006 Amendment 2 (A1–A12).
+  2. **U-05:** IMC-PID as supporting baseline B1.
+  3. **U-06:** CEM as optimizer C, with C-18 replacing C-06 as its primary methodology reference. Project-specific algorithm choices remain tagged [S].
+  4. **U-09:** `docs/citations.toml` as the citation register.
+- **Sanzhar — written approval.** Directly written; recorded in the entry "M4 decision approval record" (2026-11-24).
+- **Yelzhan — verbal approval, as reported by Sanzhar.**
+  - **Channel:** in person, during a face-to-face meeting.
+  - **Meeting date:** not specified.
+  - **Reporter and reporting date:** Sanzhar, in writing, on 2026-11-25.
+  - **Approved items:** the four decisions above.
+  - No written signature is claimed.
+- **Approval policy:** both approvals satisfy IMPLEMENTATION_PLAN §1.2. This supplies the channel missing from the 2026-11-24 entry.
+- **Decision status:** ADR-006 Amendment 2, U-05, U-06 and U-09 are **Accepted**.
+  - ADR-006 is Accepted for its before-M4 scope: the tuners, the budget and the comparator design, as stated in its G1 amendment and specified by Amendment 2.
+  - The "Before M4" approval prerequisite of IMPLEMENTATION_PLAN §1.1 is **complete**.
+  - `docs/citations.toml` is now the authoritative register, and the table below mirrors it.
+- **Scientific verification:** approving the methodology does not verify the sources.
+  - C-05 and C-18 remain **Unverified** until a teammate documents a review of the cited pages and equations (`verified_by`, `verified_on`).
+  - C-06 and C-19 also remain Unverified. C-06 is no longer required for M4.
+- **G2 / G2b:** Pending. No protocol, numeric tuning setting or controller gain is frozen. The primary metric and the confirmation of the primary comparator (U-07) remain G2 decisions.
+- **Next action:** complete source verification of C-05 and C-18 before implementing B1 (M4-T1) and CEM (M4-T3).
+
 ## Held-out evaluation log
 *Every held-out attempt recorded in `results/<suite>/test/ATTEMPTS.jsonl` is mirrored here: attempt ID, date, protocol version, outcome, deviation ID if any. **No attempts yet.***
 
@@ -434,11 +483,11 @@ Entries are append-only. Corrections are added as new entries that reference the
 | U-02 | Judging criteria, presentation format, whether subtitle and "AI" interpretation are acceptable | ADR-003, ADR-004 | Team (R-1) |
 | U-03 | Staged ADR approvals — single source: IMPLEMENTATION_PLAN §1.1 (G0: ADR-002 Amendment 1, ADR-009/010/012/013; G1: ADR-005/011; before M3: ADR-007 Part A, ADR-008; before M4: ADR-006; G2: ADR-003 claims part, ADR-004, ADR-007 Part B) | G0 … G2 | Both teammates |
 | U-04 | Who verifies citations, and by when | G2, G3 | Team |
-| U-05 | Nominal PID tuning method for B1 and its verified source. **2026-11-24: proposed** — IMC-PID FOPDT rule (C-05) from shared nominal values, zero budget, no episode data (ADR-006 Amendment 2); formulas pending C-05 verification | M4-T1 | Developer + R-2 |
-| U-06 | Candidate optimizer: cross-entropy method (proposed) vs. CMA-ES. **2026-11-24: proposed** — CEM per ADR-006 A1 (NumPy, no new dependency); CMA-ES, DE and PSO not used; C-06 verification pending | M4-T3 | Developer |
+| U-05 | Nominal PID tuning method for B1 and its verified source. **2026-11-24: proposed** — IMC-PID FOPDT rule (C-05) from shared nominal values, zero budget, no episode data (ADR-006 Amendment 2); formulas pending C-05 verification **2026-11-24: written approval by Sanzhar recorded; Yelzhan's reported approval lacks its channel — still Proposed (see "M4 decision approval record").** **2026-11-25: Accepted** (Sanzhar written; Yelzhan verbal, in person, as reported by Sanzhar; see "M4 team approval finalized"). Source verification is separate. | M4-T1 | Developer + R-2 |
+| U-06 | Candidate optimizer: cross-entropy method (proposed) vs. CMA-ES. **2026-11-24: proposed** — CEM per ADR-006 A1 (NumPy, no new dependency); CMA-ES, DE and PSO not used; C-06 verification pending **2026-11-24: written approval by Sanzhar recorded; Yelzhan's reported approval lacks its channel — still Proposed (see "M4 decision approval record").** **2026-11-25: Accepted** (Sanzhar written; Yelzhan verbal, in person, as reported by Sanzhar; see "M4 team approval finalized"). Source verification is separate. | M4-T3 | Developer |
 | U-07 | Primary metric (IAE proposed). Primary comparator **proposed as B2** (equal-budget grid search), with B1 as reference (ADR-006, revised 2026-11-23) — awaiting approval | G2 | Both |
 | U-08 | Sample size per family, `budget_episodes`, bootstrap resamples, decision thresholds | G2 | Both |
-| U-09 | Machine-readable mirror of the citation register (location and format) for test T-PRV-04. **2026-11-24: proposed** — `docs/citations.toml` (schema in its header; T-PRV-04, T-PRV-05) | M4 | Developer |
+| U-09 | Machine-readable mirror of the citation register (location and format) for test T-PRV-04. **2026-11-24: proposed** — `docs/citations.toml` (schema in its header; T-PRV-04, T-PRV-05) **2026-11-24: written approval by Sanzhar recorded; Yelzhan's reported approval lacks its channel — still Proposed (see "M4 decision approval record").** **2026-11-25: Accepted** (Sanzhar written; Yelzhan verbal, in person, as reported by Sanzhar; see "M4 team approval finalized"). Source verification is separate. | M4 | Developer |
 | U-10 | Tier 2 parameter ranges and whether any can be sourced from verified concept literature (only relevant if G3 is considered) | G3, M7 (optional) | R-3 |
 | U-11 | Whether demo script / Q&A live in the repository | M6 | Team |
 | U-12 | Licence, and judge access to the code (private repository proposed in ADR-012) | Before any external sharing; not a G0 item | Team |
@@ -456,7 +505,7 @@ Entries are append-only. Corrections are added as new entries that reference the
 - *Verified* — a teammate opened the source and confirmed the exact claim; page or section recorded.
 - *Rejected* — not to be used.
 
-**No entry is verified yet.** The bibliographic details below are from memory and must be checked against the actual source. *(2026-11-24: C-05 and C-06 records were checked via Crossref; their claims are still unverified. A machine-readable mirror is proposed in `docs/citations.toml` (U-09); until U-09 is approved, this table is authoritative and the mirror must agree with it.)*
+**Current verification status (2026-11-25): C-05 and C-18 are verified.** See the M4 source verification attestation below. *(2026-11-25: U-09 Accepted — `docs/citations.toml` is now the authoritative register and this table mirrors it.)* *(2026-11-24: C-05 and C-06 records were checked via Crossref; their claims are still unverified. A machine-readable mirror is proposed in `docs/citations.toml` (U-09); until U-09 is approved, this table is authoritative and the mirror must agree with it.)*
 
 | ID | Candidate source | Intended use | Tag | Status |
 |---|---|---|---|---|
@@ -464,7 +513,7 @@ Entries are append-only. Corrections are added as new entries that reference the
 | C-02 | Kates-Harbeck, Svyatkovskiy & Tang, *Nature* (2019) — deep learning for disruption prediction | Context | Context | Unverified |
 | C-03 | Goebel & Katz, *Fundamentals of Electric Propulsion* (2008) | [E] thrust, jet power, Isp relations | E | Unverified |
 | C-04 | Åström & Murray, *Feedback Systems* | [E] PID, performance metrics | E | Unverified |
-| C-05 | Rivera, Morari & Skogestad (1986), "Internal model control. 4. PID controller design", *Ind. Eng. Chem. Process Des. Dev.* — **record checked via Crossref 2026-11-24:** title "Internal model control: PID controller design", 25(1), 252–265, DOI 10.1021/i200032a041; **claims C-05.1–C-05.4 source-checked by the reviewer 2026-11-24 in the author-hosted scan (eq 74–75 p. 257; Table I p. 258–259; Table II p. 259; p. 260; p. 263)** — teammate confirmation pending | B1 tuning rules | E | Unverified |
+| C-05 | Rivera, Morari & Skogestad (1986), "Internal model control. 4. PID controller design", *Ind. Eng. Chem. Process Des. Dev.* — **record checked via Crossref 2026-11-24:** title "Internal model control: PID controller design", 25(1), 252–265, DOI 10.1021/i200032a041; **claims C-05.1–C-05.4 source-checked by the reviewer 2026-11-24 in the author-hosted scan (eq 74–75 p. 257; Table I p. 258–259; Table II p. 259; p. 260; p. 263)**. Independent ChatGPT Work visual recheck on 2026-11-25 (pp. 256–260, 263). | B1 tuning rules | E | Verified (Sanzhar Kuralbay, 2026-11-25, direct attestation) |
 | C-06 | ~~Rubinstein & Kroese, *The Cross-Entropy Method* (2004)~~ (moved to C-17 on 2026-11-24) → Rubinstein (1999), "The Cross-Entropy Method for Combinatorial and Continuous Optimization", *Methodology and Computing in Applied Probability* 1(2), 127–190, DOI 10.1023/A:1010091220143 — **record checked via Crossref 2026-11-24**; full text not accessible (paywall; no legitimate open copy found 2026-11-24) | Candidate optimizer (original reference) | E | Unverified |
 | C-07 | Hansen, "The CMA Evolution Strategy: A Tutorial" (arXiv) | Alternative optimizer | E | Unverified |
 | C-08 | Mania, Guy & Recht (2018), "Simple random search provides a competitive approach to reinforcement learning" | Stretch FR-S-03; naming rule (ADR-004) | E | Unverified |
@@ -477,18 +526,41 @@ Entries are append-only. Corrections are added as new entries that reference the
 | C-15 | Bosch & Hale (1992), fusion cross-section / reactivity fits, *Nuclear Fusion* | Scope C (future) only | F | Unverified |
 | C-16 | Lawson (1957), *Proc. Phys. Soc. B* | Scope C (future) only | F | Unverified |
 | C-17 | Rubinstein & Kroese, *The Cross-Entropy Method* (2004) (formerly C-06) | Optional secondary reference for C | E | Unverified |
-| C-18 | de Boer, Kroese, Mannor & Rubinstein (2005), "A Tutorial on the Cross-Entropy Method", *Annals of Operations Research* 134(1), 19–67, DOI 10.1007/s10479-005-5724-z — record checked via Crossref; claims C-18.1–C-18.6 source-checked by the reviewer 2026-11-24 (author-hosted copy) | Generic CE optimization algorithm and its limitations; proposed `source_id` for C | E | Unverified |
+| C-18 | de Boer, Kroese, Mannor & Rubinstein (2005), "A Tutorial on the Cross-Entropy Method", *Annals of Operations Research* 134(1), 19–67, DOI 10.1007/s10479-005-5724-z — record checked via Crossref; claims C-18.1–C-18.6 source-checked by the reviewer 2026-11-24 (author-hosted copy). Independent ChatGPT Work visual recheck on 2026-11-25 (pp. 30, 33–36, 53, 64). | Generic CE optimization algorithm and its limitations; proposed `source_id` for C | E | Verified (Sanzhar Kuralbay, 2026-11-25, direct attestation) |
 | C-19 | Kroese, Porotsky & Rubinstein (2006), "The Cross-Entropy Method for Continuous Multi-Extremal Optimization", *Methodology and Computing in Applied Probability* 8(3), 383–407, DOI 10.1007/s11009-006-9753-0 — record checked via Crossref; full text not accessed | Gaussian continuous CE variant (if accessible) | E | Unverified |
 
 ### Verification schedule aligned with Tier 1 (FM-003)
 | Required by | Entries | Condition |
 |---|---|---|
-| Before M4 | C-05 (B1 rule); C-06 **or** C-07 (whichever optimizer U-06 selects) — *2026-11-24: C-06 under proposed U-06 (CEM); C-07 then only if CMA-ES is discussed. Later 2026-11-24: C-06 not accessible; proposed to verify C-18 instead (C-06 optional)* | Always (Tier 1 uses them in configs or methods) |
+| Before M4 | C-05 (B1 rule); C-06 **or** C-07 (whichever optimizer U-06 selects) — *2026-11-24: C-06 under proposed U-06 (CEM); C-07 then only if CMA-ES is discussed. Later 2026-11-24: C-06 not accessible; proposed to verify C-18 instead (C-06 optional). 2026-11-25: U-06 Accepted — required before M4-T1/M4-T3: C-05 and C-18 (C-06 optional)* | Always (Tier 1 uses them in configs or methods) |
 | Before G2 | C-09 (bootstrap); C-04 (only if metric definitions are cited) | Always / if cited |
 | Before G4 | C-01, C-02, C-11 | Only if used in presentation materials |
 | G3 only | C-03 or C-10, C-12, C-13 | Only if Tier 2 is considered |
 | Only if FR-S-03 | C-08 | Stretch goal only |
 | Not required | C-14, C-15, C-16 | Scope C future work; cite only after verification, if mentioned at all |
+
+## 2026-11-25 (Asia/Almaty) — M4 independent source review (ChatGPT Work)
+
+- **Reviewer:** ChatGPT Work (AI), 2026-11-25. Opened the two author-hosted PDFs and visually inspected rendered pages. Locators use printed journal pagination. This is a second source check, following the 2026-11-24 entry. Team confirmation is pending for both sources.
+- **C-05.1 — IMC-PID.** Journal pp. 256–259. Equation (71) defines the FOPDT model, (73) uses the first-order Padé approximation and (74) gives `c(s) = (1 + τs)(1 + θs/2) / [k(θ/2 + ε)s]`. Table I case F uses option 2 (eq. 66), with `β = θ/2` and the denominator time constants `τ, θ/2`. Table II's PID row confirms `k·kc = (2τ + θ)/(2ε + θ)`, `τI = τ + θ/2` and `τD = τθ/(2τ + θ)`.
+- **C-05.2 — ε.** Section IV.2, p. 257, gives `ε > θ/3` as sufficient for the first-order Padé setting. Option 2's separate high-frequency guidance is `ε > β = θ/2` (p. 257, eq. 68 and p. 259, Table I note a, comment 5). Table II, p. 259, recommends `ε/θ > 0.8` for PID and `ε > τ/10`. Figure 4 and §V.1, p. 260, give the ISE minimum at 0.68, a practical compromise at 0.8 and a larger ε when plant uncertainty is significant. Section VI, p. 263, supports using the dominant open-loop time constant as a conservative initial guess. Fixing `ε = τ_nom` for B1 is a project choice. It gives `kc = 1/K_nom` and, for the published draft ranges in U-05 with positive d, `ε/θ ≥ 1/[-3 ln(0.75)] ≈ 1.159`. Recheck after G2 fixes the nominal inputs.
+- **C-05.3 — zero delay.** Eq. (75), p. 257, and Table I case A, p. 258, give the PI rule `kc·k = τ/ε`, `τI = τ`, with no derivative term. It is also the algebraic `θ = 0` limit of the Table II PID row. The exact continuous model has closed-loop time constant ε and is stable for `ε > 0` (p. 256, Remark 1, and p. 263, §VI). Use the practical `ε > τ/10` guidance with no delay ratio.
+- **C-05.4 — controller form and FusionMind mapping.** Table I note a, p. 259, gives `c = kc(1 + 1/(τI s) + τD s)/(1 + τF s)`. The Table II ideal PID has no additional lag. The continuous gain conversion is `Kp = kc, Ki = kc/τI, Kd = kc·τD`. By exact zero-order-hold integration with matching input history, the unclipped, disturbance-free nominal plant in TRD §§3.4–3.7 has `α_nom = 1 − exp(−dt/τ)`, `k = K_nom`, `θ = d_nom·dt`, for `0 < α_nom < 1` and integer delay. A new input first changes the sampled output at `k₀ + d + 1` under the pre-update sampling convention. No additional sample of transport delay is required. This is a project derivation. The implemented PID is discrete, differentiates the measurement, uses a derivative-only filter `Tf = Td/10` and feeds back saturation via back-calculation. The article discusses practical roll-off (p. 257) and anti-reset windup (p. 263, §VII). Gain conversion does not transfer the article's closed-loop results to the implemented PID. The derivative input alone is equivalent at constant setpoint when compared with the same discrete filter and compatible initialization.
+- **C-18.1 — CE loop.** Algorithm 2.3, p. 34, starts with `v_0 = u`, samples from the previous density and uses the same sample for the empirical quantile and the refit with `W = 1` (p. 30, eqs. 20, 22). It maximizes score, with inclusive threshold `S(X_i) ≥ γ_t`.
+- **C-18.2 — likelihood update.** Eq. (33), p. 33, and Remark 2.5, p. 36, give the elite-only log-likelihood argmax. The coordinate mean and standard deviation with `ddof = 0` are the unconstrained Gaussian fit to the retained values when variance is positive. After clipping, the actual sampling law has boundary mass. The FusionMind update fits a Gaussian to the clipped elite coordinates and applies a floor. Its objective is the ordinary Gaussian likelihood of those retained values.
+- **C-18.3 — exact elite count.** FACE, §4.2, p. 53, uses the best fixed `N_elite` from an adaptive `N_t`, threshold `S_(N_t−N_elite+1)` and fraction `ρ_t = N_elite/N_t`. Literal substitution of that fraction into (20) gives index `N_t−N_elite`, one lower, with inclusive thresholding in (22). Ties can also enlarge the threshold set. FusionMind uses its own exact top-E selection and tie order.
+- **C-18.4 — smoothing and stopping.** Remark 2.3, eq. (35), p. 34, gives optional smoothing, with `α = 1` recovering the original update. The empirical 0.4–0.9 range is discussed especially for discrete variables. Eq. (34) checks equality of `d + 1` successive quantiles, meaning `d` unchanged transitions. The project uses a fixed iteration budget.
+- **C-18.5 — limitations.** The p. 34 Dirac collapse is a numerical observation. Page 64 warns of local minima and discusses typically asymptotic results, with no rate guidance from the cited result for two Algorithm 2.3 modifications. The project spread floor supplies no global-optimum guarantee.
+- **C-18.6 — continuous applicability and design choices.** Page 35 following Remark 2.4 permits continuous use in principle and calls for a problem-specific sampling family and update. Independent coordinate Gaussians, cube scaling and bounds, clipping, initial mean and spread, spread floor, the particular population size and fixed iteration budget, seed and draw order, minimization ranking, failure and tie handling, and the best-evaluated return are FusionMind A1/A6/A7 choices. The source basis here is the generic CE loop, likelihood refit and the FACE example of exact elite selection.
+- **Register outcome:** C-05 and C-18 remain `unverified` at source level. C-05.1–C-05.4 and C-18.1–C-18.6 retain `source-checked` with clarified claims and locators. Under the register rules and T-PRV-04, a teammate must personally confirm every claim and record `verified_by` and `verified_on` before the M4 citation gate can pass.
+
+## 2026-11-25 (Asia/Almaty) — M4 source verification attestation (Sanzhar Kuralbay)
+
+- **Direct written attestation:** Sanzhar Kuralbay reports that on 2026-11-25 (Asia/Almaty) he personally opened the original papers and checked the listed claims against the existing ChatGPT Work review. This entry records his own account of his check.
+- **C-05 (Rivera et al., 1986):** Sanzhar confirmed journal pp. 257–260 and 263 and explicitly confirmed p. 256 (§IV.1, eqs. 62 and 66 and Remark 1). This covers the registered locations for C-05.1–C-05.4.
+- **C-18 (de Boer et al., 2005):** Sanzhar confirmed journal pp. 34–36, 53 and 64 and explicitly confirmed p. 30 (eqs. 20 and 22) and p. 33 (eqs. 30 and 33). This covers the registered locations for C-18.1–C-18.6.
+- **Register outcome:** Both sources and all ten claims are `verified`, with `verified_by = "Sanzhar Kuralbay"` and `verified_on = "2026-11-25"` at source level. This satisfies the C-05 and C-18 citation prerequisites for M4-T1 and M4-T3, respectively.
+- **Scope:** C-06 and C-19 retain `unverified` status. FusionMind-specific CEM choices retain the [S] tag. G2 and G2b remain Pending.
 
 ## Template for future entries
 - Date:
