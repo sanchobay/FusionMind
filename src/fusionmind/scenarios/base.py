@@ -11,7 +11,7 @@ from ..sim.inputs import DEV_SPLIT_ID, TUNE_SPLIT_ID, EpisodeInputs, EpisodeKey,
 from .profiles import PulseDisturbance, StepSetpoint
 
 if TYPE_CHECKING:
-    from ..protocol import TuneAccess
+    from ..protocol import TestAccess, TuneAccess
 
 
 class Scenario(Protocol):
@@ -37,21 +37,14 @@ def _sample_episode(
     *,
     suite_seed: int,
     tune_access: "TuneAccess | None" = None,
+    test_access: "TestAccess | None" = None,
 ) -> EpisodeInputs:
-    if key.split_id == TUNE_SPLIT_ID or tune_access is not None:
-        from ..protocol import ProtocolError, require_tune_access
-
-        access = require_tune_access(tune_access)
-        if suite_seed != access.suite.suite_seed or not any(
-            key == registered and scenario is family.scenario
-            for family, registered in access.batch
-        ):
-            raise ProtocolError("sample does not match the registered tune batch")
-    streams = Streams.from_key(suite_seed, key)
-    if key.split_id == DEV_SPLIT_ID:
-        inputs = scenario.build_inputs(key, streams)
+    if key.split_id == DEV_SPLIT_ID and tune_access is None and test_access is None:
+        inputs = scenario.build_inputs(key, Streams.from_key(suite_seed, key))
     elif isinstance(scenario, ProfileScenario):
-        inputs = scenario._build_inputs(key, streams)
+        inputs = scenario._build_inputs(
+            key, suite_seed=suite_seed, tune_access=tune_access, test_access=test_access
+        )
     else:
         raise ConfigError("protected evaluation requires a validated profile scenario")
     if inputs.key != key or inputs.setpoint.size != scenario.horizon_steps:
@@ -113,7 +106,46 @@ class ProfileScenario:
             raise ConfigError("protected split inputs require the guarded evaluator")
         return self._build_inputs(key, streams)
 
-    def _build_inputs(self, key: EpisodeKey, streams: Streams) -> EpisodeInputs:
+    def _build_inputs(
+        self,
+        key: EpisodeKey,
+        streams: Streams | None = None,
+        *,
+        suite_seed: int | None = None,
+        tune_access: "TuneAccess | None" = None,
+        test_access: "TestAccess | None" = None,
+    ) -> EpisodeInputs:
+        if (
+            key.split_id != DEV_SPLIT_ID
+            or tune_access is not None
+            or test_access is not None
+        ):
+            from ..protocol import (
+                ProtocolError,
+                require_test_sample,
+                require_tune_access,
+            )
+
+            if streams is not None or (
+                tune_access is not None and test_access is not None
+            ):
+                raise ProtocolError(
+                    "protected sampling requires registered streams and one capability"
+                )
+            if key.split_id == TUNE_SPLIT_ID or tune_access is not None:
+                access = require_tune_access(tune_access)
+                if suite_seed != access.suite.suite_seed or not any(
+                    key == registered and self is family.scenario
+                    for family, registered in access.batch
+                ):
+                    raise ProtocolError(
+                        "sample does not match the registered tune batch"
+                    )
+            else:
+                require_test_sample(test_access, self, key, suite_seed)
+            streams = Streams.from_key(suite_seed, key)
+        if streams is None:
+            raise ConfigError("development sampling requires explicit streams")
         values = self.parameters.sample(streams.params)
         plant = PlantParams(
             values["alpha"], values["K"], values["d"], values["u_min"], values["u_max"]

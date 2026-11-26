@@ -244,7 +244,7 @@ def _tuning_batch(suite, block, tuning):
     return batch
 
 
-def _evaluate(suite, split, blocks, controllers):
+def _evaluate(suite, split, blocks, controllers, *, test_access=None):
     families = {f.scenario.id: f for f in suite.families}
     sampled = {}
     rows = []
@@ -259,7 +259,10 @@ def _evaluate(suite, split, blocks, controllers):
             for family, key in keys:
                 if key not in sampled:
                     sampled[key] = _sample_episode(
-                        family.scenario, key, suite_seed=suite.suite_seed
+                        family.scenario,
+                        key,
+                        suite_seed=suite.suite_seed,
+                        test_access=test_access,
                     )
                 inputs = _override_inputs(family, sampled[key], overrides)
                 hashes.append(inputs.sha256)
@@ -417,7 +420,13 @@ def _replay_tuning(access, manifest, artifacts):
 
 def _run_tuning(root, suite, control_config, authorization, metadata):
     access = require_tune_access(authorization.tune_access, purpose="evaluate")
-    if canonical_sha256(control_config) != access.controller_sha256:
+    if (
+        access.scope.root != root
+        or access.scope.head != authorization.code_commit
+        or access.scope.prereg_hash != authorization.protocol_hash
+        or access.suite != suite
+        or canonical_sha256(control_config) != access.controller_sha256
+    ):
         raise ProtocolError("controller settings changed after tuning authorization")
     raw = control_config["tuning"]
     registry = git(root, "show", f"{authorization.code_commit}:{CITATION_REGISTER}")
@@ -437,10 +446,7 @@ def _run_tuning(root, suite, control_config, authorization, metadata):
             "tuning_settings_sha256": canonical_sha256(raw),
             "sources": sources,
             "citation_register_sha256": digest(registry),
-            "frozen_config_sha256": {
-                path: digest((root / path).read_bytes())
-                for path in config_paths(suite.version).values()
-            },
+            "frozen_config_sha256": dict(access.frozen_files),
             "evidence_status": "tune split · diagnostic · not evidence",
             "summary_settings": {},
             **{
@@ -450,12 +456,7 @@ def _run_tuning(root, suite, control_config, authorization, metadata):
         }
     )
     verify_tuning_payload(metadata, candidates, canonical_json(summary) + b"\n")
-    if (
-        authorize(root, suite, "tune", config_paths(suite.version).values())
-        != authorization
-    ):
-        raise ProtocolError("tuning authorization changed before publication")
-    return write_run(root, metadata, candidates, summary)[0]
+    return write_run(root, metadata, candidates, summary, tune_access=access)[0]
 
 
 def evaluate(
@@ -533,7 +534,17 @@ def evaluate(
         if split == "test"
         else None
     )
-    rows, inputs_hash = _evaluate(suite, split, blocks, controllers)
+    try:
+        rows, inputs_hash = _evaluate(
+            suite,
+            split,
+            blocks,
+            controllers,
+            test_access=attempt.test_access if attempt is not None else None,
+        )
+    finally:
+        if attempt is not None:
+            attempt.close_sampling()
     if attempt is not None:
         attempt.verify_inputs(inputs_hash)
     metadata.update(

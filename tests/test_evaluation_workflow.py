@@ -12,11 +12,12 @@ import numpy as np
 import pytest
 
 from fusionmind import evaluator, protocol
-from fusionmind.config import canonical_json
+from fusionmind.config import canonical_json, canonical_sha256
 from fusionmind.evaluator import evaluate, make_summary
 from fusionmind.parameters import ConfigError
 from fusionmind.protocol import ProtocolError
 from fusionmind.provenance import validate_manifest, verify_ancestry, verify_payloads
+from fusionmind.runtime import verification_environment
 from fusionmind.scenarios.base import sample_episode
 from fusionmind.scenarios.suite import load_suite
 from fusionmind.sim.inputs import (
@@ -95,14 +96,14 @@ def suite(root):
     return load_suite(root / SUITE_PATH, root / PARAMS)
 
 
-def prepare_prereg(root, *, tuning_edit=lambda text: text):
+def prepare_prereg(root, *, tuning_edit=lambda text: text, suite_seed=103):
     suite_path = root / SUITE_PATH
     write(
         root,
         SUITE_PATH,
-        suite_path.read_text(encoding="utf-8").replace(
-            "dev = 4", "dev = 4\ntune = 2\ntest = 1"
-        ),
+        suite_path.read_text(encoding="utf-8")
+        .replace("dev = 4", "dev = 4\ntune = 2\ntest = 1")
+        .replace("suite_seed = 103", f"suite_seed = {suite_seed}"),
     )
     schedule = (root / SCHEDULE).read_text(encoding="utf-8")
     schedule = schedule.replace(
@@ -151,8 +152,10 @@ sigma_min = 0.05
     write(
         root,
         PREREG,
-        f'suite_version = "{SUITE}"\nsuite_seed = 103\ntest_split_id = 2\n'
-        f'code_commit = "{head}"\n[files]\n{frozen}\n',
+        f'suite_version = "{SUITE}"\nsuite_seed = {suite_seed}\ntest_split_id = 2\n'
+        f'code_commit = "{head}"\n'
+        f'verification_environment_sha256 = "{canonical_sha256(verification_environment())}"\n'
+        f"[files]\n{frozen}\n",
     )
     commit(root)
     git(root, "tag", f"{SUITE}-prereg")
@@ -449,7 +452,7 @@ def synthetic_inputs(scenario, key, *, suite_seed):
 def install_synthetic_tune_sampler(monkeypatch):
     real = evaluator._sample_episode
 
-    def sample(scenario, key, *, suite_seed, tune_access=None):
+    def sample(scenario, key, *, suite_seed, tune_access=None, test_access=None):
         if key.split_id == DEV_SPLIT_ID:
             return real(scenario, key, suite_seed=suite_seed)
         assert key.split_id == TUNE_SPLIT_ID
@@ -463,13 +466,18 @@ def synthetic_sampler(repo, monkeypatch, split, *, interrupt=False):
     calls = []
     fallback = evaluator._sample_episode
 
-    def synthetic(scenario, key, *, suite_seed, tune_access=None):
+    def synthetic(scenario, key, *, suite_seed, tune_access=None, test_access=None):
         if key.split_id != {"test": 2, "tune": 1}[split]:
             return fallback(
-                scenario, key, suite_seed=suite_seed, tune_access=tune_access
+                scenario,
+                key,
+                suite_seed=suite_seed,
+                tune_access=tune_access,
+                test_access=test_access,
             )
         if split == "test":
             assert journal(repo)[-1]["status"] == "started"
+            protocol.require_test_sample(test_access, scenario, key, suite_seed)
         else:
             protocol.require_tune_access(tune_access)
         calls.append(key)

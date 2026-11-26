@@ -4,10 +4,11 @@ import argparse
 import csv
 from pathlib import Path
 
-from .config import canonical_json
+from .config import canonical_json, canonical_sha256
 from .evaluator import evaluate, make_summary
 from .protocol import verify_frozen, verify_gains_candidate, verify_replay_tuning
 from .provenance import ProtocolError, verify_ancestry, verify_payloads
+from .runtime import verification_environment
 
 
 def main():
@@ -48,6 +49,11 @@ def main():
         action="store_true",
         help="recompute a committed tune run without writing evidence",
     )
+    checks.add_argument(
+        "--environment",
+        action="store_true",
+        help="print the canonical environment and preregistration pin without sampling",
+    )
     args = parser.parse_args()
     try:
         if args.command == "evaluate":
@@ -60,6 +66,14 @@ def main():
                     deviation=args.deviation,
                 )
             )
+        elif args.environment:
+            if args.run is not None:
+                parser.error("verify --environment does not take a run directory")
+            environment = verification_environment()
+            print(canonical_json(environment).decode())
+            print(
+                f'verification_environment_sha256 = "{canonical_sha256(environment)}"'
+            )
         elif args.frozen:
             verify_frozen(args.root)
             print(
@@ -70,7 +84,7 @@ def main():
                 parser.error("verify --gains-lock takes only the draft lock path")
             verify_gains_candidate(args.root, args.gains_lock)
             print(
-                "Gains draft matches committed tuning evidence and independent numerical replay."
+                "Gains draft matches committed tuning evidence and frozen-code numerical replay."
             )
         elif args.run is None:
             parser.error(
@@ -83,13 +97,13 @@ def main():
             )
         elif args.replay_tuning:
             print(
-                f"Independent numerical replay verified: {verify_replay_tuning(args.root, args.run)}"
+                f"Frozen-code numerical replay verified: {verify_replay_tuning(args.root, args.run)}"
             )
         else:
             manifest = verify_payloads(args.run)
             if manifest["split"] == "tune":
                 print(
-                    f"Committed payload and independent numerical replay verified: {verify_replay_tuning(args.root, args.run)}"
+                    f"Committed payload and frozen-code numerical replay verified: {verify_replay_tuning(args.root, args.run)}"
                 )
                 return
             with (args.run / "episodes.csv").open(

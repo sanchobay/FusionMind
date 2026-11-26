@@ -3,6 +3,7 @@
 import csv
 import io
 import json
+import platform
 import shutil
 import tomllib
 from dataclasses import replace
@@ -12,10 +13,12 @@ import pytest
 import test_evaluation_workflow as fixtures
 
 from fusionmind import evaluator, protocol
-from fusionmind.config import canonical_json
+from fusionmind.config import canonical_json, canonical_sha256
 from fusionmind.parameters import ConfigError
 from fusionmind.provenance import verify_payloads
+from fusionmind.runtime import verification_environment
 from fusionmind.scenarios.base import _sample_episode
+from fusionmind.sim.inputs import TUNE_SPLIT_ID, Streams
 from fusionmind.stats import bound
 from fusionmind.tuning import common
 from fusionmind.tuning.common import ObjectiveEpisode, PIDObjective
@@ -229,8 +232,8 @@ def test_t_tun_10_replay_refuses_altered_identity_before_sampling(
         manifest["config_hashes"]["parameters"] = "0" * 64
         diagnostic = "invalid tuning manifest provenance"
     elif identity == "environment":
-        manifest["platform"] = "unregistered-platform"
-        diagnostic = "recorded Python, platform, and packages"
+        manifest["verification_environment"]["os_release"] = "unregistered-release"
+        diagnostic = "canonical verification environment"
     else:
         manifest["code_commit"] = fixtures.git(repo, "rev-parse", "HEAD^")
         diagnostic = "ancestor"
@@ -437,4 +440,214 @@ def test_t_tun_10_exact_replay_across_fresh_processes_after_gains_tag(repo):
     ):
         protocol.verify_replay_tuning(repo, first)
     assert evidence_snapshot(repo, second) == snapshot
+    assert not (repo / fixtures.ATTEMPTS).exists()
+
+
+def test_canonical_environment_pin_is_process_stable_and_display_label_is_informational(
+    repo, monkeypatch
+):
+    environment = verification_environment()
+    recorded, pin = fixtures.cli(repo, "verify", "--environment").splitlines()
+    assert json.loads(recorded) == environment
+    assert tomllib.loads(pin)["verification_environment_sha256"] == canonical_sha256(
+        environment
+    )
+    assert environment["cpu_architecture"] and environment["os_family"]
+    assert environment["python_implementation"] == "cpython"
+    assert len(environment["numpy_build_sha256"]) == 64
+
+    fixtures.prepare_prereg(repo)
+    run = evaluator.evaluate(repo, SUITE, "tune")
+    manifest = verify_payloads(run)
+    assert manifest["verification_environment"] == environment
+    fixtures.freeze_tuning_fixture(repo, run)
+    monkeypatch.setattr(platform, "platform", lambda: "another descriptive label")
+    assert protocol.verify_replay_tuning(repo, run) == run.name
+    assert authorize_test(repo).gains == manifest["gains"]
+    assert not (repo / fixtures.ATTEMPTS).exists()
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "os_family",
+        "os_product_build",
+        "cpu_architecture",
+        "python_implementation",
+        "python_version",
+        "numpy_version",
+        "pandas_version",
+        "numpy_build_sha256",
+    ],
+)
+def test_canonical_environment_change_blocks_protected_authorization(
+    repo, monkeypatch, field
+):
+    fixtures.prepare_prereg(repo)
+    actual = verification_environment()
+    monkeypatch.setattr(
+        protocol, "verification_environment", lambda: {**actual, field: "changed"}
+    )
+    monkeypatch.setattr(
+        evaluator,
+        "_sample_episode",
+        lambda *_a, **_kw: pytest.fail("sampling began in an incompatible runtime"),
+    )
+    for split in ("tune", "test"):
+        with pytest.raises(
+            protocol.ProtocolError, match="canonical verification environment"
+        ):
+            evaluator.evaluate(repo, SUITE, split)
+    assert not (repo / "results").exists()
+
+
+def test_canonical_environment_is_checked_after_tuning_has_staged_the_output(
+    repo, monkeypatch
+):
+    fixtures.prepare_prereg(repo)
+    actual = verification_environment()
+    original_write = Path.write_bytes
+
+    def write_and_change_runtime(path, data):
+        count = original_write(path, data)
+        if path.name == "manifest.json" and any(
+            part.startswith(".run-") for part in path.parts
+        ):
+            monkeypatch.setattr(
+                protocol,
+                "verification_environment",
+                lambda: {**actual, "os_product_release": "updated"},
+            )
+        return count
+
+    monkeypatch.setattr(Path, "write_bytes", write_and_change_runtime)
+    with pytest.raises(
+        protocol.ProtocolError, match="canonical verification environment"
+    ):
+        evaluator.evaluate(repo, SUITE, "tune")
+    assert not (repo / "results").exists() and not list(repo.glob(".run-*"))
+
+
+@pytest.mark.parametrize("fault", ["internally-minted-ratio", "stale-head"])
+def test_tune_publication_rechecks_capability_against_the_frozen_scope(
+    repo, monkeypatch, fault
+):
+    fixtures.prepare_prereg(repo)
+    if fault == "internally-minted-ratio":
+        issue = protocol._issue_tune_access
+        first = True
+
+        def mint_with_wrong_ratio(*args):
+            nonlocal first
+            access = issue(*args)
+            if first:
+                first = False
+                access = replace(access, ratio=11)
+                protocol._issued_tune_access.add(access)
+            return access
+
+        monkeypatch.setattr(protocol, "_issue_tune_access", mint_with_wrong_ratio)
+    else:
+        auth = protocol.authorize(
+            repo, fixtures.suite(repo), "tune", protocol.config_paths(SUITE).values()
+        )
+        fixtures.write(repo, "docs/benign.md", "separate committed content")
+        fixtures.commit(repo)
+        monkeypatch.setattr(evaluator, "authorize", lambda *_: auth)
+    with pytest.raises(protocol.ProtocolError, match="frozen publication scope"):
+        evaluator.evaluate(repo, SUITE, "tune")
+    assert not (repo / "results").exists() and not list(repo.glob(".run-*"))
+
+
+def test_test_sampler_requires_an_active_attempt_and_exact_scope(repo, monkeypatch):
+    fixtures.prepare_prereg(repo)
+    fixtures.prepare_gains(repo)
+    suite = fixtures.suite(repo)
+    auth = protocol.authorize(
+        repo, suite, "test", protocol.config_paths(SUITE).values()
+    )
+    family = suite.families[0]
+    scenario = family.scenario
+    key = next(suite.keys("test", family))
+    seed = suite.suite_seed
+    explicit_streams = Streams.from_key(seed, replace(key, split_id=0))
+    monkeypatch.setattr(
+        Streams, "from_key", lambda *_: pytest.fail("unauthorized RNG creation")
+    )
+
+    for invalid in (None, True, auth, protocol.TestAccess(suite, (family,))):
+        with pytest.raises(protocol.ProtocolError, match="active registered attempt"):
+            _sample_episode(scenario, key, suite_seed=seed, test_access=invalid)
+        with pytest.raises(protocol.ProtocolError, match="active registered attempt"):
+            scenario._build_inputs(key, suite_seed=seed, test_access=invalid)
+    with pytest.raises(protocol.ProtocolError, match="registered streams"):
+        scenario._build_inputs(key, explicit_streams, suite_seed=seed)
+    with pytest.raises(protocol.ProtocolError, match="registered test authorization"):
+        protocol.start_attempt(repo, suite, replace(auth), rerun=False, deviation=None)
+    assert not (repo / fixtures.ATTEMPTS).exists()
+
+    attempt = protocol.start_attempt(repo, suite, auth, rerun=False, deviation=None)
+    access = attempt.test_access
+    assert fixtures.journal(repo)[0]["status"] == "started"
+    protocol.require_test_sample(access, scenario, key, seed)
+    for wrong_scenario, wrong_key, wrong_seed in (
+        (replace(scenario), key, seed),
+        (scenario, replace(key, suite_version="other-v1"), seed),
+        (scenario, replace(key, sample_index=7), seed),
+        (scenario, replace(key, split_id=0), seed),
+        (scenario, key, seed + 1),
+    ):
+        with pytest.raises(
+            protocol.ProtocolError, match="registered test split and schedule"
+        ):
+            _sample_episode(
+                wrong_scenario, wrong_key, suite_seed=wrong_seed, test_access=access
+            )
+    attempt.close_sampling()
+    with pytest.raises(protocol.ProtocolError, match="active registered attempt"):
+        _sample_episode(scenario, key, suite_seed=seed, test_access=access)
+    with pytest.raises(protocol.ProtocolError, match="registered test authorization"):
+        protocol.start_attempt(repo, suite, auth, rerun=False, deviation=None)
+
+
+def test_fixture_real_profile_sampler_reproduces_exact_ordered_inputs_in_replay(
+    repo, monkeypatch
+):
+    fixture_seed = 71_522_993
+    fixtures.prepare_prereg(repo, suite_seed=fixture_seed)
+    calls = []
+
+    def sample_fixture(scenario, key, *, suite_seed, tune_access=None):
+        assert suite_seed == fixture_seed and key.split_id == TUNE_SPLIT_ID
+        inputs = _sample_episode(
+            scenario, key, suite_seed=suite_seed, tune_access=tune_access
+        )
+        calls.append(
+            (
+                tune_access.purpose,
+                key,
+                inputs.sha256,
+                inputs.plant_params,
+                *(
+                    values.tobytes()
+                    for values in (
+                        inputs.setpoint,
+                        inputs.disturbance,
+                        inputs.meas_noise,
+                    )
+                ),
+            )
+        )
+        return inputs
+
+    monkeypatch.setattr(evaluator, "_sample_episode", sample_fixture)
+    run = evaluator.evaluate(repo, SUITE, "tune")
+    fixtures.freeze_tuning_fixture(repo, run)
+    snapshot = evidence_snapshot(repo, run)
+    assert protocol.verify_replay_tuning(repo, run) == run.name
+    assert [call[0] for call in calls] == ["evaluate", "evaluate", "replay", "replay"]
+    assert [call[1].sample_index for call in calls[:2]] == [1, 0]
+    assert [call[1:] for call in calls[:2]] == [call[1:] for call in calls[2:]]
+    assert calls[0][-1] != calls[1][-1]
+    assert evidence_snapshot(repo, run) == snapshot
     assert not (repo / fixtures.ATTEMPTS).exists()

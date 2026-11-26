@@ -130,7 +130,7 @@ Closed-loop tests also need a **stable configuration**: for legacy FF+P, |1 − 
 | T-INT-03 ⚙ | Hash mismatch on any G2-immutable item → tune and test refused | Raises | M3 |
 | T-INT-04 ⚙ | Dirty tree → tune and test refused | Raises | M3 |
 | T-INT-05 ⚙ | **Attempt before inputs:** a `started` entry is written to `ATTEMPTS.jsonl` before the first test-split `EpisodeInputs` is generated (instrumented generator); a `completed` entry is written with `run_id` and hashes | Order verified | M3 |
-| T-INT-06 ⚙ | No code path builds test-split inputs except the guarded evaluator (static check + sentinel) | Pass | M3 |
+| T-INT-06 ⚙ | The guarded evaluator samples only the registered test keys after writing the attempt record. Public and private sampling paths reject missing, forged, out-of-scope and expired capabilities before creating random streams. | Pass | M3 |
 | T-INT-07 ✋ | Labels match the modelled variables and units | Reviewer checklist | M6 |
 | T-INT-08 ⚙ | **Actual ancestry after evaluation:** `cli verify --ancestry` on the real repository after the test-results commit | Pass; output stored with the results | M5 |
 | T-INT-09 ⚙ | **No silent repeat:** with any existing entry in `ATTEMPTS.jsonl`, a test run is refused; with `--rerun --deviation <id>`, it is allowed only if `<id>` exists in the fixture RESEARCH_LOG, and the new attempt is appended (never overwritten) | Pass | M3 |
@@ -164,7 +164,7 @@ Closed-loop tests also need a **stable configuration**: for legacy FF+P, |1 − 
 | T-SCN-05 | `test_t_scn_05_validation_without_sampling`, `test_t_scn_05_clipping_and_rules_in_outputs` |
 | T-REP-02, T-REP-03, T-CMP-01, T-CMP-03, T-CTL-06 | `test_t_rep_02_cmp_01_03_and_t_ctl_06_dev_runs` |
 | T-REP-05 | `test_t_rep_05_analytic_metric_reference` (same tolerance on the macOS and Windows CI jobs) |
-| T-CMP-02, T-INT-06 | `test_t_cmp_02_split_keys_and_t_int_06_public_sampler_refuses` |
+| T-CMP-02, T-INT-06 | `test_t_cmp_02_split_keys_and_t_int_06_public_sampler_refuses`, `test_test_sampler_requires_an_active_attempt_and_exact_scope` |
 | T-CMP-08 | `test_t_cmp_08_exact_dev_schedule_and_t_met_08_raising_runner`, `test_t_int_05_09_10_attempt_order_interruption_and_repeat` |
 | T-INT-01 | `test_t_int_01_12_tag_ancestry_and_tuning_manifest_integrity`, `test_t_int_05_09_10_attempt_order_interruption_and_repeat` |
 | T-INT-02, T-PRV-01, T-PRV-02 | `test_t_int_02_and_t_prv_01_02_split_fields_and_payloads`, `test_t_int_02_tune_closed_after_matching_gains_tag`, `test_t_int_05_09_10_attempt_order_interruption_and_repeat`, `test_failed_publication_leaves_no_empty_result_directories` |
@@ -183,7 +183,7 @@ Closed-loop tests also need a **stable configuration**: for legacy FF+P, |1 − 
 | T-TUN-07 | `test_t_tun_07_b1_closed_form_and_exact_sampled_step`, `test_t_tun_07_b1_refuses_singular_alpha_and_non_tier1_dt`, `test_b1_guard_checks_positive_delay_region_and_keeps_zero_delay_pi`, `test_b1_rejects_exactly_epsilon_over_theta_point_eight` |
 | T-TUN-08 | `test_t_tun_08_draw_shape_elites_updates_clipping_and_best_seen`, `test_cem_refuses_invalid_settings`, `test_cem_rejects_invalid_budget_or_seed_before_simulation` |
 | T-TUN-09 | `test_t_tun_09_grid_is_linear_inclusive_and_lexicographic`, `test_t_tun_09_invalid_gain_bounds_rejected`, `test_t_tun_09_invalid_grid_budget_does_not_call_objective`, `test_grid_interior_is_bit_exact_to_proposed_a2_expression` |
-| T-TUN-10 | `test_tuning_integration.py` covers seed, budget, publication and gains-lock checks. `test_tuning_replay.py` covers coordinated fabrication, elite trajectory, seed and identity checks, capability scope, missing and interrupted replay, and exact cross-process replay after the gains tag. |
+| T-TUN-10 | `test_tuning_integration.py` covers seed, budget, publication and gains-lock checks. `test_tuning_replay.py` covers coordinated fabrication, elite trajectory, runtime pins and changes, stale and mismatched capabilities, missing and interrupted replay, and exact cross-process replay. The real profile sampler reproduces the ordered batch byte for byte using a separate fixture seed in a disposable repository. |
 | T-CTL-06, T-REP-07 | `test_t_ctl_06_t_rep_07_dev_controller_set_runs_on_every_paired_family` |
 | T-PRV-04, T-PRV-05 | `test_t_prv_04_05_authoritative_citation_register_and_method_links` |
 

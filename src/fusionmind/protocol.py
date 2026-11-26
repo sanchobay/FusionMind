@@ -10,10 +10,11 @@ from datetime import UTC, datetime
 from hashlib import sha1, sha256
 from pathlib import Path
 from typing import TYPE_CHECKING
-from weakref import WeakSet
+from weakref import WeakKeyDictionary, WeakSet
 
 from .config import canonical_json, canonical_sha256, parse_tier1_config
 from .parameters import ConfigError
+from .runtime import verification_environment
 from .scenarios.suite import Family, Suite, identifier, load_suite, parse_suite
 from .sim.inputs import TUNE_SPLIT_ID, EpisodeKey
 
@@ -91,7 +92,7 @@ def _read_tagged_lock(root, suite, suffix, tag, head):
     return name, digest(current), tomllib.loads(current.decode())
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class Authorization:
     protocol_lock: str | None = None
     protocol_hash: str | None = None
@@ -100,7 +101,16 @@ class Authorization:
     gains: dict | None = None
     budget_used: dict[str, int] | None = None
     code_commit: str | None = None
-    tune_access: "TuneAccess | None" = field(default=None, compare=False, repr=False)
+    tune_access: "TuneAccess | None" = field(default=None, repr=False)
+
+
+@dataclass(frozen=True)
+class FrozenScope:
+    root: Path
+    head: str
+    prereg_commit: str
+    prereg_hash: str
+    environment_sha256: str
 
 
 @dataclass(frozen=True, eq=False)
@@ -113,6 +123,9 @@ class TuneAccess:
     settings: "TuningSettings"
     b1: "NominalResult"
     controller_sha256: str
+    config_hashes: tuple[tuple[str, str], ...]
+    frozen_files: tuple[tuple[str, str], ...]
+    scope: FrozenScope
     purpose: str
 
 
@@ -131,11 +144,13 @@ def require_tune_access(access: TuneAccess | None, *, purpose=None) -> TuneAcces
     return access
 
 
-def _issue_tune_access(suite, params, controllers, experiment, purpose):
+def _issue_tune_access(scope, suite_version, purpose):
     from .evaluator import _tuning_batch, load_blocks
     from .tuning.nominal import nominal_gains
     from .tuning.workflow import CONTROLLERS, TuningSettings
 
+    files = _frozen_tuning_files(scope.root, scope.prereg_commit, suite_version)
+    suite, params, controllers, experiment = _parse_tuning_files(files)
     (block,) = load_blocks(experiment, suite, "tune")
     if set(block.controllers) != set(CONTROLLERS):
         raise ConfigError("T-tune must include exactly B2, C, C_nom and B1")
@@ -147,10 +162,60 @@ def _issue_tune_access(suite, params, controllers, experiment, purpose):
         settings,
         nominal_gains(settings.nominal, dt=params["dt"].value),
         canonical_sha256(controllers),
+        (
+            ("parameters", params.sha256),
+            ("controllers", canonical_sha256(controllers)),
+            ("experiments", canonical_sha256(experiment)),
+        ),
+        tuple(
+            (path, digest(files[label]))
+            for label, path in config_paths(suite_version).items()
+        ),
+        scope,
         purpose,
     )
     _issued_tune_access.add(access)
     return access
+
+
+@dataclass(frozen=True, eq=False)
+class TestAccess:
+    """Access to the registered test keys during one recorded attempt."""
+
+    suite: Suite
+    families: tuple[Family, ...]
+
+
+@dataclass(frozen=True)
+class _TestRegistration:
+    scope: FrozenScope
+    gains_commit: str
+    gains_hash: str
+    access: TestAccess
+
+
+_test_registrations: WeakKeyDictionary[Authorization, _TestRegistration] = (
+    WeakKeyDictionary()
+)
+_active_test_access: WeakSet[TestAccess] = WeakSet()
+
+
+def require_test_sample(access, scenario, key, suite_seed):
+    if type(access) is not TestAccess or access not in _active_test_access:
+        raise ProtocolError("held-out sampling requires an active registered attempt")
+    suite = access.suite
+    if (
+        (key.suite_version, key.split_id, suite_seed)
+        != (suite.version, suite.test_split_id, suite.suite_seed)
+        or key.sample_index >= dict(suite.samples)["test"]
+        or not any(
+            family.scenario is scenario and key.scenario_index == family.index
+            for family in access.families
+        )
+    ):
+        raise ProtocolError(
+            "sample does not match the registered test split and schedule"
+        )
 
 
 def config_paths(version):
@@ -179,8 +244,8 @@ def _parse_tuning_files(files):
     )
 
 
-def _verify_prereg(root, suite, config_names, head):
-    prereg_tag = f"refs/tags/{suite.version}-prereg"
+def _verify_prereg(root, suite, config_names, head, prereg_commit=None):
+    prereg_tag = prereg_commit or f"refs/tags/{suite.version}-prereg"
     prereg, prereg_hash, lock = _read_tagged_lock(
         root, suite, "prereg", prereg_tag, head
     )
@@ -193,6 +258,7 @@ def _verify_prereg(root, suite, config_names, head):
     frozen = lock.get("files", {})
     if not set(config_names) <= frozen.keys():
         raise ProtocolError("prereg lock does not cover every required configuration")
+    _environment_pin(lock)
     for name, expected in frozen.items():
         if (
             digest(_matches_commit(root, name, head)) != expected
@@ -216,7 +282,14 @@ def _verify_prereg(root, suite, config_names, head):
             raise ProtocolError(
                 "frozen evaluation code or dependency configuration has changed"
             )
-    return prereg, prereg_hash
+    return prereg, prereg_hash, lock
+
+
+def _environment_pin(lock):
+    expected = lock.get("verification_environment_sha256")
+    if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
+        raise ProtocolError("prereg lock requires verification_environment_sha256")
+    return expected
 
 
 def verify_frozen(root):
@@ -276,58 +349,141 @@ def _check_test_split_reuse(root: Path, suite: Suite, prereg: str) -> None:
             )
 
 
+def _protected_head(root, split, *, staging=None):
+    scope = (
+        ()
+        if staging is None
+        else ("--", ".", f":(exclude,literal){staging.relative_to(root).as_posix()}")
+    )
+    if git(root, "status", "--porcelain", "--untracked-files=all", *scope):
+        raise ProtocolError(f"{split} requires a clean working tree")
+    if git(root, "branch", "--show-current").strip() != b"main":
+        raise ProtocolError(f"{split} requires main")
+    return _commit_id(root, "HEAD")
+
+
+def _registered_scope(root, suite, split, config_names, *, staging=None):
+    head = _protected_head(root, split, staging=staging)
+    prereg_commit = _commit_id(root, f"refs/tags/{suite.version}-prereg")
+    required_configs = set(config_paths(suite.version).values()).union(config_names)
+    prereg, prereg_hash, lock = _verify_prereg(
+        root, suite, required_configs, head, prereg_commit
+    )
+    scope = FrozenScope(root, head, prereg_commit, prereg_hash, _environment_pin(lock))
+    _check_verification_environment(scope.environment_sha256)
+    return scope, prereg
+
+
+def _tune_is_open(root, version):
+    if git(root, "tag", "--list", f"{version}-gains").strip():
+        raise ProtocolError(f"tune is closed after {version}-gains")
+
+
 def authorize(root: Path, suite: Suite, split: str, config_names) -> Authorization:
     if split == "dev":
         return Authorization()
     if split not in ("tune", "test"):
         raise ProtocolError("unknown split")
-    if git(root, "status", "--porcelain", "--untracked-files=all"):
-        raise ProtocolError(f"{split} requires a clean working tree")
-    if git(root, "branch", "--show-current").strip() != b"main":
-        raise ProtocolError(f"{split} requires main")
-    head = git(root, "rev-parse", "HEAD").decode().strip()
-    required_configs = set(config_paths(suite.version).values()).union(config_names)
-    prereg, prereg_hash = _verify_prereg(root, suite, required_configs, head)
-    prereg_tag = f"refs/tags/{suite.version}-prereg"
-
+    root = root.resolve()
+    config_names = tuple(config_names)
+    scope, prereg = _registered_scope(root, suite, split, config_names)
     if split == "tune":
-        if git(root, "tag", "--list", f"{suite.version}-gains").strip():
-            raise ProtocolError(f"tune is closed after {suite.version}-gains")
-        frozen = _parse_tuning_files(_frozen_tuning_files(root, head, suite.version))
-        if frozen[0] != suite:
+        _tune_is_open(root, suite.version)
+        _verify_tuning_runtime(root, scope.head)
+        access = _issue_tune_access(scope, suite.version, "evaluate")
+        if access.suite != suite:
             raise ProtocolError(
                 "tuning suite differs from the authorized configuration"
             )
-        _verify_tuning_runtime(root, head)
-        access = _issue_tune_access(*frozen, "evaluate")
-        return Authorization(prereg, prereg_hash, code_commit=head, tune_access=access)
+        return Authorization(
+            prereg, scope.prereg_hash, code_commit=scope.head, tune_access=access
+        )
 
-    _check_test_split_reuse(root, suite, prereg)
+    from .evaluator import load_blocks
 
-    gains_tag = f"refs/tags/{suite.version}-gains"
-    prereg_commit = _commit_id(root, prereg_tag)
-    gains_commit = _commit_id(root, gains_tag)
-    require_ancestor(root, prereg_commit, gains_commit)
-    gains_path, gains_hash, gains_lock = _read_tagged_lock(
-        root, suite, "gains", gains_commit, head
+    frozen_suite, _, _, experiment = _parse_tuning_files(
+        _frozen_tuning_files(root, scope.prereg_commit, suite.version)
     )
-    if gains_lock.get("protocol_hash") != prereg_hash:
+    if suite != frozen_suite:
+        raise ProtocolError("test suite differs from the authorized configuration")
+    if "test" not in dict(suite.samples):
+        raise ConfigError("test sample count is pending")
+    family_names = {
+        name
+        for block in load_blocks(experiment, suite, "test")
+        for name in block.families
+    }
+    families = tuple(
+        family for family in suite.families if family.scenario.id in family_names
+    )
+    _check_test_split_reuse(root, suite, prereg)
+    gains_tag = f"refs/tags/{suite.version}-gains"
+    gains_commit = _commit_id(root, gains_tag)
+    require_ancestor(root, scope.prereg_commit, gains_commit)
+    gains_path, gains_hash, gains_lock = _read_tagged_lock(
+        root, suite, "gains", gains_commit, scope.head
+    )
+    if gains_lock.get("protocol_hash") != scope.prereg_hash:
         raise ProtocolError("gains lock refers to a different prereg hash")
     budget = verify_tuning_ancestry(
-        root, suite.version, prereg_hash, gains_commit, gains_lock, head
+        root, suite.version, scope.prereg_hash, gains_commit, gains_lock, scope.head
     )
     if (
-        git(root, "rev-parse", "HEAD").decode().strip() != head
-        or git(root, "branch", "--show-current").strip() != b"main"
-        or git(root, "status", "--porcelain", "--untracked-files=all")
-        or _commit_id(root, prereg_tag) != prereg_commit
+        _registered_scope(root, suite, "test", config_names)[0] != scope
         or _commit_id(root, gains_tag) != gains_commit
-        or _verify_prereg(root, suite, required_configs, head) != (prereg, prereg_hash)
     ):
         raise ProtocolError("test authorization changed during tuning replay")
-    return Authorization(
-        prereg, prereg_hash, gains_path, gains_hash, gains_lock["gains"], budget
+    authorization = Authorization(
+        prereg,
+        scope.prereg_hash,
+        gains_path,
+        gains_hash,
+        gains_lock["gains"],
+        budget,
+        scope.head,
     )
+    _test_registrations[authorization] = _TestRegistration(
+        scope, gains_commit, gains_hash, TestAccess(suite, families)
+    )
+    return authorization
+
+
+def _check_verification_environment(expected, recorded=None):
+    current = verification_environment()
+    if canonical_sha256(current) != expected or (
+        recorded is not None and current != recorded
+    ):
+        raise ProtocolError(
+            "execution environment differs from the canonical verification environment"
+        )
+    return current
+
+
+def verify_tuning_publication(root, access, manifest, staging):
+    access = require_tune_access(access, purpose="evaluate")
+    suite = access.suite
+    scope, prereg = _registered_scope(root, suite, "tune", (), staging=staging)
+    _tune_is_open(root, suite.version)
+    _verify_tuning_runtime(root, scope.head)
+    current = _issue_tune_access(scope, suite.version, "evaluate")
+    if vars(access) != vars(current):
+        raise ProtocolError(
+            "tuning capability differs from the frozen publication scope"
+        )
+    if (
+        manifest["code_commit"] != scope.head
+        or manifest["protocol_lock"] != prereg
+        or manifest["protocol_hash"] != scope.prereg_hash
+        or manifest["suite_version"] != suite.version
+        or manifest["config_hashes"] != dict(access.config_hashes)
+        or manifest["suite_hash"] != suite.sha256
+        or manifest["suite_seed"] != suite.suite_seed
+        or manifest["split_id"] != TUNE_SPLIT_ID
+        or manifest["frozen_config_sha256"] != dict(access.frozen_files)
+        or canonical_sha256(manifest["verification_environment"])
+        != scope.environment_sha256
+    ):
+        raise ProtocolError("tuning manifest differs from the frozen publication scope")
 
 
 def verify_tuning_ancestry(
@@ -581,14 +737,17 @@ def _verify_committed_tuning(
             raise ProtocolError("gains freeze requires finite selected objectives")
         if canonical_json(gains) != canonical_json(manifest["gains"]):
             raise ProtocolError("gains lock does not match the logged selected gains")
-    if any(
-        manifest[key] != value
-        for key, value in _verify_tuning_runtime(root, code_commit).items()
-    ):
-        raise ProtocolError(
-            "tuning replay requires the recorded Python, platform, and packages"
-        )
-    access = _issue_tune_access(suite, params, controllers, experiment, "replay")
+    runtime = _verify_tuning_runtime(root, code_commit)
+    if manifest["packages"] != runtime["packages"]:
+        raise ProtocolError("tuning manifest packages differ from the frozen runtime")
+    expected_environment = _environment_pin(lock)
+    _check_verification_environment(
+        expected_environment, manifest["verification_environment"]
+    )
+    scope = FrozenScope(
+        root.resolve(), code_commit, prereg_ref, registered_hash, expected_environment
+    )
+    access = _issue_tune_access(scope, suite_version, "replay")
     _replay_tuning(access, manifest, artifacts)
     return manifest, summary
 
@@ -672,6 +831,10 @@ class Attempt:
     path: Path
     id: str
     previous_hashes: frozenset[str]
+    test_access: TestAccess
+
+    def close_sampling(self):
+        _active_test_access.discard(self.test_access)
 
     def verify_inputs(self, inputs_hash):
         if self.previous_hashes and self.previous_hashes != {inputs_hash}:
@@ -680,6 +843,7 @@ class Attempt:
             )
 
     def complete(self, run_id, inputs_hash, payload_hashes):
+        self.close_sampling()
         self.verify_inputs(inputs_hash)
         _append_attempt(
             self.path,
@@ -695,8 +859,26 @@ class Attempt:
 
 
 def start_attempt(root, suite, authorization, *, rerun, deviation):
-    if authorization.gains_hash is None or authorization.protocol_hash is None:
-        raise ProtocolError("held-out attempt requires both authorized locks")
+    registration = (
+        _test_registrations.get(authorization)
+        if type(authorization) is Authorization
+        else None
+    )
+    if registration is None or registration.access.suite is not suite:
+        raise ProtocolError("held-out attempt requires registered test authorization")
+    root = root.resolve()
+    scope, prereg = _registered_scope(root, suite, "test", ())
+    gains_commit = _commit_id(root, f"refs/tags/{suite.version}-gains")
+    _, gains_hash, gains_lock = _read_tagged_lock(
+        root, suite, "gains", gains_commit, scope.head
+    )
+    if (scope, gains_commit, gains_hash) != (
+        registration.scope,
+        registration.gains_commit,
+        registration.gains_hash,
+    ) or canonical_json(authorization.gains) != canonical_json(gains_lock["gains"]):
+        raise ProtocolError("test authorization changed before attempt registration")
+    _check_test_split_reuse(root, suite, prereg)
     name = f"results/{suite.version}/test/ATTEMPTS.jsonl"
     path = _relative_file(root, name)
     previous = (
@@ -742,7 +924,7 @@ def start_attempt(root, suite, authorization, *, rerun, deviation):
             "deviation": deviation,
         },
     )
-    return Attempt(
+    attempt = Attempt(
         path,
         attempt_id,
         frozenset(
@@ -750,4 +932,8 @@ def start_attempt(root, suite, authorization, *, rerun, deviation):
             for row in previous
             if row.get("episode_inputs_sha256")
         ),
+        registration.access,
     )
+    del _test_registrations[authorization]
+    _active_test_access.add(attempt.test_access)
+    return attempt

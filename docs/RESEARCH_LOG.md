@@ -570,6 +570,13 @@ Entries are append-only. Corrections are added as new entries that reference the
 - **Validation:** 279 pytest tests passed, including 18 new replay cases. Ruff lint, formatting and Git whitespace checks passed. All 42 legacy golden cases matched exactly. The citation register checks and verification of the committed M3 dev summary and payload hashes passed.
 - No real tune or held-out split was accessed. No protocol or gains tag was created in the project repository, and no final settings were selected. G2 and G2b remain Pending.
 
+## 2026-11-26 (Asia/Almaty) — Final M4 hardening before G2
+
+- Added a canonical environment pin for protected authorization and frozen-code numerical replay. The policy records OS and CPU identity, exact Python and numerical package versions, and fingerprints NumPy's native libraries and enabled SIMD features. A descriptive platform label may change. A changed reported OS or numerical build requires restoring the preregistered environment or following the protocol-version and deviation rules.
+- Tune publication now rechecks the frozen configuration, ordered batch and capability immediately before rename. The private held-out sampler requires a scoped capability issued after the attempt's start record is flushed. Sampling access is revoked when evaluation leaves the sampling phase, including on interruption.
+- A disposable Git fixture used the real profile sampler with a separate seed. Replay reproduced the ordered keys, plant parameters, arrays and input hashes exactly without accessing the real protected batches. The coordinated-fabrication regressions still passed with zero-tolerance replay.
+- Validation on macOS arm64 with CPython 3.11.18, NumPy 2.4.6 and pandas 3.1.1 yielded 293 passing tests, including 14 new cases. Ruff lint and formatting, all 42 exact legacy baseline comparisons, citation-register checks and committed M3 dev evidence verification passed. No real tune or test run, protocol lock, gains lock, or final scientific setting was created. G2 and G2b remain pending.
+
 ## Template for future entries
 - Date:
 - Type: decision / pre-registration / run / deviation / correction
