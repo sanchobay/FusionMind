@@ -247,6 +247,10 @@ Manifest example (values synthetic; test run):
 - Results with `code_dirty: true` are never presented.
 - Figures come only from `cli figures <run_id>`.
 
+The M3 harness records the suite seed, the initialization rules by family, the controller gains, and bootstrap settings in the manifest. `episodes.csv` records the per-episode input hash and clipping flag. Failed episodes retain their error message and use `failed` in metric columns. Applicable numeric values, `failed`, and `N/A` are distinct. The summary serializes infinite ordered differences as `+inf` or `-inf` and infinite confidence limits as signed `unbounded` strings.
+
+For dev, `code_dirty` reflects tracked changes and non-ignored untracked files when the manifest is built, before publishing that run. For tune and test, `code_dirty: false` reflects the clean-tree check at authorization, before the run writes any outputs or attempt records. Use IAE for the full episode failure totals. Overshoot and settling time remain `N/A` for disturbance families, including failed episodes. Their medians, failure rates, paired counts, and confidence intervals use only applicable observations or pairs.
+
 ## 7. Controller evaluation and experimental protocol (ADR-006, ADR-007, ADR-008)
 ### 7.1 Research question scope (narrowed)
 The Tier 1 question is about **tracking performance only**:
@@ -298,6 +302,8 @@ The Tier 1 question is about **tracking performance only**:
 
   Per-family values are descriptive. Sample sizes, M, n_T, the number of resamples, ε, L_min, the thresholds and the decision rule are fixed at G2 (U-08).
 
+Each paired bootstrap starts a fresh generator with the same recorded per-split seed. Analyses with the same ordered members per stratum reuse the resampling indices, so their intervals are statistically dependent. Eligibility changes, such as N/A omissions or the both-ok filter, can change stratum membership and sizes. The intervals are per contrast and metric.
+
 ### 7.5 Configuration mutability and the locks
 | File(s) | Before G2 | After G2 | After G2b |
 |---|---|---|---|
@@ -308,6 +314,10 @@ The Tier 1 question is about **tracking performance only**:
 | UI code, figure styling, docs, `configs/ui/*` | Editable | Editable | Editable until G4 |
 Any change to an immutable item requires a new protocol version (`tier1-v2`) and a deviation entry in the research log.
 
+The preregistration TOML records `suite_version`, `suite_seed`, `test_split_id`, the full `code_commit`, and a `[files]` table mapping frozen configuration paths to SHA-256 hashes of their committed bytes. The gains TOML records the `protocol_hash`, a `[tuning_manifests]` table mapping committed tuning manifest paths to their SHA-256 hashes, and `[gains.<controller>]` tables for evaluated gains. CI checks the nearest reachable preregistration tag against the checkout with `python -m fusionmind.cli verify --frozen`.
+
+Run the draft harness with `python -m fusionmind.cli evaluate --split dev`. To reproduce its summary and verify the payload hashes, run `python -m fusionmind.cli verify --summary <run-directory>`. The draft schedules no executable protected runs and supplies no final G2 or G2b values. The suite loader checks the endpoints of the configured gain range for primary step families, so it can reject possible clipped starts without drawing protected samples.
+
 ### 7.6 Canonical experimental workflow (normative; the single source for ADR-007 and IMPLEMENTATION_PLAN)
 All steps happen on `main`, via merged PRs. One designated operator (the developer) runs steps 2 and 4; the second teammate reviews each step's PR.
 
@@ -315,7 +325,7 @@ All steps happen on `main`, via merged PRs. One designated operator (the develop
 |---|---|---|---|---|
 | 0 | Development and harness checks | dev split only; tune and test refused | dev results (optional) | — |
 | 1 | **Protocol freeze** | — | `protocol/tier1-v1.prereg.toml` (hashes of every G2-immutable item, §7.5, plus the code commit), and the pre-registration entry in RESEARCH_LOG; Git tag `tier1-v1-prereg` | G2 |
-| 2 | **Controller tuning** (block T-tune) | Clean tree; prereg lock committed; HEAD descends from `tier1-v1-prereg`; all hashes match. **No gains lock is required or read.** | `results/tier1-v1/tune/<run_id>/` (manifests: protocol hash set, gains fields `null`) | — |
+| 2 | **Controller tuning** (block T-tune) | Clean tree; prereg lock committed; HEAD descends from `tier1-v1-prereg`; all hashes match. No gains lock is required or read. Tuning closes once the suite's gains tag exists. | `results/tier1-v1/tune/<run_id>/` (manifests: protocol hash set, gains fields `null`) | — |
 | 3 | **Gains freeze** | — | `protocol/tier1-v1.gains.toml` (gains of B1, B2, C, C_nom; tuning `run_id`s and payload hashes); tag `tier1-v1-gains` | G2b |
 | 4 | **Held-out evaluation** (blocks E-P, E-S, E-A, E-X, in one invocation) | Clean tree; HEAD descends from `tier1-v1-gains`; both locks match; the test `split_id` does not appear in any *other* `protocol/*.prereg.toml`; `results/tier1-v1/test/ATTEMPTS.jsonl` has **no earlier entry**, unless `--rerun --deviation <id>` names a RESEARCH_LOG deviation entry. The CLI appends a `started` entry to `ATTEMPTS.jsonl` **before** generating any test input, and a `completed` entry (with `run_id` and payload hashes) at the end. | `results/tier1-v1/test/<run_id>/` and `ATTEMPTS.jsonl` | — |
 | 5 | **Results commit** | `cli verify --ancestry` (tag and commit order: prereg ⊑ tuning results ⊑ gains ⊑ test results; every manifest references the right locks) and `cli verify --summary` (summary = recomputation from `episodes.csv`) | Results commit; tag `tier1-v1-results`; the verify output stored with the results | — |
@@ -330,6 +340,7 @@ Here "⊑" means "is an ancestor of".
 
 **Protocol versions:**
 - Changing any G2-immutable item after step 1 means a new version (`tier1-v2`), with its own prereg lock **and a new, previously unused test `split_id`**. The cases already exposed are never reused as held-out data.
+- The guard checks current prereg locks and locally available sibling version tags such as `tier1-v2-prereg`. A historical tag supplies evidence through its matching committed lock path and matching `suite_version`, even if the lock was later moved or removed.
 - The superseded version's results, if any, stay reported.
 
 **Testing the workflow before real results exist:**

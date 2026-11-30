@@ -31,6 +31,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
@@ -72,7 +73,8 @@ jobs:
         run: |
           "$VENV_PYTHON" -m ruff check .
           "$VENV_PYTHON" -m ruff format --check .
-      - name: Run legacy tests and verify telemetry is disabled
+      - name: Test, verify any active preregistration and check telemetry settings
         run: |
           "$VENV_PYTHON" -m pytest -v
+          "$VENV_PYTHON" -m fusionmind.cli verify --frozen
           "$VENV_PYTHON" -c 'import tomllib; assert tomllib.load(open(".streamlit/config.toml", "rb"))["browser"]["gatherUsageStats"] is False'

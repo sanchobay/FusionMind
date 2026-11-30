@@ -144,6 +144,30 @@ Closed-loop tests also need a **stable configuration**: for legacy FF+P, |1 − 
 | T-UI-05 ✋⚙ | Telemetry disabled ⚙; offline launch ✋ | | M1, M6 |
 | T-UI-06 ⚙ | Tier 2 units and the caption "follows from assumed inputs" | AppTest | M7 (only if G3 passes) |
 
+### M3 pytest traceability
+
+| Contract IDs | Pytest functions |
+|---|---|
+| T-MET-01, T-MET-04, T-MET-05, T-MET-07 | `test_t_met_01_04_05_07_true_output_left_riemann_and_applied_command` |
+| T-MET-02, T-MET-03 | `test_t_met_02_signed_overshoot`, `test_t_met_03_settling_from_step_and_censoring` |
+| T-MET-08 | `test_t_met_08_window_and_disturbance_na`, `test_t_met_08_nonfinite_trajectory_is_failed`, `test_t_cmp_08_exact_dev_schedule_and_t_met_08_raising_runner`, `test_t_met_08_t_sta_01_04_mixed_families_keep_failed_step_metrics_na` |
+| T-STA-01, T-STA-05 | `test_t_sta_01_05_order_statistics_and_stratified_counts`, `test_t_met_08_t_sta_01_04_mixed_families_keep_failed_step_metrics_na` |
+| T-STA-02 | `test_t_sta_02_synthetic_coverage_sanity` |
+| T-STA-03, T-STA-04 | `test_t_sta_03_04_pairing_and_failures`, `test_t_met_08_t_sta_01_04_mixed_families_keep_failed_step_metrics_na`, `test_applicable_step_metric_failures_remain_in_order_statistics` |
+| T-SCN-01, T-SCN-02, T-SCN-04, T-REP-11 (suite portion) | `test_t_scn_01_02_04_and_t_rep_11_explicit_family_indices` |
+| T-SCN-03, T-INT-03 | `test_t_scn_03_and_t_int_03_committed_frozen_changes_rejected` |
+| T-SCN-05 | `test_t_scn_05_validation_without_sampling`, `test_t_scn_05_clipping_and_rules_in_outputs` |
+| T-REP-02, T-REP-03, T-CMP-01, T-CMP-03, T-CTL-06 | `test_t_rep_02_cmp_01_03_and_t_ctl_06_dev_runs` |
+| T-REP-05 | `test_t_rep_05_analytic_metric_reference` (same tolerance on the macOS and Windows CI jobs) |
+| T-CMP-02, T-INT-06 | `test_t_cmp_02_split_keys_and_t_int_06_public_sampler_refuses` |
+| T-CMP-08 | `test_t_cmp_08_exact_dev_schedule_and_t_met_08_raising_runner`, `test_t_int_05_09_10_attempt_order_interruption_and_repeat` |
+| T-INT-01 | `test_t_int_01_12_tag_ancestry_and_tuning_manifest_integrity`, `test_t_int_05_09_10_attempt_order_interruption_and_repeat` |
+| T-INT-02, T-PRV-01, T-PRV-02 | `test_t_int_02_and_t_prv_01_02_split_fields_and_payloads`, `test_t_int_02_tune_closed_after_matching_gains_tag`, `test_t_int_05_09_10_attempt_order_interruption_and_repeat`, `test_failed_publication_leaves_no_empty_result_directories` |
+| T-INT-04 | `test_t_int_04_dirty_tree_and_missing_gains_refused` |
+| T-INT-05, T-INT-09, T-INT-10 | `test_t_int_05_09_10_attempt_order_interruption_and_repeat` |
+| T-INT-11 | `test_t_int_11_reused_test_split_id_refused`, `test_t_int_11_history_remembers_retired_prereg_locks`, `test_t_int_11_unrelated_or_invalid_tags_do_not_reserve_split_ids` |
+| T-INT-12 | `test_t_int_01_12_tag_ancestry_and_tuning_manifest_integrity` |
+
 ## 8. Claims and branding checklist (Gate G4 — ✋, both teammates sign)
 **Title exemption.** The exact registered title is not itself checked as an empirical claim, provided the subtitle and status line appear with it. Every other statement is checked.
 - [ ] Every appearance of the title carries the subtitle **and** a current status line.

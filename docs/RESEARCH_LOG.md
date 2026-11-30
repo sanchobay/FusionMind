@@ -341,6 +341,21 @@ Entries are append-only. Corrections are added as new entries that reference the
 - **Decision:** ADR-007 Part A, ADR-008 and U-17 are **Accepted**. The M3 approval prerequisite is **complete** under IMPLEMENTATION_PLAN §1.1–§1.2.
 - **Pending gates:** G2 (including ADR-007 Part B, U-07 and the numeric pre-registration choices) and G2b.
 
+## 2026-11-24 — FM-M3-FIX independent audit corrections
+
+- Disturbance-family failures retain `N/A` for overshoot and settling time. These metrics exclude inapplicable episodes and pairs from medians, sample counts and bootstrap strata. Full failure accounting remains available through IAE. The synthetic audit case now gives a median overshoot difference of +1.0 over three applicable step pairs.
+- Test split reuse checks include matching committed locks at sibling preregistration tags. Tune evaluations close when the relevant gains tag exists. Run payloads are staged before atomic publication, so failed dev publication leaves no empty results tree. The required held-out attempt record still precedes sampling.
+- TRD documents `code_dirty` and the shared bootstrap seed. TEST_PLAN lists the M3 pytest mappings. IMPLEMENTATION_PLAN records the clean-commit procedure for the official M3-T7 wall-clock measurement. No official runtime, real tune run or held-out result was produced during these corrections.
+
+## 2026-11-24 (Asia/Almaty) — M3-T7 official dev validation
+
+- **Status: PASS.** Ran the draft Tier 1 dev schedule from a clean checkout of commit `216a84c87660bd00c3a8eb432e34bef290e86d23` on `feature/m3-evaluation-harness`. The manifest records that commit and `code_dirty: false`.
+- **Environment.** macOS 26.6.2 (arm64), Python 3.11.18. All 38 active dependency versions matched `requirements-lock.txt`, and `pip check` passed.
+- **Timing.** `/usr/bin/time -p .venv/bin/python -m fusionmind.cli evaluate --suite tier1-v1 --split dev` reported `real 0.18` seconds for the entire CLI invocation, including loading and publication.
+- **Episodes.** 16 controller episodes on 8 paired inputs from the step and disturbance families. Both `legacy_ffp` and `pid_fixed` ran each input. There were zero failed episodes.
+- **Artifacts.** `results/tier1-v1/dev/tier1-v1__dev__6ca812ce9ddd8d47/`. Payload size was 9,362 bytes (5,177 for `episodes.csv` and 4,185 for `summary.json`). With the 1,506-byte manifest, the total was 10,868 bytes.
+- **Verification.** `verify --summary` recomputed the summary and checked both payload hashes. The manifest identifies split `dev`, split ID `0`, and has null lock and attempt fields. The run is **dev split · illustrative · not evidence**.
+
 ## Held-out evaluation log
 *Every held-out attempt recorded in `results/<suite>/test/ATTEMPTS.jsonl` is mirrored here: attempt ID, date, protocol version, outcome, deviation ID if any. **No attempts yet.***
 

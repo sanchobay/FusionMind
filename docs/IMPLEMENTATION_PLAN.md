@@ -114,6 +114,19 @@ The pre-M3 approvals are complete (§1.1).
 | M3-T7 | Dev-split harness check with `legacy_ffp` and `pid_fixed`; runtime recorded (NFR-05) | `results/tier1-v1/dev/` |
 | M3-T8 | Tests: T-MET (except 06), T-STA-*, T-SCN-01..04, T-SCN-05, T-REP-02/03/05, T-CMP-01..03, T-CMP-08 (fixture schedule), T-CTL-06 (M3 set), T-INT-01..06, T-INT-09..12 (fixture repositories and locks), T-PRV-01/02 | `tests/` |
 
+**M3-T7 checklist after the implementation commit**
+
+1. From the repository root on the team laptop, verify the M3 commit SHA and a clean tracked and untracked working tree. Use the pinned Python 3.11 environment.
+2. Run the dev evaluation and capture `real` wall-clock seconds from `time -p`. This measures the full CLI invocation, including loading and publication.
+
+   ```sh
+   test -z "$(git --no-optional-locks status --porcelain=v1 --untracked-files=all)" &&
+     /usr/bin/time -p .venv/bin/python -m fusionmind.cli evaluate --suite tier1-v1 --split dev
+   ```
+
+3. Record the printed run directory under `results/tier1-v1/dev/<run_id>/`. Run `.venv/bin/python -m fusionmind.cli verify --summary <run-directory>` and confirm the manifest has the expected commit, `code_dirty: false`, and only dev provenance.
+4. Record the wall-clock time, platform, commit, evaluated episode count and total payload size in the research log as a development harness check. The run uses the draft dev schedule.
+
 ## 5. M4 — Tuners (≈ 2 wd) · after M3 and ADR-006
 | Task | Description | Files |
 |---|---|---|
