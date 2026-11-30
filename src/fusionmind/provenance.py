@@ -16,7 +16,9 @@ from .protocol import (
     require_ancestor,
     utc_now,
     verify_tuning_ancestry,
+    verify_tuning_publication,
 )
+from .runtime import verification_environment
 
 
 def validate_manifest(manifest):
@@ -67,15 +69,51 @@ def validate_manifest(manifest):
         "test": (True,) * 5,
     }.get(manifest["split"]):
         raise ProtocolError("manifest lock fields do not match its split")
-    if set(manifest["payload_sha256"]) != {"episodes.csv", "summary.json"}:
-        raise ProtocolError("manifest must hash episodes.csv and summary.json")
+    if manifest["split"] in ("tune", "test"):
+        environment = manifest.get("verification_environment")
+        if (
+            not isinstance(environment, dict)
+            or environment.get("policy") != "fusionmind-verification-v1"
+            or environment.get("python_version") != manifest["python"]
+            or environment.get("numpy_version") != manifest["packages"].get("numpy")
+            or environment.get("pandas_version") != manifest["packages"].get("pandas")
+        ):
+            raise ProtocolError(
+                "protected manifest requires canonical verification environment provenance"
+            )
+    if manifest["split"] == "tune":
+        fields = {
+            "tuning_seed",
+            "tuning_settings",
+            "tuning_settings_sha256",
+            "episodes_used",
+            "tuning_batch",
+            "sources",
+            "citation_register_sha256",
+            "frozen_config_sha256",
+        }
+        if not fields <= manifest.keys():
+            raise ProtocolError("tuning manifest is missing A10 provenance")
+        primary = "candidates.csv"
+    else:
+        primary = "episodes.csv"
+    if set(manifest["payload_sha256"]) != {primary, "summary.json"}:
+        raise ProtocolError(f"manifest must hash {primary} and summary.json")
 
 
-def write_run(root, metadata, episodes, summary):
+def runtime_identity():
+    return {
+        "python": platform.python_version(),
+        "platform": platform.platform(),
+        "packages": {name: version(name) for name in ("fusionmind", "numpy", "pandas")},
+    }
+
+
+def write_run(root, metadata, table, summary, *, tune_access=None):
     created = utc_now()
     run_id = f"{metadata['suite_version']}__{metadata['split']}__{canonical_sha256((created, metadata))[:16]}"
     payloads = {
-        "episodes.csv": episodes,
+        ("candidates.csv" if metadata["split"] == "tune" else "episodes.csv"): table,
         "summary.json": canonical_json(summary) + b"\n",
     }
     manifest = {
@@ -85,12 +123,12 @@ def write_run(root, metadata, episodes, summary):
         "code_commit": git(root, "rev-parse", "HEAD").decode().strip(),
         "code_dirty": metadata["split"] == "dev"
         and bool(git(root, "status", "--porcelain", "--untracked-files=all")),
-        "python": platform.python_version(),
-        "platform": platform.platform(),
+        **runtime_identity(),
         "created_utc": created,
-        "packages": {name: version(name) for name in ("fusionmind", "numpy", "pandas")},
         "payload_sha256": {name: digest(payload) for name, payload in payloads.items()},
     }
+    if metadata["split"] != "dev":
+        manifest["verification_environment"] = verification_environment()
     validate_manifest(manifest)
     parent = root / "results" / metadata["suite_version"] / metadata["split"]
     output = parent / run_id
@@ -111,6 +149,8 @@ def write_run(root, metadata, episodes, summary):
             raise ProtocolError(
                 f"publication path already exists: {anchor / publish_name}"
             )
+        if manifest["split"] == "tune":
+            verify_tuning_publication(root, tune_access, manifest, staging)
         (staging / publish_name).rename(anchor / publish_name)
     finally:
         if staging.exists():
@@ -144,6 +184,15 @@ def verify_ancestry(root, run):
             != manifest[f"{prefix}_hash"]
         ):
             raise ProtocolError(f"{prefix} lock hash does not match its tag")
+    prereg_lock = tomllib.loads(
+        git(root, "show", f"{prereg}:{manifest['protocol_lock']}").decode()
+    )
+    if canonical_sha256(manifest["verification_environment"]) != prereg_lock.get(
+        "verification_environment_sha256"
+    ):
+        raise ProtocolError(
+            "test manifest does not match the canonical verification environment"
+        )
     gains_lock = tomllib.loads(
         git(root, "show", f"{gains}:{manifest['gains_lock']}").decode()
     )

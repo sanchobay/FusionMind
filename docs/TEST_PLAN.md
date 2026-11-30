@@ -87,6 +87,10 @@ Closed-loop tests also need a **stable configuration**: for legacy FF+P, |1 − 
 | T-TUN-04 ⚙ | Optimizer sanity on a synthetic objective with a known optimum | Within tolerance | M4 |
 | T-TUN-05 ⚙ | **Parity:** B2 and C share the gain bounds, the objective object and the tuning batch `T` | Equal | M4 |
 | T-TUN-06 ⚙ | **Identical schedule and failure accounting:** the episode keys evaluated per candidate are identical, in order, for B2 and C; an injected failing episode counts against the budget and gives J = +∞ for both tuners; failures are logged | Pass | M4 |
+| T-TUN-07 ⚙ | **B1 rule (U-05, Accepted 2026-11-25):** for fixture nominal values, τ = −dt/ln(1 − α_nom) and θ = d_nom·dt reproduce the discrete plant's step response exactly (derivation); the B1 gains equal the C-05 Table II PID expressions (eq 74, p. 257; Table II, p. 259) mapped by Kp = kc, Ki = kc/τI, Kd = kc·τD, with expected values taken only from the Verified source; with θ_nom = 0 the gains equal Table I entry A (PI, Kd = 0); zero `run_episode` calls; B1 and C_nom read the same nominal values; α_nom = 1 refused | Pass | M4 |
+| T-TUN-08 ⚙ | **CEM conformance (ADR-006 A1, A6):** G = M/P iterations with P·G = M (a config where P does not divide M is refused); one P×3 draw per iteration from `default_rng(tuning_seed)`; clipping to the unit cube; elite ranking by (J, gains) with +∞ last; σ floor applied; no early stop; the returned candidate is the best evaluated one (never the final mean) | Pass | M4 |
+| T-TUN-09 ⚙ | **Grid and bounds (A2, A3):** n_Kp·n_Ki·n_Kd = M, otherwise refused; linear spacing including both bounds; lexicographic order; bounds with lo_Kp ≤ 0, lo ≥ hi or non-finite values refused; every box point constructs a valid `PIDConfig` | Pass | M4 |
+| T-TUN-10 ⚙ | **Tuning provenance, replay and gains-lock checks (A4, A7, A9, A10):** fixture runs publish the schema-v3 candidate log, summary, hashes and both budget units. Fresh Python processes reproduce the exact payload bytes. Verification rejects incorrect budgets, non-finite selections, retagged payloads with fabricated B2/C/C_nom scores or failure flags, altered CEM elite trajectories, wrong sample seeds, and mismatched code, configuration or runtime identities. An uncommitted run, forged capability or interrupted replay cannot authorize held-out evaluation. Replay after gains tagging reads only the locked tune run and writes no evidence. **Fixture locks and synthetic inputs only.** | Pass | M4 |
 
 ## 6. Metrics and statistics (T-MET, T-STA) — synthetic signals
 | ID | Check | Milestone |
@@ -126,7 +130,7 @@ Closed-loop tests also need a **stable configuration**: for legacy FF+P, |1 − 
 | T-INT-03 ⚙ | Hash mismatch on any G2-immutable item → tune and test refused | Raises | M3 |
 | T-INT-04 ⚙ | Dirty tree → tune and test refused | Raises | M3 |
 | T-INT-05 ⚙ | **Attempt before inputs:** a `started` entry is written to `ATTEMPTS.jsonl` before the first test-split `EpisodeInputs` is generated (instrumented generator); a `completed` entry is written with `run_id` and hashes | Order verified | M3 |
-| T-INT-06 ⚙ | No code path builds test-split inputs except the guarded evaluator (static check + sentinel) | Pass | M3 |
+| T-INT-06 ⚙ | The guarded evaluator samples only the registered test keys after writing the attempt record. Public and private sampling paths reject missing, forged, out-of-scope and expired capabilities before creating random streams. | Pass | M3 |
 | T-INT-07 ✋ | Labels match the modelled variables and units | Reviewer checklist | M6 |
 | T-INT-08 ⚙ | **Actual ancestry after evaluation:** `cli verify --ancestry` on the real repository after the test-results commit | Pass; output stored with the results | M5 |
 | T-INT-09 ⚙ | **No silent repeat:** with any existing entry in `ATTEMPTS.jsonl`, a test run is refused; with `--rerun --deviation <id>`, it is allowed only if `<id>` exists in the fixture RESEARCH_LOG, and the new attempt is appended (never overwritten) | Pass | M3 |
@@ -136,7 +140,8 @@ Closed-loop tests also need a **stable configuration**: for legacy FF+P, |1 − 
 | T-PRV-01 ⚙ | Manifest schema v3, with split-dependent lock fields (TRD §6) | | M3 |
 | T-PRV-02 ⚙ | `payload_sha256` matches the files | | M3 |
 | T-PRV-03 ⚙ | Every `Parameter` has `dtype`, unit and tag; E has a `source_id`; `int` parameters use `fixed`/`int_uniform` with integer bounds (the delay `d` is `int_uniform`); declared constraints are enforced (K > 0, 0 < α ≤ 1, d ≥ 0); exempt values (ADR-005 Amendment 1) live only in the legacy path or in `tests/` | Pass | M2 |
-| T-PRV-04 ⚙ | Every `source_id` used in configs refers to a register entry with status "Verified" (needs U-09). Tier 1 uses: the B1 tuning rule (C-05) | | M4 |
+| T-PRV-04 ⚙ | Every `source_id` used in configs refers to an entry of `docs/citations.toml` with `status = "verified"` (U-09, Accepted 2026-11-25). Tier 1 uses: the B1 tuning rule (C-05) and the CEM optimizer (C-18, the primary methodology reference under U-06; C-06 optional if it becomes accessible and verified) | | M4 |
+| T-PRV-05 ⚙ | **Register schema (U-09, Accepted 2026-11-25):** `docs/citations.toml` parses; IDs unique and well-formed; status and `record_check` values from the allowed sets; every `verified` entry has `verified_by`, an ISO `verified_on`, a DOI or URL and a non-empty `locator` on every claim; IDs and statuses agree with the human-readable RESEARCH_LOG table, which mirrors the authoritative `docs/citations.toml` | | M4 |
 | T-UI-01 ⚙ | Banner: title + subtitle + status line on first render | AppTest | M6 |
 | T-UI-02 ⚙ | Tier 1 axes labelled "dimensionless" | AppTest | M6 |
 | T-UI-03 ⚙ | No "final tracking error" headline metric | AppTest | M6 |
@@ -159,7 +164,7 @@ Closed-loop tests also need a **stable configuration**: for legacy FF+P, |1 − 
 | T-SCN-05 | `test_t_scn_05_validation_without_sampling`, `test_t_scn_05_clipping_and_rules_in_outputs` |
 | T-REP-02, T-REP-03, T-CMP-01, T-CMP-03, T-CTL-06 | `test_t_rep_02_cmp_01_03_and_t_ctl_06_dev_runs` |
 | T-REP-05 | `test_t_rep_05_analytic_metric_reference` (same tolerance on the macOS and Windows CI jobs) |
-| T-CMP-02, T-INT-06 | `test_t_cmp_02_split_keys_and_t_int_06_public_sampler_refuses` |
+| T-CMP-02, T-INT-06 | `test_t_cmp_02_split_keys_and_t_int_06_public_sampler_refuses`, `test_test_sampler_requires_an_active_attempt_and_exact_scope` |
 | T-CMP-08 | `test_t_cmp_08_exact_dev_schedule_and_t_met_08_raising_runner`, `test_t_int_05_09_10_attempt_order_interruption_and_repeat` |
 | T-INT-01 | `test_t_int_01_12_tag_ancestry_and_tuning_manifest_integrity`, `test_t_int_05_09_10_attempt_order_interruption_and_repeat` |
 | T-INT-02, T-PRV-01, T-PRV-02 | `test_t_int_02_and_t_prv_01_02_split_fields_and_payloads`, `test_t_int_02_tune_closed_after_matching_gains_tag`, `test_t_int_05_09_10_attempt_order_interruption_and_repeat`, `test_failed_publication_leaves_no_empty_result_directories` |
@@ -167,6 +172,20 @@ Closed-loop tests also need a **stable configuration**: for legacy FF+P, |1 − 
 | T-INT-05, T-INT-09, T-INT-10 | `test_t_int_05_09_10_attempt_order_interruption_and_repeat` |
 | T-INT-11 | `test_t_int_11_reused_test_split_id_refused`, `test_t_int_11_history_remembers_retired_prereg_locks`, `test_t_int_11_unrelated_or_invalid_tags_do_not_reserve_split_ids` |
 | T-INT-12 | `test_t_int_01_12_tag_ancestry_and_tuning_manifest_integrity` |
+
+### M4 pytest traceability
+
+| Contract IDs | Pytest functions |
+|---|---|
+| T-TUN-01, T-TUN-05, T-TUN-06 | `test_t_tun_01_05_06_b2_and_c_share_budget_runner_and_order`, `test_t_tun_01_07_c_nom_uses_b1_nominal_and_preserves_exogenous_batch`, `test_t_tun_10_seed_budget_artifacts_and_guarded_gains_chain` |
+| T-TUN-02 | `test_preliminary_objective_rejects_protected_keys`, `test_t_int_02_and_t_prv_01_02_split_fields_and_payloads`, `test_t_int_04_dirty_tree_and_missing_gains_refused`, `test_t_int_02_tune_closed_after_matching_gains_tag` |
+| T-TUN-03, T-TUN-04 | `test_t_tun_03_04_seeded_cem_reproduces_a_synthetic_optimum`, `test_t_tun_04_seeded_cem_converges_near_an_interior_optimum`, `test_b2_finds_evaluated_optimum_of_synthetic_objective_deterministically` |
+| T-TUN-07 | `test_t_tun_07_b1_closed_form_and_exact_sampled_step`, `test_t_tun_07_b1_refuses_singular_alpha_and_non_tier1_dt`, `test_b1_guard_checks_positive_delay_region_and_keeps_zero_delay_pi`, `test_b1_rejects_exactly_epsilon_over_theta_point_eight` |
+| T-TUN-08 | `test_t_tun_08_draw_shape_elites_updates_clipping_and_best_seen`, `test_cem_refuses_invalid_settings`, `test_cem_rejects_invalid_budget_or_seed_before_simulation` |
+| T-TUN-09 | `test_t_tun_09_grid_is_linear_inclusive_and_lexicographic`, `test_t_tun_09_invalid_gain_bounds_rejected`, `test_t_tun_09_invalid_grid_budget_does_not_call_objective`, `test_grid_interior_is_bit_exact_to_proposed_a2_expression` |
+| T-TUN-10 | `test_tuning_integration.py` covers seed, budget, publication and gains-lock checks. `test_tuning_replay.py` covers coordinated fabrication, elite trajectory, runtime pins and changes, stale and mismatched capabilities, missing and interrupted replay, and exact cross-process replay. The real profile sampler reproduces the ordered batch byte for byte using a separate fixture seed in a disposable repository. |
+| T-CTL-06, T-REP-07 | `test_t_ctl_06_t_rep_07_dev_controller_set_runs_on_every_paired_family` |
+| T-PRV-04, T-PRV-05 | `test_t_prv_04_05_authoritative_citation_register_and_method_links` |
 
 ## 8. Claims and branding checklist (Gate G4 — ✋, both teammates sign)
 **Title exemption.** The exact registered title is not itself checked as an empirical claim, provided the subtitle and status line appear with it. Every other statement is checked.

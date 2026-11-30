@@ -4,15 +4,23 @@ import csv
 import io
 import tomllib
 from collections import defaultdict
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
-from .config import canonical_sha256, load_tier1_config
+from .config import canonical_json, canonical_sha256, load_tier1_config
 from .controllers.legacy_ffp import LegacyFFP
 from .controllers.pid import PID, PIDConfig
 from .metrics import EpisodeMetrics, measure
 from .parameters import ConfigError, nonnegative_int
-from .protocol import authorize, config_paths, start_attempt
+from .protocol import (
+    ProtocolError,
+    authorize,
+    config_paths,
+    digest,
+    git,
+    require_tune_access,
+    start_attempt,
+)
 from .provenance import write_run
 from .scenarios.base import _sample_episode
 from .scenarios.suite import identifier, load_suite
@@ -20,6 +28,13 @@ from .sim.actuator import clip
 from .sim.inputs import EpisodeKey
 from .sim.runner import run_episode
 from .stats import aggregate, compare
+from .tuning.common import ObjectiveEpisode, PIDObjective
+from .tuning.workflow import (
+    CITATION_REGISTER,
+    candidate_payload,
+    verified_method_sources,
+    verify_tuning_payload,
+)
 
 KEY_COLUMNS = ("suite_version", "split_id", "scenario_index", "sample_index")
 ROW_COLUMNS = (
@@ -229,45 +244,41 @@ def _tuning_batch(suite, block, tuning):
     return batch
 
 
-def _evaluate(suite, split, blocks, controllers, *, tuning):
+def _evaluate(suite, split, blocks, controllers, *, test_access=None):
     families = {f.scenario.id: f for f in suite.families}
-    tuning_batch = _tuning_batch(suite, blocks[0], tuning) if split == "tune" else None
     sampled = {}
     rows = []
     hashes = []
     for block in blocks:
         for variant, overrides in enumerate(block.variants):
             keys = (
-                tuning_batch
-                if tuning_batch is not None
-                else (
-                    (families[name], key)
-                    for name in block.families
-                    for key in suite.keys(split, families[name])
-                )
+                (families[name], key)
+                for name in block.families
+                for key in suite.keys(split, families[name])
             )
             for family, key in keys:
                 if key not in sampled:
                     sampled[key] = _sample_episode(
-                        family.scenario, key, suite_seed=suite.suite_seed
+                        family.scenario,
+                        key,
+                        suite_seed=suite.suite_seed,
+                        test_access=test_access,
                     )
                 inputs = _override_inputs(family, sampled[key], overrides)
                 hashes.append(inputs.sha256)
                 for controller in block.controllers:
-                    trial = inputs
-                    if split == "tune" and controller == "C_nom":
-                        trial = _override_inputs(family, inputs, tuning["nominal"])
-                        hashes.append(trial.sha256)
                     try:
-                        trace = run_episode(trial, controllers[controller], dt=trial.dt)
+                        trace = run_episode(
+                            inputs, controllers[controller], dt=inputs.dt
+                        )
                     except Exception as exc:  # noqa: BLE001 - ADR-008 records any runner exception.
                         metrics = EpisodeMetrics(failure=f"{type(exc).__name__}: {exc}")
                     else:
                         metrics = measure(
-                            trace, trial, family.window, suite.epsilon.value
+                            trace, inputs, family.window, suite.epsilon.value
                         )
                     rows.append(
-                        _row(block, variant, family, trial, controller, metrics)
+                        _row(block, variant, family, inputs, controller, metrics)
                     )
     return rows, canonical_sha256(hashes)
 
@@ -329,6 +340,125 @@ def episode_csv(rows):
     return buffer.getvalue().encode()
 
 
+def _sample_tuning_batch(access):
+    access = require_tune_access(access)
+    return tuple(
+        ObjectiveEpisode(
+            _sample_episode(
+                family.scenario,
+                key,
+                suite_seed=access.suite.suite_seed,
+                tune_access=access,
+            ),
+            access.suite,
+        )
+        for family, key in access.batch
+    )
+
+
+def _tuning_batch_manifest(cases):
+    return [
+        {"key": asdict(case.inputs.key), "sha256": case.inputs.sha256} for case in cases
+    ]
+
+
+def _compute_tuning(access, cases):
+    settings = access.settings
+    summary = access.b1.summary()
+    objective = PIDObjective(
+        cases,
+        ratio=access.ratio,
+        epsilon=access.suite.epsilon.value,
+        tune_access=access,
+    )
+    results = (
+        settings.grid.tune(objective, settings.bounds, settings.M),
+        settings.cem.tune(
+            objective, settings.bounds, settings.M, seed=settings.tuning_seed
+        ),
+        settings.cem.tune_nominal(
+            objective,
+            settings.nominal,
+            settings.bounds,
+            settings.M,
+            seed=settings.tuning_seed,
+        ),
+    )
+    for result in results:
+        summary.update(result.summary())
+    return candidate_payload(results), summary
+
+
+def _replay_tuning(access, manifest, artifacts):
+    require_tune_access(access, purpose="replay")
+    cases = _sample_tuning_batch(access)
+    if _tuning_batch_manifest(cases) != manifest["tuning_batch"]:
+        raise ProtocolError(
+            "numerical replay does not match the frozen tune batch hashes"
+        )
+    candidates, summary = _compute_tuning(access, cases)
+    if candidates != artifacts["candidates.csv"]:
+        # Compare parsed rows only to report the first discrepancy. Equality requires
+        # the canonical CSV bytes, including the exact round-trippable floats.
+        expected = csv.DictReader(io.StringIO(candidates.decode(), newline=""))
+        logged = csv.DictReader(
+            io.StringIO(artifacts["candidates.csv"].decode(), newline="")
+        )
+        for actual_row, logged_row in zip(expected, logged, strict=True):
+            differences = [
+                field for field in actual_row if actual_row[field] != logged_row[field]
+            ]
+            if differences:
+                raise ProtocolError(
+                    f"numerical replay mismatch for {actual_row['tuner']} candidate "
+                    f"{actual_row['candidate_index']}: {', '.join(differences)}"
+                )
+        raise ProtocolError("numerical replay candidate CSV is not canonical")
+    if canonical_json(summary) + b"\n" != artifacts["summary.json"]:
+        raise ProtocolError("numerical replay does not match the committed selections")
+
+
+def _run_tuning(root, suite, control_config, authorization, metadata):
+    access = require_tune_access(authorization.tune_access, purpose="evaluate")
+    if (
+        access.scope.root != root
+        or access.scope.head != authorization.code_commit
+        or access.scope.prereg_hash != authorization.protocol_hash
+        or access.suite != suite
+        or canonical_sha256(control_config) != access.controller_sha256
+    ):
+        raise ProtocolError("controller settings changed after tuning authorization")
+    raw = control_config["tuning"]
+    registry = git(root, "show", f"{authorization.code_commit}:{CITATION_REGISTER}")
+    sources = verified_method_sources(
+        control_config.get("sources", {}), tomllib.loads(registry.decode())
+    )
+    cases = _sample_tuning_batch(access)
+    candidates, summary = _compute_tuning(access, cases)
+    metadata.update(
+        {
+            "episode_inputs_sha256": canonical_sha256(
+                [case.inputs.sha256 for case in cases]
+            ),
+            "tuning_batch": _tuning_batch_manifest(cases),
+            "tuning_seed": access.settings.tuning_seed,
+            "tuning_settings": raw,
+            "tuning_settings_sha256": canonical_sha256(raw),
+            "sources": sources,
+            "citation_register_sha256": digest(registry),
+            "frozen_config_sha256": dict(access.frozen_files),
+            "evidence_status": "tune split · diagnostic · not evidence",
+            "summary_settings": {},
+            **{
+                field: {name: item[field] for name, item in summary.items()}
+                for field in ("gains", "budget_used", "episodes_used")
+            },
+        }
+    )
+    verify_tuning_payload(metadata, candidates, canonical_json(summary) + b"\n")
+    return write_run(root, metadata, candidates, summary, tune_access=access)[0]
+
+
 def evaluate(
     root: Path, suite_version: str, split: str, *, rerun=False, deviation=None
 ) -> Path:
@@ -354,6 +484,32 @@ def evaluate(
     blocks = load_blocks(experiment, suite, split)
     if split not in dict(suite.samples):
         raise ConfigError(f"{split} sample count is pending")
+    metadata = {
+        "suite_version": suite.version,
+        "suite_seed": suite.suite_seed,
+        "split": split,
+        "split_id": suite.split_id(split),
+        "suite_hash": suite.sha256,
+        "test_split_identity": {
+            "suite_seed": suite.suite_seed,
+            "split_id": suite.test_split_id,
+        },
+        "config_hashes": {
+            "parameters": params.sha256,
+            "controllers": canonical_sha256(control_config),
+            "experiments": canonical_sha256(experiment),
+        },
+        "protocol_lock": authorization.protocol_lock,
+        "protocol_hash": authorization.protocol_hash,
+        "gains_lock": authorization.gains_lock,
+        "gains_hash": authorization.gains_hash,
+        "blocks": [block.id for block in blocks],
+        "u_init_rules": {f.scenario.id: f.scenario.u_init_rule for f in suite.families},
+        "attempt_id": None,
+    }
+    if split == "tune":
+        return _run_tuning(root, suite, control_config, authorization, metadata)
+
     controllers = _controllers(blocks, control_config, authorization, params["N"].value)
     bootstrap = experiment.get("bootstrap", {})
     resamples = nonnegative_int(
@@ -378,47 +534,37 @@ def evaluate(
         if split == "test"
         else None
     )
-    rows, inputs_hash = _evaluate(
-        suite, split, blocks, controllers, tuning=control_config.get("tuning", {})
-    )
+    try:
+        rows, inputs_hash = _evaluate(
+            suite,
+            split,
+            blocks,
+            controllers,
+            test_access=attempt.test_access if attempt is not None else None,
+        )
+    finally:
+        if attempt is not None:
+            attempt.close_sampling()
     if attempt is not None:
         attempt.verify_inputs(inputs_hash)
-    metadata = {
-        "suite_version": suite.version,
-        "suite_seed": suite.suite_seed,
-        "split": split,
-        "split_id": suite.split_id(split),
-        "suite_hash": suite.sha256,
-        "test_split_identity": {
-            "suite_seed": suite.suite_seed,
-            "split_id": suite.test_split_id,
-        },
-        "config_hashes": {
-            "parameters": params.sha256,
-            "controllers": canonical_sha256(control_config),
-            "experiments": canonical_sha256(experiment),
-        },
-        "protocol_lock": authorization.protocol_lock,
-        "protocol_hash": authorization.protocol_hash,
-        "gains_lock": authorization.gains_lock,
-        "gains_hash": authorization.gains_hash,
-        "attempt_id": attempt.id if attempt is not None else None,
-        "episode_inputs_sha256": inputs_hash,
-        "blocks": [block.id for block in blocks],
-        "budget_used": authorization.budget_used
-        or dict.fromkeys(("B2", "C", "C_nom"), 0),
-        "u_init_rules": {f.scenario.id: f.scenario.u_init_rule for f in suite.families},
-        "gains": {
-            name: controller.config
-            if isinstance(controller, PID)
-            else {"Kp": controller.Kp}
-            for name, controller in controllers.items()
-        },
-        "summary_settings": settings,
-        "evidence_status": "dev split · illustrative · not evidence"
-        if split == "dev"
-        else split,
-    }
+    metadata.update(
+        {
+            "attempt_id": attempt.id if attempt is not None else None,
+            "episode_inputs_sha256": inputs_hash,
+            "budget_used": authorization.budget_used
+            or dict.fromkeys(("B2", "C", "C_nom"), 0),
+            "gains": {
+                name: controller.config
+                if isinstance(controller, PID)
+                else {"Kp": controller.Kp}
+                for name, controller in controllers.items()
+            },
+            "summary_settings": settings,
+            "evidence_status": "dev split · illustrative · not evidence"
+            if split == "dev"
+            else split,
+        }
+    )
     output, manifest = write_run(
         root, metadata, episode_csv(rows), make_summary(rows, settings)
     )

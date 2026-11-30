@@ -23,7 +23,7 @@
 |---|---|---|---|
 | **G0 Engineering start** | Before M1 | The §1.1 approvals for G0. **Status: PASS (2026-11-24)** under §1.2 — Sanzhar: written approval; Yelzhan: verbal approval by phone, as reported by Sanzhar (call date not specified; no written signature). See RESEARCH_LOG 2026-11-24 "G0 PASS" | Both |
 | **G1 Foundation** | End of M1 | **Status: PASS (2026-11-24)** — §1.2 sign-off recorded (Sanzhar written; Yelzhan verbal, in person, as reported by Sanzhar). Hosted macOS and Windows CI success is team-reported (RESEARCH_LOG "G1 PASS"). CI green on macOS + Windows from a fresh clone; T-LEG-01..04 under pytest (M1); §1.1 approvals for G1; **team readiness deadline (R-day) recorded and the gate calendar written here (§1.3)**. The verified official presentation date is **not** required for G1 | Developer + reviewer |
-| **G2 Protocol freeze** = workflow step 1 | End of M4 | **Status: Pending.** Fixture-based guard and ancestry tests green: T-INT-01..06, 09..12 (M3); tuner tests T-TUN-01..06 (M4); final configs for suite, parameters, controllers and experiment schedule (drafted M3-T3, M3-T4, M4-T4); pre-registration entry + prereg lock committed and tagged; §1.1 approvals for G2 | Both |
+| **G2 Protocol freeze** = workflow step 1 | End of M4 | **Status: Pending.** Fixture-based guard and ancestry tests green: T-INT-01..06, 09..12 (M3); tuner tests T-TUN-01..10 and T-PRV-04/05 (M4); final configs for suite, parameters, controllers and experiment schedule (drafted M3-T3, M3-T4, M4-T4); pre-registration entry + prereg lock committed and tagged; §1.1 approvals for G2 | Both |
 | **G2b Gains freeze** = workflow step 3 | During M5, after M5-T1 | **Status: Pending.** Tuning results committed (M5-T1); gains lock committed and tagged | Both |
 | **G3 Tier 2 feasibility** (optional) | After M5 | Checklist §6.1. **Default: no-go** | Both |
 | **G4-E Evidence freeze — complete** = workflow step 6 | End of 2026-12-06 (target; R-day − P) | Workflow steps 4–5 complete (M5); T-INT-08 passed (M5-T4); evidence pack M6-E; claims checklist TEST_PLAN §8, E variant; tag `evidence-v1` | Both |
@@ -37,7 +37,7 @@ Exactly one of G4-E / G4-I is signed. No switch from one to the other during the
 | **G0** | ADR-002 Amendment 1, ADR-009, ADR-010, ADR-012, ADR-013 | U-13 | M1 (packaging, CI); the Tier 1-only critical path |
 | **G1** | ADR-005, ADR-011 | U-01, U-15, **U-16** (anti-windup, needed by M2-T5) | M2 |
 | **Before M3 — approvals complete** | ADR-007 Part A, ADR-008 (including all five §6 choices) | U-17 (`u_init` rule, needed by M3-T3) | M3 |
-| **Before M4** | ADR-006 | U-05, U-06, U-09 | M4 |
+| **Before M4** | ADR-006 (incl. Amendment 2) — **Accepted 2026-11-25** | U-05, U-06, U-09 — **Accepted 2026-11-25** (§1.2: Sanzhar written; Yelzhan verbal, in person, as reported by Sanzhar; RESEARCH_LOG "M4 team approval finalized"). Source verification of C-05 and C-18 is separate and still pending | M4 |
 | **G2** | ADR-003 (claims part), ADR-004, ADR-007 Part B | U-07, U-08, U-19 | M5, M6 |
 | G3 (optional) | New Tier 2 ADR | U-10 | M7 |
 
@@ -131,10 +131,10 @@ The pre-M3 approvals are complete (§1.1).
 | Task | Description | Files |
 |---|---|---|
 | M4-T1 | B1 nominal rule (C-05 verified) | `tuning/nominal.py` |
-| M4-T2 | B2 grid search (M points) | `tuning/grid.py` |
-| M4-T3 | C optimizer and C_nom | `tuning/cem.py` |
-| M4-T4 | Shared objective, tuning batch `T`, budget and failure accounting; controller config draft | `tuning/common.py`, `configs/controllers/tier1.toml` |
-| M4-T5 | Tests: T-TUN-01..06, T-CTL-06 (full set), T-REP-07 (full set), T-PRV-04 — **dev split and fixture locks only** | `tests/` |
+| M4-T2 | B2 grid search (exactly M points, ADR-006 A2–A3) | `tuning/grid.py` |
+| M4-T3 | C optimizer (CEM per ADR-006 A1; its primary CE reference C-18 verified (U-06); C-06 optional if accessible) and C_nom | `tuning/cem.py` |
+| M4-T4 | Shared objective, tuning batch `T`, budget and failure accounting (A4–A5); tuning driver and outputs (A10), including the M3 integration points in TRD §7.3; controller config draft with `source_id`s | `tuning/common.py`, `configs/controllers/tier1.toml` |
+| M4-T5 | Tests: T-TUN-01..10, T-CTL-06 (full set), T-REP-07 (full set), T-PRV-04, T-PRV-05 — **dev split and fixture locks only** | `tests/` |
 | M4-T6 | Write the pre-registration; finalize the configs; commit the prereg lock; tag **→ G2** (workflow step 1) | `protocol/`, `docs/RESEARCH_LOG.md` |
 
 ## 6. M5 — Tier 1 experiment (≈ 1.5–2 wd) · after G2. Workflow steps 2–5 of TRD §7.6

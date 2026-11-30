@@ -119,6 +119,17 @@ class Tuner(Protocol):
     def tune(self, episodes: Sequence[EpisodeInputs], budget_episodes: int, seed: int) -> TunedGains: ...
 ```
 
+**Replacement for the `Tuner` interface (ADR-006 Amendment 2, A4–A6; Accepted 2026-11-25). It supersedes the signature above.** The budget unit is the candidate evaluation, not the episode. The shared objective owns the ordered batch `T`, so B2, C and C_nom cannot see different episodes (T-TUN-05). B1 is not a `Tuner`: it uses no objective and no budget.
+```python
+class Objective(Protocol):                     # one object per tuning run; C_nom's differs only by nominal parameters
+    def __call__(self, gains: Gains) -> CandidateResult: ...        # J (+inf on any failure), episodes run, failures
+class Tuner(Protocol):
+    name: str
+    def tune(self, objective: Objective, bounds: GainBounds, budget_candidates: int,
+             seed: int | None) -> TuningResult: ...                # selected gains, J, candidate log, budget_used, episodes_used
+def nominal_gains(nominal: PlantParams, rule: NominalRule, dt: float) -> Gains: ...   # B1 (U-05)
+```
+
 ### 3.4 Actuator saturation and transport delay
 - `u_applied[k] = clip(u_cmd[k], u_min, u_max)`, and `saturated[k] = (u_applied[k] ≠ u_cmd[k])`. Reject a non-finite command before clipping or sending feedback. Any rate limit is applied after clipping and also sets the flag.
 - **Delay:** the plant receives `u_eff[k] = u_applied[k − d]`, where d ≥ 0 is an integer number of steps sampled per episode. d = 0 means no delay.
@@ -222,7 +233,7 @@ If G3 passes, the plant follows the same contracts (§3). The table below is a *
 - **Canonical hash:** SHA-256 of the canonical JSON defined in ADR-011 §4.
 
 ## 6. Provenance (ADR-011)
-Each run writes `episodes.csv`, `summary.json` and `manifest.json` under `results/<suite>/<split>/<run_id>/`.
+Each run writes `summary.json` and `manifest.json` under `results/<suite>/<split>/<run_id>/`. Dev and test runs retain `episodes.csv`. Tune runs use `candidates.csv` with one row per candidate, its measured episode-call count, and any failures. Schema v3 records and verifies the payload set appropriate to the split.
 
 **Lock fields depend on the split:**
 | Split | `protocol_lock` / `protocol_hash` | `gains_lock` / `gains_hash` | `attempt_id` |
@@ -243,7 +254,7 @@ Manifest example (values synthetic; test run):
  "python":"3.x.y","platform":"…","packages":{"numpy":"…"},"created_utc":"YYYY-MM-DDTHH:MM:SSZ",
  "payload_sha256":{"episodes.csv":"…","summary.json":"…"}}
 ```
-- `created_utc`, `platform` and `code_dirty` are excluded from the reproducibility comparison.
+- `created_utc`, the descriptive `platform` string, and `code_dirty` are excluded from payload reproducibility comparisons. New tune and test manifests also record `verification_environment`. This separate canonical identity governs protected execution and tuning replay (§7.3).
 - Results with `code_dirty: true` are never presented.
 - Figures come only from `cli figures <run_id>`.
 
@@ -279,6 +290,14 @@ The Tier 1 question is about **tracking performance only**:
   - B1 uses 0.
 - **Failed evaluations.** An episode that raises, or produces a non-finite output or metric, still **counts against the budget**. Its candidate gets J = +∞. The same rule applies to both tuners, and the failure is logged in the tuning manifest (T-TUN-06).
 - **Selection.** Each tuner returns the candidate with the lowest J on `T`. Ties go to the lexicographically smallest gain vector. **No re-evaluation outside the budget.**
+- **Precise tuner rules (ADR-006 Amendment 2, Accepted 2026-11-25).** The following are specified there: the CEM algorithm (A1), the grid construction (A2), the bounds validity with lo_Kp > 0 (A3), the budget unit and its equality check (A4), J (A5), the best-evaluated return (A6), the single frozen `tuning_seed` (A7), the frozen optimizer settings (A8), refusing J = +∞ at G2b (A9), the tuning-run outputs (A10), and the diagnostic-only status of tuning J (A11). B1 (U-05) uses the nominal values shared with C_nom, zero budget and no episode data.
+- **B1 nominal validity.** The accepted `ε = τ_nom` rule satisfies `ε > τ/10`. For positive delay, C-05 Table II requires the recommended region `ε/θ > 0.8`, which also satisfies the weaker `ε > θ/2` and `ε > θ/3` guidance. A nominal configuration at or below the threshold is refused before sampling. The zero-delay calculation uses the Table I PI branch, where the delay ratios are inapplicable.
+- **Tuning driver and provenance.** The `evaluate --split tune` entry point authorizes through the existing Git guard before sampling the frozen ordered batch. The `[tuning]` table declares `M`, `n_T`, `batch`, `bounds.lower`, `bounds.upper`, `nominal`, `grid`, `cem`, and one `tuning_seed`. C and C_nom each start NumPy's generator with that same seed. Their logged scores can produce different elites and later draws. The manifest records the settings and their hash, source attestations and the citation register hash from the authorized run commit, ordered input hashes, and both budget units. It labels the scores as tuning diagnostics.
+- **Payload consistency and provenance.** The writer publishes all artifacts in one rename. The manifest and payloads must still match their original publication commit. Rewriting a candidate score together with the corresponding summary, manifest and lock can preserve hash consistency. Git ancestry establishes the relationships between the reviewed preregistration, code, tune results and gains revisions. Its guarantees depend on which revisions the reviewers trust.
+- **Numerical replay.** Deterministic re-execution of frozen code independently of logged objective values. Replay uses the same simulator, objective and optimizer implementations as the original run. After committing a tune run, use `python -m fusionmind.cli verify --replay-tuning <run-directory>`. For a tune run, `verify --summary` also requires this replay. For dev and test runs, it checks internal payload and summary consistency. Replay reconstructs the ordered inputs from the tagged configuration and suite seed, checks their hashes, and re-executes the B2 grid and both seeded CEM trajectories. Recomputed scores drive elite selection and determine the selected gains. The candidate CSV and summary must match the committed canonical bytes exactly, including failure counts and diagnostics. No tolerance is applied.
+- **Canonical verification environment.** Use a fresh, trusted CPython 3.11 process, install `requirements-lock.txt`, and use the frozen package source. The engineering fixtures were checked on macOS arm64 with CPython 3.11.18, NumPy 2.4.6 and pandas 3.1.1. Before G2, run `python -m fusionmind.cli verify --environment` on the execution environment. Record the printed identity with the preregistration notes and put its `verification_environment_sha256` in the preregistration lock. Policy `fusionmind-verification-v1` hashes the OS family, release and build identifiers, architecture and reported libc, Python implementation and exact version, exact NumPy and pandas versions, and a digest of NumPy's installed native libraries and enabled SIMD features. The digest excludes absolute install paths. Protected authorization checks this pin before sampling. The environment recorded in a protected manifest must match the pin, and the local package source and versions must also satisfy the frozen code and dependency checks. Existing dev manifests retain their format.
+- **Runtime changes.** A changed reported OS or numerical build fails closed, even if package version labels still match. System libraries such as macOS Accelerate can change independently of NumPy. Before G2, preserve a trusted bootable environment or compatible guest image and the exact interpreter and wheels, then confirm that a fresh process in the restored environment prints the same pin. Run tuning, replay and held-out evaluation in that environment. Reproduce the recorded pin if the host is updated. If the registered environment cannot be restored after G2, follow the protocol-version and deviation rules in §7.5–§7.6. The fingerprint does not attest to every system library or arbitrary in-process changes. Exact replay remains mandatory; bit-exactness across platforms or changed builds has not been established.
+- **Gains and held-out guards.** Check the proposed gains lock with `verify --gains-lock <draft.toml>` before tagging. The shared ancestry check requires a matching replay and finite winning objectives before it accepts the lock or authorizes held-out evaluation. After the gains tag exists, CLI replay verifies the run named by that tag without reopening tuning. Replay reads only the registered tune batch, writes no evidence, and counts separately from the optimization budget. The verdict is used once for the current operation and is recomputed on a later invocation. The existing schema-v3 payloads are retained.
 
 ### 7.4 Splits and complete experimental schedule
 - **Three disjoint splits:** dev, tune and test. The **test split identity** is the pair `(suite_seed, test split_id)`.
@@ -307,14 +326,14 @@ Each paired bootstrap starts a fresh generator with the same recorded per-split 
 ### 7.5 Configuration mutability and the locks
 | File(s) | Before G2 | After G2 | After G2b |
 |---|---|---|---|
-| `configs/suites/tier1-v1.toml`, `configs/parameters/tier1.toml`, `configs/controllers/tier1.toml` (bounds, M, n_T, `T`, nominal values, PID structure constants), `configs/experiments/tier1-v1.toml` | Editable | **Immutable** (hashed in the prereg lock; T-SCN-03) | Immutable |
+| `configs/suites/tier1-v1.toml`, `configs/parameters/tier1.toml`, `configs/controllers/tier1.toml` (bounds, M, n_T, `T`, nominal values, PID structure constants; added by ADR-006 Amendment 2 (Accepted 2026-11-25): grid counts, CEM settings P/E/σ₀/σ_min, `tuning_seed`, B1 ε rule (written λ in earlier drafts), `source_id`s), `configs/experiments/tier1-v1.toml` | Editable | **Immutable** (hashed in the prereg lock; T-SCN-03) | Immutable |
 | Code of the plant, runner, actuator, controllers, tuners, metrics, stats and evaluator | Editable | **Immutable** (commit recorded in the prereg lock) | Immutable |
 | `protocol/tier1-v1.prereg.toml` | Created at G2 | Immutable | Immutable |
 | `protocol/tier1-v1.gains.toml` (gains of B1, B2, C, C_nom + tuning `run_id`s and hashes) | — | Created at G2b | Immutable |
 | UI code, figure styling, docs, `configs/ui/*` | Editable | Editable | Editable until G4 |
 Any change to an immutable item requires a new protocol version (`tier1-v2`) and a deviation entry in the research log.
 
-The preregistration TOML records `suite_version`, `suite_seed`, `test_split_id`, the full `code_commit`, and a `[files]` table mapping frozen configuration paths to SHA-256 hashes of their committed bytes. The gains TOML records the `protocol_hash`, a `[tuning_manifests]` table mapping committed tuning manifest paths to their SHA-256 hashes, and `[gains.<controller>]` tables for evaluated gains. CI checks the nearest reachable preregistration tag against the checkout with `python -m fusionmind.cli verify --frozen`.
+The preregistration TOML records `suite_version`, `suite_seed`, `test_split_id`, the full `code_commit`, `verification_environment_sha256`, and a `[files]` table mapping frozen configuration paths to SHA-256 hashes of their committed bytes. The gains TOML records the `protocol_hash`, a `[tuning_manifests]` table mapping the joint tuning manifest path to its SHA-256 hash, and `[gains.<controller>]` tables for the four selected gains. CI checks the nearest reachable preregistration tag with `python -m fusionmind.cli verify --frozen`. The protected runtime checks the execution environment against the pin.
 
 Run the draft harness with `python -m fusionmind.cli evaluate --split dev`. To reproduce its summary and verify the payload hashes, run `python -m fusionmind.cli verify --summary <run-directory>`. The draft schedules no executable protected runs and supplies no final G2 or G2b values. The suite loader checks the endpoints of the configured gain range for primary step families, so it can reject possible clipped starts without drawing protected samples.
 
@@ -325,9 +344,9 @@ All steps happen on `main`, via merged PRs. One designated operator (the develop
 |---|---|---|---|---|
 | 0 | Development and harness checks | dev split only; tune and test refused | dev results (optional) | — |
 | 1 | **Protocol freeze** | — | `protocol/tier1-v1.prereg.toml` (hashes of every G2-immutable item, §7.5, plus the code commit), and the pre-registration entry in RESEARCH_LOG; Git tag `tier1-v1-prereg` | G2 |
-| 2 | **Controller tuning** (block T-tune) | Clean tree; prereg lock committed; HEAD descends from `tier1-v1-prereg`; all hashes match. No gains lock is required or read. Tuning closes once the suite's gains tag exists. | `results/tier1-v1/tune/<run_id>/` (manifests: protocol hash set, gains fields `null`) | — |
-| 3 | **Gains freeze** | — | `protocol/tier1-v1.gains.toml` (gains of B1, B2, C, C_nom; tuning `run_id`s and payload hashes); tag `tier1-v1-gains` | G2b |
-| 4 | **Held-out evaluation** (blocks E-P, E-S, E-A, E-X, in one invocation) | Clean tree; HEAD descends from `tier1-v1-gains`; both locks match; the test `split_id` does not appear in any *other* `protocol/*.prereg.toml`; `results/tier1-v1/test/ATTEMPTS.jsonl` has **no earlier entry**, unless `--rerun --deviation <id>` names a RESEARCH_LOG deviation entry. The CLI appends a `started` entry to `ATTEMPTS.jsonl` **before** generating any test input, and a `completed` entry (with `run_id` and payload hashes) at the end. | `results/tier1-v1/test/<run_id>/` and `ATTEMPTS.jsonl` | — |
+| 2 | **Controller tuning** (block T-tune) | Clean tree; prereg lock committed; HEAD descends from `tier1-v1-prereg`; all hashes and the environment pin match. Publication revalidates the frozen scope and ordered batch immediately before rename. Tuning closes once the suite's gains tag exists. | `results/tier1-v1/tune/<run_id>/` (manifests: protocol hash set, gains fields `null`) | — |
+| 3 | **Gains freeze** | `cli verify --gains-lock <draft.toml>` verifies the committed tuning evidence, including frozen-code numerical replay and finite selected objectives | `protocol/tier1-v1.gains.toml` (gains of B1, B2, C, C_nom and the committed joint tuning manifest hash); tag `tier1-v1-gains` | G2b |
+| 4 | **Held-out evaluation** (blocks E-P, E-S, E-A, E-X, in one invocation) | Clean tree; HEAD descends from `tier1-v1-gains`; both locks, the runtime pin and tuning replay must pass. The test `split_id` cannot occur in another protocol. If `results/tier1-v1/test/ATTEMPTS.jsonl` contains an earlier entry, `--rerun --deviation <id>` must name a RESEARCH_LOG deviation entry. After the CLI writes and flushes a `started` record, the sampler can generate only the registered test keys for that attempt. The capability is revoked when sampling ends, including on interruption. A successful run adds a `completed` record with the run ID and payload hashes. | `results/tier1-v1/test/<run_id>/` and `ATTEMPTS.jsonl` | — |
 | 5 | **Results commit** | `cli verify --ancestry` (tag and commit order: prereg ⊑ tuning results ⊑ gains ⊑ test results; every manifest references the right locks) and `cli verify --summary` (summary = recomputation from `episodes.csv`) | Results commit; tag `tier1-v1-results`; the verify output stored with the results | — |
 | 6 | **Evidence review** | — | Evidence pack generated from the test `run_id`; claims checklist | G4-E |
 
