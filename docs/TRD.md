@@ -52,7 +52,8 @@ tests/  results/
 ## 3. Simulation contracts
 ### 3.1 Time and timestamp convention
 - Time is discrete: k = 0, 1, …, N−1, where N = `horizon_steps`.
-- t_k = k·dt. In Tier 1, dt = 1 and the unit is "step" (dimensionless). An optional Tier 2 would use seconds.
+- t_k = k·dt. The dimensionless Tier 1 surrogate requires dt = 1 and the unit is "step". An optional Tier 2 would use seconds.
+- Store dt in `EpisodeInputs`. The runner rejects a requested dt that differs from the stored value before resetting the controller.
 - Each sample is taken at the **start** of interval [t_k, t_{k+1}).
 - The applied command and the disturbance are held constant over that interval (zero-order hold).
 - A setpoint "change at step s" means r[k] takes the new value for all k ≥ s.
@@ -60,7 +61,7 @@ tests/  results/
 - Metrics sum over k = 0 … N−1 as a left Riemann sum (ADR-008).
 
 ### 3.2 Exogenous inputs are pre-generated (paired design, ADR-011)
-Before an episode starts, the runner builds an immutable `EpisodeInputs` object from the **episode key** `(suite_version, split_id, scenario_index, sample_index)` alone (integer IDs per ADR-011 §1). It never depends on the controller.
+Before an episode starts, its scenario builds an immutable `EpisodeInputs` object using the configured inputs, suite seed and **episode key** `(suite_version, split_id, scenario_index, sample_index)` (ADR-011 §1). The controller plays no part in sampling.
 
 ```python
 @dataclass(frozen=True)
@@ -72,10 +73,13 @@ class EpisodeInputs:
     meas_noise: np.ndarray             # v[0..N-1]
     x0: float
     u_init: float                      # pre-episode applied command (§3.4)
+    dt: float                          # positive time step; 1 for the Tier 1 surrogate
     sha256: str                        # hash of all fields above
 ```
 
 **Random streams:** `SeedSequence(entropy=suite_seed, spawn_key=(split_id, scenario_index, sample_index))` is spawned into **three independent child streams**, in the order `params`, `disturbance`, `noise` (ADR-011 §2). Consequences:
+- changing only `suite_version` changes the episode identity and hash while leaving the random draws unchanged;
+- parameters are visited in ascending, case-sensitive name order. Fixed parameters consume no draws. Changing which parameters draw, their order or their distribution can shift later draws within the parameter stream;
 - adding noise does not change the sampled parameters;
 - a controller can never consume random numbers from the plant streams.
 
@@ -83,7 +87,7 @@ class EpisodeInputs:
 - Disturbances are **exogenous**: they may depend on k and on the episode streams, never on the state or the command.
 - **Immutability of array contents:**
   - The `EpisodeInputs` constructor copies every array (`np.array(x, dtype=np.float64, copy=True, order="C")`) and then sets `arr.flags.writeable = False`.
-  - `sha256` follows ADR-011 §4: a canonical JSON header (key, plant_params, x0, u_init, array names/dtypes/shapes), a newline, then the little-endian array bytes of `setpoint`, `disturbance`, `meas_noise`.
+  - `sha256` follows ADR-011 §4: a canonical JSON header (key, plant_params, x0, u_init, dt, array names/dtypes/shapes), a newline, then the little-endian array bytes of `setpoint`, `disturbance`, `meas_noise`.
   - Trace arrays are made read-only when an episode finishes.
   - Code needing a modified array must copy it explicitly. Writing to a frozen array raises `ValueError` (T-REP-10).
 - Controllers must be deterministic. Any controller randomness (e.g. inside a stochastic policy) needs its own stream, recorded in the manifest.
@@ -116,10 +120,13 @@ class Tuner(Protocol):
 ```
 
 ### 3.4 Actuator saturation and transport delay
-- `u_applied[k] = clip(u_cmd[k], u_min, u_max)`, and `saturated[k] = (u_applied[k] ≠ u_cmd[k])`. Any rate limit is applied after clipping and also sets the flag.
+- `u_applied[k] = clip(u_cmd[k], u_min, u_max)`, and `saturated[k] = (u_applied[k] ≠ u_cmd[k])`. Reject a non-finite command before clipping or sending feedback. Any rate limit is applied after clipping and also sets the flag.
 - **Delay:** the plant receives `u_eff[k] = u_applied[k − d]`, where d ≥ 0 is an integer number of steps sampled per episode. d = 0 means no delay.
 - **Delay-buffer initialization:** the FIFO holds d entries, all initialized to `u_init`. So for k < d, `u_eff[k] = u_init`.
-- `u_init` is defined per scenario. The default is the **equilibrium input** for x0: `u_init = x0 / K` for the Tier 1 surrogate, clipped to the limits. With no disturbance and r = x0, the plant therefore starts at rest. Any other choice must be declared in the scenario.
+- **Initial command (U-17):** Tier 1 defaults to `u_init_rule = "equilibrium"`. After sampling K for each episode, set `u_init = clip(x0 / K, u_min, u_max)`. If clipping changes the value, the applied initial command cannot hold x0 at equilibrium. A scenario may declare `u_init_rule = "fixed"` with an explicit `u_init` within the actuator limits. **M3 requirements (accepted with U-17):**
+  - (a) `u_init_rule` is declared per scenario family in the suite file (hashed at G2) and recorded in the manifest;
+  - (b) every episode records `u_init_clipped` (true if clipping changed x0/K); a primary step family with any clipped episode is refused at suite load;
+  - (c) under `equilibrium`, suite validation requires `r_initial == x0`, so the plant starts at rest.
 - **Saturation feedback:** after clipping, the runner calls `controller.observe_applied(k, u_cmd, u_applied)` before step k+1. Controllers must not compute the saturated value themselves.
 
 ### 3.5 Per-step update order (normative)
@@ -154,6 +161,7 @@ u_cmd  = Kp·e + I + D                                # uses I before this step'
 ```
 
 **`observe_applied(k, u_cmd, u_applied)`** (called by the runner after clipping, TRD §3.5):
+The supplied `u_cmd` must match the command cached by `act`.
 ```
 if Ki > 0:  I ← I + dt·Ki·e + (dt/Tt_eff)·(u_applied − u_cmd)      # back-calculation
 if Ki = 0:  I unchanged (integrator disabled; no back-calculation)
@@ -280,7 +288,15 @@ The Tier 1 question is about **tracking performance only**:
 | E-A ablation | test | primary | C vs. C_nom | Supplementary, descriptive |
 | E-X stress | test | supplementary only | C, B2, B1, legacy_ffp | Supplementary, descriptive |
 - All test blocks run in **one** held-out evaluation attempt (§7.6).
-- **Statistics:** median paired Δ (C − B2) pooled over E-P, with a percentile-bootstrap 95% CI, worst case and failure list. Per-family values are descriptive. Sample sizes, M, n_T, the number of resamples, thresholds and the decision rule are fixed at G2 (U-08).
+- **Statistics:** as defined normatively in ADR-008 §4–§5:
+  - failure accounting;
+  - aggregate lower medians, with failures ordered as +∞;
+  - successful-episode medians (descriptive);
+  - paired Δ (C − B2) over all E-P keys, with ±∞ for discordant failures and 0 for both-failed pairs;
+  - lower-median statistic, with a family-stratified paired percentile bootstrap (non-interpolating quantiles);
+  - the failure list and discordant-failure table.
+
+  Per-family values are descriptive. Sample sizes, M, n_T, the number of resamples, ε, L_min, the thresholds and the decision rule are fixed at G2 (U-08).
 
 ### 7.5 Configuration mutability and the locks
 | File(s) | Before G2 | After G2 | After G2b |

@@ -23,8 +23,8 @@
 |---|---|---|---|
 | **G0 Engineering start** | Before M1 | The §1.1 approvals for G0. **Status: PASS (2026-11-24)** under §1.2 — Sanzhar: written approval; Yelzhan: verbal approval by phone, as reported by Sanzhar (call date not specified; no written signature). See RESEARCH_LOG 2026-11-24 "G0 PASS" | Both |
 | **G1 Foundation** | End of M1 | **Status: PASS (2026-11-24)** — §1.2 sign-off recorded (Sanzhar written; Yelzhan verbal, in person, as reported by Sanzhar). Hosted macOS and Windows CI success is team-reported (RESEARCH_LOG "G1 PASS"). CI green on macOS + Windows from a fresh clone; T-LEG-01..04 under pytest (M1); §1.1 approvals for G1; **team readiness deadline (R-day) recorded and the gate calendar written here (§1.3)**. The verified official presentation date is **not** required for G1 | Developer + reviewer |
-| **G2 Protocol freeze** = workflow step 1 | End of M4 | Fixture-based guard and ancestry tests green: T-INT-01..06, 09..12 (M3); tuner tests T-TUN-01..06 (M4); final configs for suite, parameters, controllers and experiment schedule (drafted M3-T3, M3-T4, M4-T4); pre-registration entry + prereg lock committed and tagged; §1.1 approvals for G2 | Both |
-| **G2b Gains freeze** = workflow step 3 | During M5, after M5-T1 | Tuning results committed (M5-T1); gains lock committed and tagged | Both |
+| **G2 Protocol freeze** = workflow step 1 | End of M4 | **Status: Pending.** Fixture-based guard and ancestry tests green: T-INT-01..06, 09..12 (M3); tuner tests T-TUN-01..06 (M4); final configs for suite, parameters, controllers and experiment schedule (drafted M3-T3, M3-T4, M4-T4); pre-registration entry + prereg lock committed and tagged; §1.1 approvals for G2 | Both |
+| **G2b Gains freeze** = workflow step 3 | During M5, after M5-T1 | **Status: Pending.** Tuning results committed (M5-T1); gains lock committed and tagged | Both |
 | **G3 Tier 2 feasibility** (optional) | After M5 | Checklist §6.1. **Default: no-go** | Both |
 | **G4-E Evidence freeze — complete** = workflow step 6 | End of 2026-12-06 (target; R-day − P) | Workflow steps 4–5 complete (M5); T-INT-08 passed (M5-T4); evidence pack M6-E; claims checklist TEST_PLAN §8, E variant; tag `evidence-v1` | Both |
 | **G4-I Evidence freeze — infrastructure only** | End of 2026-12-06 (target; R-day − P), when G4-E is not reachable | M1 and M2 accepted at minimum; infrastructure pack M6-I listing exactly which milestones are accepted and which are pending; **no** tune- or test-split numbers anywhere; any live runs labelled "dev split · illustrative · not evidence"; if a held-out attempt was started but not completed, it is disclosed (TRD §7.6); claims checklist, I variant; tag `infra-v1` | Both |
@@ -36,10 +36,12 @@ Exactly one of G4-E / G4-I is signed. No switch from one to the other during the
 |---|---|---|---|
 | **G0** | ADR-002 Amendment 1, ADR-009, ADR-010, ADR-012, ADR-013 | U-13 | M1 (packaging, CI); the Tier 1-only critical path |
 | **G1** | ADR-005, ADR-011 | U-01, U-15, **U-16** (anti-windup, needed by M2-T5) | M2 |
-| **Before M3** | ADR-007 Part A, **ADR-008** (metric definitions, implemented in M3-T1) | U-17 (`u_init` rule, needed by M3-T3) | M3 |
+| **Before M3 — approvals complete** | ADR-007 Part A, ADR-008 (including all five §6 choices) | U-17 (`u_init` rule, needed by M3-T3) | M3 |
 | **Before M4** | ADR-006 | U-05, U-06, U-09 | M4 |
 | **G2** | ADR-003 (claims part), ADR-004, ADR-007 Part B | U-07, U-08, U-19 | M5, M6 |
 | G3 (optional) | New Tier 2 ADR | U-10 | M7 |
+
+The pre-M3 approval requirement is complete under §1.2. Sanzhar gave written approval, and Yelzhan gave verbal approval in person, as reported by Sanzhar on 2026-11-24. See the [team approval record](RESEARCH_LOG.md#2026-11-24--pre-m3-team-approval-complete).
 
 Until G2, the claims rules of ADR-003 and ADR-004 apply **provisionally** to all documentation, as already done in the README and the BRD.
 
@@ -98,17 +100,19 @@ A gate sign-off marked "Both" needs an approval from **each** teammate, in one o
 | M2-T8 | Tier 1 parameter file | `configs/parameters/tier1.toml` |
 | M2-T9 | Tests: T-MOD-01..10, T-CTL-01..05 and 07..10, T-REP-01, 06..11, T-PRV-03 (preconditions per TEST_PLAN §4.0) | `tests/` |
 
-## 4. M3 — Harness and workflow guards (≈ 2.5 wd) · after M2 and the "before M3" approvals
+## 4. M3 — Harness and workflow guards (≈ 2.5 wd) · after M2
+The pre-M3 approvals are complete (§1.1).
+
 | Task | Description | Files |
 |---|---|---|
-| M3-T1 | Metrics per ADR-008 | `metrics.py` |
-| M3-T2 | Statistics | `stats.py` |
-| M3-T3 | Suite draft: splits, family roles, `u_init` rule | `configs/suites/tier1-v1.toml`, `scenarios/` |
+| M3-T1 | Metrics, windows and episode status per ADR-008 §1–4 | `metrics.py` |
+| M3-T2 | Statistics per ADR-008 §5 (failure accounting, lower medians, paired Δ encoding, stratified non-interpolating bootstrap) | `stats.py` |
+| M3-T3 | Suite draft: splits, family roles and response types (step/disturbance), `u_init_rule` per family, clipping detection, `r_initial == x0` check (TRD §3.4, U-17) | `configs/suites/tier1-v1.toml`, `scenarios/` |
 | M3-T4 | Experiment-schedule draft and executor | `configs/experiments/tier1-v1.toml`, `evaluator.py` |
 | M3-T5 | Evaluator, provenance, manifest v3 | `evaluator.py`, `provenance.py` |
 | M3-T6 | CLI guards (TRD §7.6), `ATTEMPTS.jsonl` writer, ancestry checker | `protocol.py`, `cli.py` |
 | M3-T7 | Dev-split harness check with `legacy_ffp` and `pid_fixed`; runtime recorded (NFR-05) | `results/tier1-v1/dev/` |
-| M3-T8 | Tests: T-MET (except 06), T-STA-*, T-SCN-01..04, T-REP-02/03/05, T-CMP-01..03, T-CMP-08 (fixture schedule), T-CTL-06 (M3 set), T-INT-01..06, T-INT-09..12 (fixture repositories and locks), T-PRV-01/02 | `tests/` |
+| M3-T8 | Tests: T-MET (except 06), T-STA-*, T-SCN-01..04, T-SCN-05, T-REP-02/03/05, T-CMP-01..03, T-CMP-08 (fixture schedule), T-CTL-06 (M3 set), T-INT-01..06, T-INT-09..12 (fixture repositories and locks), T-PRV-01/02 | `tests/` |
 
 ## 5. M4 — Tuners (≈ 2 wd) · after M3 and ADR-006
 | Task | Description | Files |

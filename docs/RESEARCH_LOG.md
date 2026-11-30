@@ -282,6 +282,65 @@ Entries are append-only. Corrections are added as new entries that reference the
 - **M1 evidence:** T-LEG-01..04 passed under pytest as recorded in the M1 engineering verification entry. The hosted run link provides the CI evidence called for in the G1 calendar and decision entry: https://github.com/sanchobay/FusionMind/actions/runs/45322973919. The macOS and Windows successes and the run's association with commit `10e1e5d` are **team-reported, not independently verified**. The separate verification of PR #2's head is recorded in the hosted CI evidence entry.
 - **Calendar:** U-15 is accepted for December 7–9, 2026. The team-confirmed readiness deadline is December 10, 2026, and the gate calendar is in IMPLEMENTATION_PLAN §1.3. The official presentation date remains unverified and is not a G1 requirement.
 
+## 2026-11-24 — Pre-M3 decisions prepared for approval: ADR-007 Part A, ADR-008, U-17 (all still Proposed; earlier entries unchanged)
+- **Type:** decision proposals; documentation only. No code, tests, configs or results changed; no experiment run.
+- **ADR-008 (consolidated Decision):**
+  - IAE is kept as the proposed primary metric;
+  - step/disturbance family windows, step start y0 = y[s], settling time measured from the step with right-censoring;
+  - total variation including the initial jump;
+  - the episode failure policy;
+  - failure-aware aggregation and paired comparison.
+  - Five choices are flagged in ADR-008 §6 as **needing explicit team approval**, because they refine statistics wording that was never approved.
+- **ADR-007 Part A:** added item 9 (failure policy → ADR-008 §4–§5) and item 10 (dev split unlimited but never confirmatory). All held-out safeguards are unchanged.
+- **U-17 decision record (proposed):**
+  - **Choice:** Tier 1 default `u_init_rule = "equilibrium"`: per episode, after sampling K, u_init = clip(x0/K, u_min, u_max). `fixed` (an explicit u_init within the limits) remains available.
+  - **Rationale:** the plant starts at rest, so only the deliberate setpoint step and disturbance excite it. All controllers receive the identical u_init, which is part of the hashed `EpisodeInputs`. The PID's bumpless start (I[0] = u_init) avoids a start-up kick. A fixed u_init with sampled K would add an arbitrary, episode-dependent transient.
+  - **Already implemented and tested (M2-FIX):** the equilibrium default, clipping, and the fixed override.
+  - **Required in M3 (TRD §3.4):**
+    - (a) `u_init_rule` declared per family in the suite file and recorded in the manifest;
+    - (b) `u_init_clipped` recorded per episode; primary step families with clipping refused;
+    - (c) `r_initial == x0` required under `equilibrium`.
+  - **Known limitation:** `legacy_ffp` ignores u_init and starts with a transient when K ≠ 1. It is a sanity reference only.
+- **Status:** ADR-007 Part A, ADR-008 and U-17 are **Proposed**. Each needs approval from both teammates under IMPLEMENTATION_PLAN §1.2 before M3.
+
+## 2026-11-24 (Asia/Almaty) — Sanzhar’s written pre-M3 approval
+
+- **Sanzhar — direct written approval.** In his own message in the WISPO FusionMind ChatGPT conversation, dated 2026-11-24 (Asia/Almaty), Sanzhar wrote:
+
+  > Я утверждаю ADR-007 Part A, ADR-008 со всеми пятью решениями §6 и U-17 для FusionMind.
+
+- **ADR-007 Part A** is approved by Sanzhar in full, including item 9 (failure policy) and item 10 (dev-split rule).
+- **ADR-008** is approved by Sanzhar in its consolidated revision, including all five choices in §6:
+  1. The `step`/`disturbance` family split and the step measurement window rule.
+  2. Step-relative settling time with right-censoring at the window duration.
+  3. Inclusion of the initial jump |u[0] − u_init| in control total variation.
+  4. Paired failure encoding of +∞ when only C fails, −∞ when only B2 fails, and 0 when both fail.
+  5. Lower medians, a paired bootstrap stratified by primary family, and non-interpolating quantiles.
+- **U-17** is approved by Sanzhar as proposed. Tier 1 defaults to `u_init_rule = "equilibrium"`, with `u_init = clip(x0 / K, u_min, u_max)` after sampling K for each episode. The `fixed` override remains available for an explicit command within actuator limits. Approval includes all three M3 requirements in TRD §3.4:
+  1. Declare `u_init_rule` per scenario family in the suite file and record it in the manifest.
+  2. Record `u_init_clipped` for every episode. Refuse a primary step family at suite load if any episode is clipped.
+  3. Require `r_initial == x0` under `equilibrium`.
+- **Team status.** Yelzhan’s approval for these pre-M3 decisions is pending. ADR-007 Part A, ADR-008 and U-17 remain **Proposed**. Team approval before M3 remains pending under IMPLEMENTATION_PLAN §1.1–§1.2.
+
+## 2026-11-24 — Pre-M3 team approval complete
+
+- **Sanzhar — written approval.** See the direct written approval in the preceding entry.
+- **Yelzhan — verbal approval, as reported by Sanzhar.**
+  - **Channel:** in person, face-to-face.
+  - **Meeting date:** not specified.
+  - **Reporter and reporting date:** Sanzhar reported the approval in writing on 2026-11-24 (Asia/Almaty).
+  - **Approved items:**
+    - **ADR-007 Part A** in full, including item 9 (failure policy) and item 10 (dev-split rule).
+    - **ADR-008** in its consolidated revision, including all five §6 choices:
+      1. The `step`/`disturbance` family split and the step measurement window rule.
+      2. Step-relative settling time with right-censoring at the window duration.
+      3. The initial command jump in control total variation.
+      4. Paired failure encoding of +∞ when only C fails, −∞ when only B2 fails, and 0 when both fail.
+      5. Lower medians, a paired bootstrap stratified by primary family, and non-interpolating quantiles.
+    - **U-17** as proposed, including the equilibrium default, the fixed override, and all three M3 requirements in TRD §3.4.
+- **Decision:** ADR-007 Part A, ADR-008 and U-17 are **Accepted**. The M3 approval prerequisite is **complete** under IMPLEMENTATION_PLAN §1.1–§1.2.
+- **Pending gates:** G2 (including ADR-007 Part B, U-07 and the numeric pre-registration choices) and G2b.
+
 ## Held-out evaluation log
 *Every held-out attempt recorded in `results/<suite>/test/ATTEMPTS.jsonl` is mirrored here: attempt ID, date, protocol version, outcome, deviation ID if any. **No attempts yet.***
 
@@ -306,7 +365,7 @@ Entries are append-only. Corrections are added as new entries that reference the
 | U-16 | Back-calculation PID anti-windup convention of TRD §3.6 — **Accepted (G1)** on 2026-11-24 | G1 (closed; needed by M2-T5) | Developer |
 | U-18 | ~~Authoritative remote ledger~~ — **withdrawn 2026-11-23**: replaced by the Git workflow of TRD §7.6 (no decision needed) | — | — |
 | U-19 | Which scenario families are `primary` vs. `supplementary` | G2 | Both |
-| U-17 | Default `u_init` rule (equilibrium input x0/K proposed) and whether any scenario needs a different one | Before M3 (needed by M3-T3) | Developer |
+| U-17 | **Accepted (pre-M3).** Tier 1 default `u_init_rule = "equilibrium"` (u_init = clip(x0/K, u_min, u_max) after sampling K); `fixed` remains available. M3 requirements in TRD §3.4 (a)–(c). See "Pre-M3 team approval complete" above. | Before M3 (approval complete; needed by M3-T3) | Both teammates |
 
 ## Citation register
 **Status values:**

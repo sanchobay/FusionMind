@@ -65,7 +65,7 @@ Closed-loop tests also need a **stable configuration**: for legacy FF+P, |1 − 
 | T-MOD-07 ⚙ | Plant gain — F0 with K ∈ {0.5, 2}, open loop, constant u inside the limits | `y_true` → K·u within 1e-9 | M2 |
 | T-MOD-08 ⚙ | Update order and trace convention (recording controller) | `act` sees `y_meas[k]` from the pre-update state; `observe_applied` runs after `act` and before `plant.step`; trace length N; `x_final` stored separately | M2 |
 | T-MOD-09 ⚙ | Delay-buffer initialization — F0 with d ∈ {1, 3}, K > 0, `u_init` = x0/K inside the limits, r ≡ x0, `pid_fixed` with I[0] = `u_init` | `u_eff[k] = u_init` for k < d; `y_true ≡ x0` for all k (no start-up transient) | M2 |
-| T-MOD-10 ⚙ | Disturbance entry point | With α = 0 and a single pulse w[s] = δ: x[s+1] − x[s] = δ | M2 |
+| T-MOD-10 ⚙ | Disturbance entry point, recurrence only | Test the recurrence directly with α = 0 and a single pulse w[s] = δ: x[s+1] − x[s] = δ. Verify separately that the production plant configuration rejects α = 0. | M2 |
 | T-PHY-01..06 ⚙ | Tier 2: F = ṁvₑ; P_jet = ½Fvₑ; steady-state F = 2ηP/vₑ; Isp = vₑ/g₀ (sourced); time-step convergence; power bounds and rate limit | TRD §4; tolerances fixed in M7 | M7 (only if G3 passes) |
 
 ## 5. Controllers and tuning (T-CTL, T-TUN)
@@ -92,15 +92,18 @@ Closed-loop tests also need a **stable configuration**: for legacy FF+P, |1 − 
 | ID | Check | Milestone |
 |---|---|---|
 | T-MET-01 ⚙ | IAE as a left Riemann sum over k = 0..N−1; `x_final` excluded | M3 |
-| T-MET-02 ⚙ | Overshoot %: known peak; none → 0; \|r − y0\| < ε → N/A | M3 |
-| T-MET-03 ⚙ | 2% settling time: entry; re-exit; never → flag | M3 |
-| T-MET-04 ⚙ | Total variation of `u_applied` | M3 |
+| T-MET-02 ⚙ | Overshoot % on the step window W (ADR-008 §2–3): known peak → expected %; none → 0; down-steps use σ; A < ε → N/A | M3 |
+| T-MET-03 ⚙ | Settling time T_s = (k* − s)·dt measured from the step: entry and staying → k* − s; re-exit → later entry; never → \|W\|·dt flagged not settled; A < ε → N/A | M3 |
+| T-MET-04 ⚙ | Total variation \|u[0] − u_init\| + Σ\|Δu_applied\| (initial jump included) | M3 |
 | T-MET-05 ⚙ | Saturation fraction | M3 |
 | T-MET-06 ⚙ | Constraint-violation count — **Tier 2 only** (ADR-008) | M7 (only if G3 passes) |
 | T-MET-07 ⚙ | Metrics use `y_true`, not `y_meas` | M3 |
+| T-MET-08 ⚙ | Windows and episode status: step s and window end e detected per ADR-008 §2; step family with a disturbance or stochastic w in W refused; \|W\| < L_min refused; disturbance families give overshoot/settling N/A; a raising or non-finite episode is `failed`, never a number | M3 |
 | T-STA-01 ⚙ | Bootstrap CI reproducible for a fixed seed | M3 |
 | T-STA-02 ⚙ | Coverage sanity on synthetic data | M3 |
 | T-STA-03 ⚙ | Sign convention: Δ = C − B2; "C better" → negative | M3 |
+| T-STA-04 ⚙ | **Failure encoding (ADR-008 §5):** ok/ok → finite Δ; C-only failed → +∞; B2-only failed → −∞; both failed → 0 and counted; no NaN anywhere; failure counts and rates and the discordant table match the inputs; failed values are never dropped | M3 |
+| T-STA-05 ⚙ | **Order statistics:** lower median at index ⌈n/2⌉ − 1; inverted-CDF quantiles (no interpolation) with ±∞ present; bootstrap resampling stratified by family, preserving per-family counts; seeded reproducibility | M3 |
 
 ## 7. Comparison, schedule, protocol integrity, provenance and UI
 | ID | Test | Pass condition | Milestone |
@@ -117,6 +120,7 @@ Closed-loop tests also need a **stable configuration**: for legacy FF+P, |1 − 
 | T-SCN-02 ⚙ | Any suite edit changes its hash | | M3 |
 | T-SCN-03 ⚙ | After G2, CI fails if any G2-immutable file hash (TRD §7.5) differs from the prereg lock | | M3 (fixture lock); enforced from G2 |
 | T-SCN-04 ⚙ | Every family has `role` ∈ {primary, supplementary}; at least one primary | | M3 |
+| T-SCN-05 ⚙ | **U-17 suite checks:** every family declares `u_init_rule` and response type (both hashed; rule in the manifest); `u_init_clipped` recorded per episode; a primary step family with clipping refused; `equilibrium` requires `r_initial == x0` | | M3 |
 | T-INT-01 ⚙ | **Ancestry checker on fixture repositories:** a fixture repo with tags `prereg` → tuning results → `gains` → test results → `results` passes; each wrong order fails, as does a test manifest missing a lock | Pass | M3 |
 | T-INT-02 ⚙ | **Lock requirements by split:** tune without a prereg lock → refused; tune with a prereg lock and **no** gains lock → allowed, manifest gains fields `null`; test without a gains lock → refused | Pass | M3 |
 | T-INT-03 ⚙ | Hash mismatch on any G2-immutable item → tune and test refused | Raises | M3 |
