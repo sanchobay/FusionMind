@@ -30,17 +30,55 @@
 ## Start (V0.1 legacy demo)
 **G0 PASS (2026-11-24).** Sanzhar approved directly in writing. Yelzhan approved verbally by phone, as reported by Sanzhar. The call date is unspecified. See `docs/IMPLEMENTATION_PLAN.md` §1.2 for the approval policy and `docs/RESEARCH_LOG.md` for the approval record.
 
-**Approved M1 setup (ADR-010)** uses Python 3.11 and pip with a fully pinned `requirements-lock.txt` to be introduced in M1. The commands below run the V0.1 legacy demo (the existing local venv is Python 3.9.6).
+### Install from the lock
+
+From the repository root, create and activate a fresh Python 3.11 virtual environment.
 
 ```bash
-python -m venv .venv
-# macOS/Linux: source .venv/bin/activate
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-streamlit run app.py
+# macOS/Linux
+python3.11 -m venv .venv
+source .venv/bin/activate
 ```
 
-Run the checks from the repository root: `python -m unittest discover -s tests -v`. These are the 4 legacy tests (T-LEG-01..04). The test suite specified in `docs/TEST_PLAN.md` is not implemented yet.
+```powershell
+# Windows
+py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+Use the pinned lock for development, CI, and the demo. It includes pytest and Ruff. The editable install uses the build backend pinned in `pyproject.toml`.
+
+```bash
+python -m pip install -r requirements-lock.txt
+python -m pip install -e . --no-deps
+python -m pip check
+```
+
+### Launch after installation
+
+The installed demo runs offline with Streamlit telemetry disabled.
+
+```bash
+python -m streamlit run app.py
+```
+
+Run the four legacy tests (T-LEG-01..04) with `python -m pytest -v`. Check the source with `python -m ruff check .` and `python -m ruff format --check .`.
+
+### Install on an offline machine
+
+For a fresh offline install, bring Python 3.11 with pip, the repository, and a wheelhouse. On a connected machine with matching Python, OS, and architecture, download the runtime and development wheels plus the editable build backend. The setuptools pin must match `pyproject.toml`.
+
+```bash
+python -m pip download --only-binary=:all: --dest wheelhouse -r requirements-lock.txt "setuptools==80.9.0"
+```
+
+Copy the wheelhouse onto the offline machine. From a fresh activated environment, install using only those wheels.
+
+```bash
+python -m pip install --no-index --find-links=wheelhouse -r requirements-lock.txt
+python -m pip install --no-index --find-links=wheelhouse -e . --no-deps
+python -m pip check
+```
 
 ## Documentation map
 | Document | Purpose |

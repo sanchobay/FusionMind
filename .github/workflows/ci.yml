@@ -1,0 +1,78 @@
+name: Foundation checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Python 3.11 on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            python: .venv/bin/python
+          - os: windows-latest
+            python: .venv/Scripts/python.exe
+    defaults:
+      run:
+        shell: bash
+    env:
+      VENV_PYTHON: ${{ matrix.python }}
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install locked dependencies and editable package
+        run: |
+          python -m venv .venv
+          "$VENV_PYTHON" -m pip install -r requirements-lock.txt
+          "$VENV_PYTHON" -m pip install -e . --no-deps
+          "$VENV_PYTHON" -m pip check
+      - name: Verify platform dependency pins
+        run: |
+          "$VENV_PYTHON" - <<'PY'
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          from packaging.requirements import Requirement
+          from packaging.utils import canonicalize_name
+
+          def pin(requirement):
+              return canonicalize_name(requirement.name), str(requirement.specifier)
+
+          locked = (
+              Requirement(line) for line in Path("requirements-lock.txt").read_text().splitlines()
+              if line.strip() and not line.lstrip().startswith("#")
+          )
+          expected = {pin(req) for req in locked if req.marker is None or req.marker.evaluate()}
+          freeze = subprocess.check_output(
+              [sys.executable, "-m", "pip", "freeze", "--exclude-editable"], text=True
+          )
+          installed = {pin(Requirement(line)) for line in freeze.splitlines()}
+          if installed != expected:
+              raise SystemExit(
+                  f"Unexpected installs: {sorted(installed - expected)}\n"
+                  f"Missing pins: {sorted(expected - installed)}"
+              )
+          PY
+      - name: Check lint and formatting
+        run: |
+          "$VENV_PYTHON" -m ruff check .
+          "$VENV_PYTHON" -m ruff format --check .
+      - name: Run legacy tests and verify telemetry is disabled
+        run: |
+          "$VENV_PYTHON" -m pytest -v
+          "$VENV_PYTHON" -c 'import tomllib; assert tomllib.load(open(".streamlit/config.toml", "rb"))["browser"]["gatherUsageStats"] is False'

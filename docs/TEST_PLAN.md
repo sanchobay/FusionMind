@@ -38,6 +38,7 @@
 | T-REP-08 ⚙ | **Stream independence:** changing the noise level leaves the params and disturbance arrays unchanged; changing the disturbance profile leaves the params and noise unchanged | Bit-equal | M2 |
 | T-REP-09 ⚙ | Controllers consume no plant-stream random numbers | Draw counts independent of the controller | M2 |
 | T-REP-10 ⚙ | **Array immutability:** writing to any `EpisodeInputs` array or finished trace array raises `ValueError`; mutating the caller's source array after construction does not change `EpisodeInputs`; recomputed `sha256` equals the stored value | Pass | M2 |
+| T-REP-11 ⚙ | **Canonical serialization (ADR-011 §4):** the same key and plant params give identical JSON bytes and hash regardless of field-construction order; NaN/∞ refused; a known fixture key reproduces a stored hash; `split_id`s are dev 0, tune 1, test 2; `scenario_index` values are unique and explicit in the suite file | Pass | M2 (key, params, hash); M3 (suite file checks) |
 
 ## 4. Model and simulation contracts (T-MOD; optional Tier 2: T-PHY)
 ### 4.0 Test fixtures and preconditions
@@ -73,12 +74,13 @@ Closed-loop tests also need a **stable configuration**: for legacy FF+P, |1 − 
 | T-CTL-01 ⚙ | `legacy_ffp` law | `u_cmd = r + Kp(r − y_meas)` | M2 |
 | T-CTL-02 ⚙ | **P-only PID:** Ki = Kd = 0 | `u_cmd = Kp·e + I[0]` exactly, on every step, including saturated steps (integrator disabled, TRD §3.6); with `u_init = 0` this is pure P | M2 |
 | T-CTL-03 ⚙ | Integral action — F0 with constant w ≠ 0, PID with Ki > 0 from the stable fixture table, no saturation (asserted) | Final \|e\| ≤ 1e-6 | M2 |
-| T-CTL-04 ⚙ | Back-calculation anti-windup — F0 with narrow limits forcing saturation for a known interval, Ki > 0, Tt > 0 | Per saturated step, ΔI = dt·(Ki·e + (u_applied − u_cmd)/Tt); post-saturation overshoot lower than with anti-windup disabled | M2 |
+| T-CTL-04 ⚙ | Back-calculation anti-windup — F0 with narrow limits forcing saturation for a known interval, Ki > 0, Kp > 0 | Per saturated step, ΔI = dt·Ki·e + (dt/Tt_eff)·(u_applied − u_cmd), with Tt_eff = max(Tt, dt) from the TRD §3.6 rule; post-saturation overshoot lower than with anti-windup disabled (Tt = ∞) | M2 |
 | T-CTL-05 ⚙ | `reset()` restores the initial state | Repeated episodes identical | M2 |
 | T-CTL-06 ⚙ | Every **registered** controller runs on every suite scenario | Finite outputs | M3 (legacy_ffp, pid_fixed); M4 (+ B1, B2, C, C_nom) |
 | T-CTL-07 ⚙ | Saturation feedback | `observe_applied` receives the clipped `u_applied` | M2 |
 | T-CTL-08 ⚙ | Bumpless start, no derivative kick — F0 (so y_meas[0] = y_true[0] = r[0]), Tf > 0 | u_cmd[0] = u_init; a later setpoint step adds no D-term impulse | M2 |
 | T-CTL-09 ⚙ | Ki = 0 integrator frozen | I unchanged across a forced-saturation interval | M2 |
+| T-CTL-10 ⚙ | **Derived constants and validation (TRD §3.6):** Tt = √(Ti·Td) or Ti; Tt_eff = max(Tt, dt) (a case with Tt < dt uses dt); Tf = Td/10 (Tf = 0 when Kd = 0); explicit Tt/Tf overrides honoured; `ConfigError` for each invalid case listed in TRD §3.6 (including Ki > 0 with Kp = 0 and no explicit Tt, and Kd > 0 with Kp = 0 and no explicit Tf) | Pass | M2 |
 | T-TUN-01 ⚙ | Budget accounting | B2 and C each perform exactly M candidate evaluations = M·n_T `run_episode` calls; B1 makes 0; C_nom makes M·n_T | M4 |
 | T-TUN-02 ⚙ | Split access | Before G2, tuners accept dev inputs only; tune inputs need a valid prereg lock (fixture lock in tests) | M4 |
 | T-TUN-03 ⚙ | Tuner determinism | Same seed → same gains | M4 |
@@ -129,7 +131,7 @@ Closed-loop tests also need a **stable configuration**: for legacy FF+P, |1 − 
 | T-INT-12 ⚙ | **Gains-lock ancestry:** a test run on a commit that does not descend from the gains tag, or with a gains lock that mismatches the tuning manifests, is refused | Raises | M3 |
 | T-PRV-01 ⚙ | Manifest schema v3, with split-dependent lock fields (TRD §6) | | M3 |
 | T-PRV-02 ⚙ | `payload_sha256` matches the files | | M3 |
-| T-PRV-03 ⚙ | Every `Parameter` has a unit and a tag; E has a `source_id` | | M2 |
+| T-PRV-03 ⚙ | Every `Parameter` has `dtype`, unit and tag; E has a `source_id`; `int` parameters use `fixed`/`int_uniform` with integer bounds (the delay `d` is `int_uniform`); declared constraints are enforced (K > 0, 0 < α ≤ 1, d ≥ 0); exempt values (ADR-005 Amendment 1) live only in the legacy path or in `tests/` | Pass | M2 |
 | T-PRV-04 ⚙ | Every `source_id` used in configs refers to a register entry with status "Verified" (needs U-09). Tier 1 uses: the B1 tuning rule (C-05) | | M4 |
 | T-UI-01 ⚙ | Banner: title + subtitle + status line on first render | AppTest | M6 |
 | T-UI-02 ⚙ | Tier 1 axes labelled "dimensionless" | AppTest | M6 |

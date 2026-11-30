@@ -165,13 +165,130 @@ Entries are append-only. Corrections are added as new entries that reference the
   - Both of those entries are kept as history.
 - **Optional follow-up:** if Yelzhan later confirms in writing, append a new entry. The gate result does not change.
 
+## 2026-11-24 (Asia/Almaty) — M1 engineering verification
+
+- **Environment:** macOS 26.6.2 (ARM64), CPython 3.11.18, pip 26.2.2, NumPy 2.4.6, pandas 3.1.1, Streamlit 1.67.0, pytest 9.2.0, and Ruff 0.17.6.
+- **Offline installation:** downloaded the macOS wheels and the pinned setuptools 80.9.0 build backend ahead of time. Installed the lock and the editable package in a fresh venv with `--no-index --find-links` and the pip cache disabled. The macOS sandbox rejected a test connection outside loopback. The constrained editable `[dev]` install, `pip check`, wheel build, and import from outside the checkout all passed.
+- **Offline launch:** with the same network policy, the headless Streamlit server bound to `127.0.0.1`. The health endpoint and app root returned HTTP 200, and Streamlit AppTest rendered three metrics without exceptions. The project configuration disables telemetry. Launching an installed environment uses no wheelhouse.
+- **Compatibility:** T-LEG-01..04 passed. Ruff lint and formatting checks passed. All 42 golden cases matched the original Git blob and current `simulate` output exactly. The full SHA-256 and fixture provenance are recorded in `tests/data/README.md`.
+- **CI and platform checks:** actionlint 1.7.7 accepted the PR, main-push, and manual trigger configuration. All 40 CPython 3.11 Windows x64 wheels and their active dependency metadata matched the lock in the local metadata check. Hosted macOS and Windows jobs and native Windows offline installation remain unverified.
+
+## 2026-11-24 — G1 decision record (gate still OPEN)
+- **Type:** decision record plus a placement note. Earlier entries are unchanged.
+- **Placement note:** the "M1 engineering verification" entry directly above was moved **verbatim** from below the "Template for future entries" heading to its chronological position. Its content is byte-identical; the previous layout is preserved in Git history (commit `10e1e5d`).
+- **Decisions recorded** (team technical direction, written by Sanzhar on 2026-11-24; formal approval at the G1 sign-off under IMPLEMENTATION_PLAN §1.2):
+  1. **ADR-005 Amendment 1:**
+     - `int`/`float` parameter types, with an `int_uniform` distribution for the delay `d`;
+     - load-time validation (K > 0, 0 < α ≤ 1, d ≥ 0);
+     - exemptions for V0.1 constants, deterministic test fixtures, and decided structural constants (N = 10).
+  2. **ADR-011, consolidated Decision:**
+     - integer episode keys (split_id: dev 0, tune 1, test 2; new test IDs for new protocol versions);
+     - explicit `scenario_index`;
+     - `SeedSequence(suite_seed, spawn_key=(split_id, scenario_index, sample_index))` spawned in the order params, disturbance, noise;
+     - canonical JSON and the `EpisodeInputs` hash recipe;
+     - results layout `results/<suite>/<split>/<run_id>/`.
+  3. **U-16 — adopted:** the back-calculation PID convention of TRD §3.6.
+     - `I[0] = u_init`; integrator disabled when Ki = 0; D on measurement with filter `a = Tf/(Tf+dt)`, `b = Kd/(Tf+dt)`;
+     - `I ← I + dt·Ki·e + (dt/Tt_eff)·(u_applied − u_cmd)`;
+     - Tt = √(Ti·Td) or Ti; `Tt_eff = max(Tt, dt)`; Tf = Td/10;
+     - fixed rules, identical for all compared controllers, never tuned; `ConfigError` validation rules.
+     - New tests T-CTL-10 and T-REP-11.
+  4. **U-15 — proposed:** P = **3 working days** of protected evidence-and-rehearsal time before the presentation. It is to be confirmed against the official finals schedule, which is not yet known.
+- **Hosted CI evidence:**
+  - **Independently verified** (`git ls-remote origin`, 2026-11-24): pull request **#2** exists. Its head `refs/pull/2/head` is `10e1e5dec92332dea49a55ca606b5f7031a0e67d`, identical to `feature/m1-foundation` at the time of checking. GitHub's test-merge commit `refs/pull/2/merge` is `c670f373c2f9779d3134b3169d16bfcf1ed40a78`.
+  - **Team-reported, NOT independently verified:** the team observed **successful macOS and Windows checks on PR #2** after the latest M1 synchronization. No workflow run URL, run ID or check result could be read from this environment (no `gh` CLI, and no API access to the private repository). They are therefore not recorded here.
+  - To complete: paste the run URL(s) and the commit SHA the checks ran on.
+- **G1 status: OPEN.** Remaining blockers:
+  - (a) U-01: official finals date unknown, so no gate calendar;
+  - (b) U-15: P = 3 needs confirmation against that schedule;
+  - (c) hosted CI run links not yet recorded;
+  - (d) G1 sign-off of ADR-005, ADR-011 and U-16 under §1.2.
+
+## 2026-11-24 — G1 calendar and decision status (gate still OPEN; earlier entries unchanged)
+- **Type:** planning decision and evidence record.
+- **U-01 (partly resolved):** **2026-12-10 is the team-confirmed readiness deadline**, as stated in writing by Sanzhar (project owner) on 2026-11-24. **It is not a verified official presentation date**; the official WISPO date remains unverified.
+- **U-15 (proposed):** a protected period of **2026-12-07 to 2026-12-09**, pending team sign-off.
+- **Calendar targets:** IMPLEMENTATION_PLAN §1.3. These are targets, not guaranteed completion dates:
+  - G1 Nov 25;
+  - M2–M3 Nov 26–29;
+  - M4–M5 Nov 30–Dec 3 (G2 Dec 1, G2b Dec 2);
+  - M6 Dec 4–6;
+  - G4 end of Dec 6;
+  - protected period Dec 7–9;
+  - readiness deadline Dec 10.
+  - Tier 2 (M7) has no slot and stays optional.
+- **Unchanged decisions:** ADR-005 Amendment 1, the ADR-011 consolidated Decision, and U-16 (TRD §3.6) are kept as recorded in the G1 decision record above.
+- **Hosted CI evidence:**
+  - **Verified** (`git ls-remote origin`, re-checked 2026-11-24): `refs/pull/2/head` = `refs/heads/feature/m1-foundation` = `10e1e5dec92332dea49a55ca606b5f7031a0e67d`.
+  - **Team-reported, not independently verified:** successful GitHub Actions checks on macOS and Windows for PR #2. No run URL or job ID is recorded.
+  - **Scope note:** any such checks cover commit `10e1e5d`. They do **not** cover the documentation changes made afterwards and not yet committed.
+- **G1 status: OPEN.** Items needed to pass:
+  1. team sign-off of ADR-005, ADR-011, U-16 and U-15 (both teammates, IMPLEMENTATION_PLAN §1.2);
+  2. hosted CI evidence for macOS and Windows: a run link, or a written observation naming the commit SHA the checks ran on.
+
+## 2026-11-24 (Asia/Almaty) — Sanzhar’s written G1 approval
+
+- **Sanzhar — direct written approval.** In his ChatGPT message dated 2026-11-24 (Asia/Almaty), Sanzhar approved these four G1 decisions:
+  1. ADR-005 Amendment 1.
+  2. ADR-011, consolidated Decision.
+  3. U-16, back-calculation anti-windup per TRD §3.6.
+  4. U-15, protected rehearsal period December 7–9, 2026.
+- **Yelzhan — G1 approval unconfirmed.** Team sign-off remains pending.
+- **G1 status: OPEN.**
+
+## 2026-11-24 — G1 hosted CI evidence (appended; earlier entries unchanged)
+- **Type:** evidence record.
+- **Run URL (supplied by Sanzhar, 2026-11-24):** https://github.com/sanchobay/FusionMind/actions/runs/45322973919
+- **Team-reported, NOT independently verified:**
+  - the team observed **successful** GitHub Actions checks on **macOS** and **Windows** for this run, after the M1 synchronization;
+  - the team associates the run with commit `10e1e5d` (`10e1e5dec92332dea49a55ca606b5f7031a0e67d`).
+- **Verification attempt (2026-11-24):**
+  - the run's commit SHA, job list and conclusions **could not be checked independently**, because no authenticated access to the private repository was available (no `gh` CLI; the browser extension was not connected);
+  - these details are therefore **not** recorded as verified, and no job IDs or job conclusions are recorded.
+- **Independently verified context** (`git ls-remote origin`, 2026-11-24): `refs/pull/2/head` and `refs/heads/feature/m1-foundation` both point to `10e1e5dec92332dea49a55ca606b5f7031a0e67d`. This shows the commit was the PR #2 head. It does **not** prove the run above executed on it.
+- **Scope:** checks on `10e1e5d` do not cover the documentation changes made afterwards and not yet committed. No code, test or dependency file has changed since `10e1e5d`.
+- **Approvals:** Sanzhar's written G1 approval (entry above) is unchanged. **Yelzhan's G1 approval remains unconfirmed.**
+- **G1 status: OPEN.**
+
+## 2026-11-24 — G1 team approval record (appended; earlier entries unchanged)
+- **Type:** approval record under IMPLEMENTATION_PLAN §1.2.
+- **Items:** ADR-005 Amendment 1 (parameter provenance); ADR-011 (reproducibility, consolidated Decision); U-16 (back-calculation PID anti-windup, TRD §3.6); U-15 (protected rehearsal period 2026-12-07 to 2026-12-09).
+- **Sanzhar — written approval (direct).** See the entry "Sanzhar's written G1 approval" above, which is unchanged.
+- **Yelzhan — approval as reported by Sanzhar.**
+  - Sanzhar reported, in writing on 2026-11-24 (reporting date), that Yelzhan **personally approved all four items**.
+  - **Not supplied, and therefore not recorded:** the channel (call, in person, message, …) and the date of Yelzhan's approval.
+  - **No written signature or written message from Yelzhan exists in this repository.**
+- **Policy check (§1.2):**
+  - this is not a written approval;
+  - as a documented verbal approval it needs the approver, items, channel, reporter and reporting date;
+  - **the channel is missing.** The record is therefore **incomplete**.
+- **Hosted CI evidence (unchanged, not upgraded):** run https://github.com/sanchobay/FusionMind/actions/runs/45322973919. macOS and Windows success and the association with commit `10e1e5d` are **team-reported, not independently verified** (see the "G1 hosted CI evidence" entry above).
+- **G1 status: OPEN.**
+- **To pass G1,** either:
+  - (a) Sanzhar supplies the channel of Yelzhan's approval, recorded here as a new entry (the conversation date may be "not specified"); or
+  - (b) Yelzhan gives a written approval (own message, commit or PR approval).
+
+  Then append a "G1 PASS" entry and set ADR-005, ADR-011, U-15 and U-16 to Accepted (G1).
+
+## 2026-11-24 — G1 PASS
+
+- **Sanzhar — written approval.** See the direct written approval dated 2026-11-24 above.
+- **Yelzhan — verbal approval, as reported by Sanzhar.** He approved all four decisions: ADR-005 Amendment 1 (parameter provenance), ADR-011 (consolidated Decision), U-16 (back-calculation PID anti-windup per TRD §3.6), and U-15 (protected rehearsal period 2026-12-07 to 2026-12-09).
+  - **Channel:** in person / face-to-face.
+  - **Reporter:** Sanzhar.
+  - **Report date:** 2026-11-24 (Asia/Almaty).
+  - **Meeting date:** not specified.
+- **Approval policy:** this entry supplies the channel required by IMPLEMENTATION_PLAN §1.2 and completes the team sign-off. It supersedes the earlier OPEN status.
+- **M1 evidence:** T-LEG-01..04 passed under pytest as recorded in the M1 engineering verification entry. The hosted run link provides the CI evidence called for in the G1 calendar and decision entry: https://github.com/sanchobay/FusionMind/actions/runs/45322973919. The macOS and Windows successes and the run's association with commit `10e1e5d` are **team-reported, not independently verified**. The separate verification of PR #2's head is recorded in the hosted CI evidence entry.
+- **Calendar:** U-15 is accepted for December 7–9, 2026. The team-confirmed readiness deadline is December 10, 2026, and the gate calendar is in IMPLEMENTATION_PLAN §1.3. The official presentation date remains unverified and is not a G1 requirement.
+
 ## Held-out evaluation log
 *Every held-out attempt recorded in `results/<suite>/test/ATTEMPTS.jsonl` is mirrored here: attempt ID, date, protocol version, outcome, deviation ID if any. **No attempts yet.***
 
 ## Unresolved decisions (open as of 2026-11-23)
 | ID | Decision | Blocks | Owner |
 |---|---|---|---|
-| U-01 | Exact WISPO finals date | Gate calendar, G3 feasibility | Team (R-1) |
+| U-01 | Finals timing. **Readiness deadline: 2026-12-10, team-confirmed** (Sanzhar, 2026-11-24): all deliverables complete before it. **Official presentation date: unverified**; record it with its source when known | Gate calendar (set); re-plan if the official date is earlier | Team (R-1) |
 | U-02 | Judging criteria, presentation format, whether subtitle and "AI" interpretation are acceptable | ADR-003, ADR-004 | Team (R-1) |
 | U-03 | Staged ADR approvals — single source: IMPLEMENTATION_PLAN §1.1 (G0: ADR-002 Amendment 1, ADR-009/010/012/013; G1: ADR-005/011; before M3: ADR-007 Part A, ADR-008; before M4: ADR-006; G2: ADR-003 claims part, ADR-004, ADR-007 Part B) | G0 … G2 | Both teammates |
 | U-04 | Who verifies citations, and by when | G2, G3 | Team |
@@ -185,8 +302,8 @@ Entries are append-only. Corrections are added as new entries that reference the
 | U-12 | Licence, and judge access to the code (private repository proposed in ADR-012) | Before any external sharing; not a G0 item | Team |
 | U-13 | **Decided — G0 PASS (2026-11-24):** Python 3.11; pip with a fully pinned `requirements-lock.txt` (ADR-010) | G0 (closed) | Both teammates |
 | U-14 | Whether ADR-001 should be marked "superseded in part by ADR-002" | Docs hygiene | Team |
-| U-15 | Length P of the protected evidence-and-rehearsal period (proposed ≥ 3 wd) | G1 | Team |
-| U-16 | Anti-windup method (back-calculation proposed; conditional integration as alternative), the Tt rule and the derivative-filter constant | G1 (needed by M2-T5) | Developer |
+| U-15 | Protected period **2026-12-07 to 2026-12-09** — **Accepted (G1)** on 2026-11-24 | G1 (closed) | Team |
+| U-16 | Back-calculation PID anti-windup convention of TRD §3.6 — **Accepted (G1)** on 2026-11-24 | G1 (closed; needed by M2-T5) | Developer |
 | U-18 | ~~Authoritative remote ledger~~ — **withdrawn 2026-11-23**: replaced by the Git workflow of TRD §7.6 (no decision needed) | — | — |
 | U-19 | Which scenario families are `primary` vs. `supplementary` | G2 | Both |
 | U-17 | Default `u_init` rule (equilibrium input x0/K proposed) and whether any scenario needs a different one | Before M3 (needed by M3-T3) | Developer |

@@ -18,7 +18,7 @@ Evidence labels: **[E]** established physics or method · **[S]** simplifying as
 
 ## 2. Target architecture (ADR-009)
 ```
-configs/ (TOML, versioned) ─► typed frozen configs ─► Evaluator ─► results/<suite>/<run_id>/{episodes.csv, summary.json, manifest.json}
+configs/ (TOML, versioned) ─► typed frozen configs ─► Evaluator ─► results/<suite>/<split>/<run_id>/{episodes.csv, summary.json, manifest.json}
                                                         │   ▲
               EpisodeInputs (pre-generated, exogenous) ─┤   │ Metrics ─► Statistics (paired bootstrap)
                                                         ▼   │
@@ -60,7 +60,7 @@ tests/  results/
 - Metrics sum over k = 0 … N−1 as a left Riemann sum (ADR-008).
 
 ### 3.2 Exogenous inputs are pre-generated (paired design, ADR-011)
-Before an episode starts, the runner builds an immutable `EpisodeInputs` object from the **episode key** `(suite_version, split, scenario_id, sample_index)` alone. It never depends on the controller.
+Before an episode starts, the runner builds an immutable `EpisodeInputs` object from the **episode key** `(suite_version, split_id, scenario_index, sample_index)` alone (integer IDs per ADR-011 §1). It never depends on the controller.
 
 ```python
 @dataclass(frozen=True)
@@ -75,7 +75,7 @@ class EpisodeInputs:
     sha256: str                        # hash of all fields above
 ```
 
-**Random streams:** `SeedSequence(entropy=suite_seed, spawn_key=(split_id, scenario_index, sample_index))` is spawned into **three independent child streams**: `params`, `disturbance`, `noise`. Consequences:
+**Random streams:** `SeedSequence(entropy=suite_seed, spawn_key=(split_id, scenario_index, sample_index))` is spawned into **three independent child streams**, in the order `params`, `disturbance`, `noise` (ADR-011 §2). Consequences:
 - adding noise does not change the sampled parameters;
 - a controller can never consume random numbers from the plant streams.
 
@@ -83,7 +83,7 @@ class EpisodeInputs:
 - Disturbances are **exogenous**: they may depend on k and on the episode streams, never on the state or the command.
 - **Immutability of array contents:**
   - The `EpisodeInputs` constructor copies every array (`np.array(x, dtype=np.float64, copy=True, order="C")`) and then sets `arr.flags.writeable = False`.
-  - `sha256` is computed over a canonical byte encoding: field name, dtype `<f8`, shape, then `arr.tobytes()` in field order; scalars are encoded via `repr`.
+  - `sha256` follows ADR-011 §4: a canonical JSON header (key, plant_params, x0, u_init, array names/dtypes/shapes), a newline, then the little-endian array bytes of `setpoint`, `disturbance`, `meas_noise`.
   - Trace arrays are made read-only when an episode finishes.
   - Code needing a modified array must copy it explicitly. Writing to a frozen array raises `ValueError` (T-REP-10).
 - Controllers must be deterministic. Any controller randomness (e.g. inside a stochastic policy) needs its own stream, recorded in the manifest.
@@ -137,20 +137,49 @@ After the loop, record `x_final = output(s[N])`.
 
 **Consequence:** a change in `u_cmd` at step k₀ first affects `y_true` at step k₀ + d + 1 (test T-MOD-05).
 
-### 3.6 PID with anti-windup (ADR-006)
-Discrete PID on error e[k] = r[k] − y_meas[k]:
-- **P term:** `Kp·e[k]`.
-- **D term:** on the **measurement**, not the error, to avoid derivative kick. It uses a first-order filter: `D[k] = (Tf/(Tf+dt))·D[k−1] − (Kd/(Tf+dt))·(y_meas[k] − y_meas[k−1])`, with D[0] = 0 and y_meas[−1] = y_meas[0].
-- **Ki = 0 (no integral action):** the integrator is **disabled**. I stays at I[0] for the whole episode, and the back-calculation term is not applied. So with Ki = Kd = 0, `u_cmd = Kp·e + I[0]` exactly, including during saturation (T-CTL-02, T-CTL-09).
-- **I term (Ki > 0):** the integrator state I is updated in `observe_applied` by **back-calculation**: `I ← I + dt·(Ki·e[k] + (1/Tt)·(u_applied[k] − u_cmd[k]))`.
-  - The tracking time constant `Tt` is a tagged [S] parameter (proposed default rule: Tt = √(Ti·Td), or Tt = Ti when Td = 0).
-  - Conditional integration is the documented alternative.
-- **Initialization:** `I[0] = u_init` (bumpless start), D[0] = 0.
-- **Command:** `u_cmd[k] = Kp·e[k] + I[k] + D[k]`, using I before its own update at step k.
-- **Legacy:** `legacy_ffp` implements `u_cmd = r + Kp·(r − y_meas)` exactly. It has no integrator, so `observe_applied` is a no-op.
+### 3.6 PID with anti-windup (U-16, adopted 2026-11-24; identical for every compared PID controller)
+Parallel-form gains `Kp, Ki, Kd ≥ 0`, time step `dt > 0`, actuator limits `u_min < u_max`.
+
+**State:** integrator `I`, derivative term `D`, previous measurement `y_prev`, and the cached error `e` and command `u_cmd`.
+
+**`reset(limits, u_init, r0, y0, dt)`:** `I = u_init` (bumpless start), `D = 0`, `y_prev = None`.
+
+**`act(k, r, y)`** (y = y_meas[k]):
+```
+e      = r − y
+if y_prev is None: y_prev = y                       # so D[0] = 0
+D      = a·D − b·(y − y_prev),   a = Tf/(Tf + dt),  b = Kd/(Tf + dt)    # derivative on measurement, filtered
+y_prev = y
+u_cmd  = Kp·e + I + D                                # uses I before this step's update; cache e, u_cmd
+```
+
+**`observe_applied(k, u_cmd, u_applied)`** (called by the runner after clipping, TRD §3.5):
+```
+if Ki > 0:  I ← I + dt·Ki·e + (dt/Tt_eff)·(u_applied − u_cmd)      # back-calculation
+if Ki = 0:  I unchanged (integrator disabled; no back-calculation)
+```
+
+**Derived constants:** fixed rules, never tuned; computed once at `reset`.
+- `Ti = Kp/Ki` (when Ki > 0); `Td = Kd/Kp` (when Kd > 0).
+- `Tt = √(Ti·Td)` if Kd > 0, else `Tt = Ti`. Then **`Tt_eff = max(Tt, dt)`**, which keeps the tracking factor `dt/Tt_eff ≤ 1`.
+- `Tf = Td/N` with **N = 10** (tag [S], a structural constant per ADR-005 Amendment 1). If Kd = 0, then D ≡ 0 and Tf is irrelevant (set Tf = 0).
+- **Explicit overrides:** a config may give `Tt` (> 0) or `Tf` (≥ 0) explicitly. They are tagged [S] and recorded in the manifest.
+
+**Validation (refuse at load, `ConfigError`):**
+- any gain < 0, dt ≤ 0, u_min ≥ u_max, N ≤ 0;
+- **Ki > 0 with Kp = 0 and no explicit Tt** (Ti undefined);
+- **Kd > 0 with Kp = 0 and no explicit Tf** (Td undefined);
+- explicit Tt ≤ 0 or Tf < 0.
+
+**"Anti-windup disabled"** (comparison reference in T-CTL-04 only) means the tracking term is omitted (Tt = ∞).
+
+**Legacy:** `legacy_ffp` implements `u_cmd = r + Kp·(r − y_meas)` exactly. It has no integrator, so `observe_applied` is a no-op.
+
+**Tests:** T-CTL-02, T-CTL-04, T-CTL-07, T-CTL-08, T-CTL-09, T-CTL-10.
 
 ### 3.7 Tier 1 surrogate plant (all [S] — abstract, dimensionless)
 `x[k+1] = x[k] + α·(K·u_eff[k] − x[k]) + w[k]`.
+- Validation: `0 < α ≤ 1`, `K > 0`, delay `d` an integer ≥ 0 (ADR-005 Amendment 1).
 - Optional state bounds `[x_min, x_max]` exist **only** for the legacy-compatibility configuration. With bounds, `x[k+1]` is clipped after the update.
 - α, K, d, the noise standard deviation and the disturbance profiles are declared in `configs/parameters/tier1.toml` with tag [S]. **No values are fixed here.**
 
@@ -176,13 +205,13 @@ If G3 passes, the plant follows the same contracts (§3). The table below is a *
 | Not modelled | Plasma, burn, magnetic nozzle, thermal, neutronics, structure | [F] |
 
 ## 5. Typed configuration (ADR-005)
-`Parameter{name, value | range, distribution, unit or "dimensionless", tag E/S/F, source_id, note}`.
+`Parameter{name, dtype (float | int), value | range, distribution (float: fixed, uniform, loguniform; int: fixed, int_uniform), unit or "dimensionless", tag E/S/F, source_id, note, constraints}`. Exemptions for V0.1 constants, test fixtures and decided structural constants: ADR-005 Amendment 1.
 
 **Rules:**
 - Every numeric constant comes from a `Parameter` or a typed config (T-PRV-03).
 - Tag E requires a `source_id` with status "Verified".
 - Configs are frozen dataclasses loaded from TOML and validated at load time.
-- **Canonical hash:** SHA-256 of sorted-key JSON, with floats serialized by `repr`.
+- **Canonical hash:** SHA-256 of the canonical JSON defined in ADR-011 §4.
 
 ## 6. Provenance (ADR-011)
 Each run writes `episodes.csv`, `summary.json` and `manifest.json` under `results/<suite>/<split>/<run_id>/`.
