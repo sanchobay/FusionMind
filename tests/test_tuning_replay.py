@@ -314,14 +314,15 @@ def test_t_tun_10_replay_requires_committed_evidence_and_valid_prereg(repo):
 
 def test_t_tun_10_caller_cannot_waive_required_frozen_configuration(repo):
     fixtures.prepare_prereg(repo)
-    lock = repo / fixtures.PREREG
-    lines = lock.read_text(encoding="utf-8").splitlines()
-    lock.write_text(
+    lines = (repo / fixtures.PREREG).read_text(encoding="utf-8").splitlines()
+    # Write bytes: text mode would emit CRLF on Windows, unlike the committed LF blob.
+    fixtures.write(
+        repo,
+        fixtures.PREREG,
         "\n".join(
             line for line in lines if not line.startswith(f'"{fixtures.SCHEDULE}"')
         )
         + "\n",
-        encoding="utf-8",
     )
     head = fixtures.commit(repo)
     fixtures.git(repo, "tag", "-f", f"{SUITE}-prereg", head)

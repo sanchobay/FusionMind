@@ -57,20 +57,32 @@ def commit(root):
     return git(root, "rev-parse", "HEAD")
 
 
+FIXTURE_TEXT_FILES = (
+    SUITE_PATH,
+    PARAMS,
+    CONTROLLERS,
+    SCHEDULE,
+    CITATIONS,
+    "pyproject.toml",
+    "requirements-lock.txt",
+)
+
+
+def copy_committed_text(source, dest):
+    """Copy text in the LF form that the fixture's `* text eol=lf` rule commits.
+
+    A Windows checkout of a `text=auto` file has CRLF line endings. Protected checks
+    compare working files with committed blobs byte for byte, so fixtures must start
+    with working files identical to the blobs Git records.
+    """
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(source.read_bytes().replace(b"\r\n", b"\n"))
+
+
 @pytest.fixture
 def repo(tmp_path, monkeypatch):
-    for name in (
-        SUITE_PATH,
-        PARAMS,
-        CONTROLLERS,
-        SCHEDULE,
-        CITATIONS,
-        "pyproject.toml",
-        "requirements-lock.txt",
-    ):
-        dest = tmp_path / name
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(PROJECT / name, dest)
+    for name in FIXTURE_TEXT_FILES:
+        copy_committed_text(PROJECT / name, tmp_path / name)
     shutil.copytree(
         PROJECT / "src/fusionmind",
         tmp_path / "src/fusionmind",
@@ -786,3 +798,43 @@ def test_failed_publication_leaves_no_empty_result_directories(
     repeated = evaluate(repo, SUITE, "dev")
     manifest = verify_payloads(repeated)
     assert manifest["code_dirty"] is True and manifest["payload_sha256"] == baseline
+
+
+def test_fixture_text_copy_uses_the_committed_lf_bytes(tmp_path):
+    # Reproduces a Windows `text=auto` checkout, independent of the host platform.
+    source = write(tmp_path, "crlf/citations.toml", b'a = "1"\r\nb = "2"\r\n')
+    copy_committed_text(source, tmp_path / "fixture/citations.toml")
+    assert (tmp_path / "fixture/citations.toml").read_bytes() == b'a = "1"\nb = "2"\n'
+
+
+def test_fixture_working_files_equal_committed_blobs(repo):
+    def assert_blob_identity(names):
+        for name in names:
+            blob = protocol.git(repo, "show", f"HEAD:{name}")
+            assert (repo / name).read_bytes() == blob, name
+            assert b"\r\n" not in blob, name
+
+    assert_blob_identity((*FIXTURE_TEXT_FILES, ".gitattributes"))
+    prepare_prereg(repo)
+    assert_blob_identity((PREREG, SUITE_PATH, CONTROLLERS, SCHEDULE))
+    assert protocol.digest((repo / CITATIONS).read_bytes()) == protocol.digest(
+        protocol.git(repo, "show", f"HEAD:{CITATIONS}")
+    )
+
+
+def test_crlf_working_copy_of_a_committed_lock_is_refused(repo):
+    # A text-mode write on Windows emits CRLF, while Git commits LF. After staging,
+    # Git normalizes the copy to the committed blob, so the tree looks clean. The
+    # verifier must keep comparing exact bytes rather than normalizing artifacts.
+    prepare_prereg(repo)
+    lock = repo / PREREG
+    lock.write_bytes(lock.read_bytes().replace(b"\n", b"\r\n"))
+    git(repo, "add", "-A")
+    assert not git(repo, "status", "--porcelain", "--untracked-files=all")
+    assert b"\r\n" not in protocol.git(repo, "show", f"HEAD:{PREREG}")
+    for split in ("tune", "test"):
+        with pytest.raises(ProtocolError, match=f"{PREREG} does not match"):
+            protocol.authorize(
+                repo, suite(repo), split, protocol.config_paths(SUITE).values()
+            )
+    assert not (repo / "results").exists()
