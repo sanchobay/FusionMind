@@ -577,6 +577,14 @@ Entries are append-only. Corrections are added as new entries that reference the
 - A disposable Git fixture used the real profile sampler with a separate seed. Replay reproduced the ordered keys, plant parameters, arrays and input hashes exactly without accessing the real protected batches. The coordinated-fabrication regressions still passed with zero-tolerance replay.
 - Validation on macOS arm64 with CPython 3.11.18, NumPy 2.4.6 and pandas 3.1.1 yielded 293 passing tests, including 14 new cases. Ruff lint and formatting, all 42 exact legacy baseline comparisons, citation-register checks and committed M3 dev evidence verification passed. No real tune or test run, protocol lock, gains lock, or final scientific setting was created. G2 and G2b remain pending.
 
+## 2026-12-01 (Asia/Almaty) — Correction and runtime fingerprint v2 (pre-G2 preparation)
+
+- **Type:** correction; engineering change before G2.
+- **Correction to "2026-11-25 (Asia/Almaty) — M4 tuning replay and evidence integrity" (LOW-B).** That entry says the verifier "independently computes" the objective and refers to "independent replay". Independent replay means deterministic re-execution of the frozen code independently of logged objective values. It uses the same simulator, objective and optimizer implementations. No separate implementation exists. The earlier entry is left unchanged.
+- **Runtime fingerprint policy v2 (LOW-A).** The canonical verification environment now also records `sys.version`, the Python build tag and compiler, the SHA-256 of the resolved base interpreter executable and of every shared libpython loaded by the process. Binaries are keyed by file name, so a byte-identical runtime restored in another directory keeps its pin. Unidentifiable runtimes fail closed. No protected manifest or preregistration lock existed under v1, so v1 is retired without migrating any recorded artifact (TRD §7.3).
+- **Observation (this machine, not a pin decision):** the standalone CPython 3.11.18 build in `.venv/.python` links its interpreter statically. It ships `libpython3.11.dylib` but does not load it, so the shared-runtime entry is empty and the executable hash covers the interpreter.
+- **Status:** MEDIUM-A (restoration not yet demonstrated) remains open. No restoration rehearsal, environment pin, protocol lock, tag, tune run or test run was created. G2 and G2b remain Pending.
+
 ## Template for future entries
 - Date:
 - Type: decision / pre-registration / run / deviation / correction
