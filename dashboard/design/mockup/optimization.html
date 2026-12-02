@@ -16,139 +16,139 @@ number on these pages is synthetic and is not a result · static HTML, not the
 Streamlit app</span></div>
 <div class="block">
 <header class="hdr" data-fm="page_header"><div class="hdr-title"><svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 L29 16 L16 29 L3 16 Z"/><path class="core" d="M16 10 L22 16 L16 22 L10 16 Z"/></svg><span data-title="registered">FusionMind: AI-Driven Optimization and Intelligent Control of Fusion Propulsion Systems for Deep Space Exploration</span></div><div class="hdr-sub" data-fm="subtitle">A reduced-order, fusion-propulsion-inspired control and optimization study.</div><div class="hdr-status" data-fm="status_line"><span class="lbl">Status</span><span>Research prototype <span aria-hidden='true'>·</span> no fusion or plasma simulation <span aria-hidden='true'>·</span> optimization-based tuning: not yet implemented <span aria-hidden='true'>·</span> finals deliverable: Tier 1 only</span></div></header>
-<div class="ptitle" data-fm="page_title"><div class="ptitle-row"><h1>Optimization</h1><div class="row"><span class="badge dev" data-fm="badge">Dev split · illustrative · not evidence</span><span class="badge whatif" data-fm="badge">What-if on dev data · not evidence</span></div></div><p class="lead">Grid search and the cross-entropy method (CEM), both implemented in <code>fusionmind.tuning</code>, tuned live at an equal budget on the dev split.</p></div><div class="callout warn" data-fm="callout" role="note"><span class="k">In-sample</span><div>Both tuners are scored on the very episodes they were tuned on. This is a what-if on dev data, not evidence. The pre-registered held-out comparison is pending (G2, G2b).</div></div><div class="cols c12"><section class="card " data-fm="card" data-mock="1"><div class="card-hd"><div class="card-hd-l"><h2>Tuning settings</h2></div><div class="card-hd-r"><span class="badge whatif" data-fm="badge">What-if on dev data · not evidence</span><span class="mock" title="Synthetic number made for the mockup">MOCK</span></div></div><dl class="kv"><dt>Budget</dt><dd>64 candidate evaluations each</dd><dt>Grid search</dt><dd>4 × 4 × 4 points</dd><dt>CEM</dt><dd>4 generations × 16, 4 elites</dd><dt>Objective</dt><dd>mean IAE over 4 dev episodes</dd><dt>Seed</dt><dd>fixed, reported</dd></dl><p class="field-help">[S] demo settings, not pre-registered. The frozen settings arrive with the protocol lock (G2).</p><div class="row"><a class="btn primary" data-fm="button" href="#" role="button">Run on the dev split</a></div></section><div class="cols"><section class="kpi-group" data-fm="kpi_row" data-mock="1"><div class="card-hd"><div class="card-hd-l"><h2 class="kpi-group-t">Leaderboard · mean dev IAE, lower is better</h2></div><div class="card-hd-r"><span class="badge dev" data-fm="badge">Dev split · illustrative · not evidence</span></div></div><div class="cols c3"><div class="kpi" data-fm="kpi" data-mock="1"><div class="kpi-label"><span class="kpi-name"><svg viewBox="0 0 48 12" aria-hidden="true"><line class="ln s-you" x1="0" y1="6" x2="48" y2="6"/></svg><span>Your gains</span></span><span class="row"><span class="mock" title="Synthetic number made for the mockup">MOCK</span></span></div><div class="kpi-value">15.14</div><div class="kpi-foot">any number of tries</div></div><div class="kpi" data-fm="kpi" data-mock="1"><div class="kpi-label"><span class="kpi-name"><svg viewBox="0 0 48 12" aria-hidden="true"><line class="ln s-grid" x1="0" y1="6" x2="48" y2="6"/></svg><span>Grid search (dev, in-sample)</span></span><span class="row"><span class="mock" title="Synthetic number made for the mockup">MOCK</span></span></div><div class="kpi-value">6.05</div><div class="kpi-foot">64 candidate evaluations</div></div><div class="kpi is-lowest" data-fm="kpi" data-mock="1"><div class="kpi-label"><span class="kpi-name"><svg viewBox="0 0 48 12" aria-hidden="true"><line class="ln s-cem" x1="0" y1="6" x2="48" y2="6"/></svg><span>CEM (dev, in-sample)</span></span><span class="row"><span class="flag">lowest</span><span class="mock" title="Synthetic number made for the mockup">MOCK</span></span></div><div class="kpi-value">5.78</div><div class="kpi-foot">64 candidate evaluations</div></div></div></section><section class="card " data-fm="card" data-mock="1"><div class="card-hd"><div class="card-hd-l"><h2>Selected gains</h2></div><div class="card-hd-r"><span class="badge dev" data-fm="badge">Dev split · illustrative · not evidence</span><span class="mock" title="Synthetic number made for the mockup">MOCK</span></div></div><div class="tbl-wrap" data-fm="table"><table class="tbl"><thead><tr><th class="" scope="col">Tuner</th><th class="n" scope="col">Kp</th><th class="n" scope="col">Ki</th><th class="n" scope="col">Kd</th><th class="n" scope="col">Mean dev IAE</th><th class="n" scope="col">Budget used</th></tr></thead><tbody><tr><td class="">Your gains</td><td class="n"><span class="num">1.80</span></td><td class="n"><span class="num">0.40</span></td><td class="n"><span class="num">0.00</span></td><td class="n"><span class="num">15.14</span></td><td class="n">any</td></tr><tr><td class="">Grid search (dev, in-sample)</td><td class="n"><span class="num">1.20</span></td><td class="n"><span class="num">0.20</span></td><td class="n"><span class="num">0.40</span></td><td class="n"><span class="num">6.05</span></td><td class="n"><span class="num">64</span></td></tr><tr><td class="">CEM (dev, in-sample)</td><td class="n"><span class="num">1.18</span></td><td class="n"><span class="num">0.27</span></td><td class="n"><span class="num">0.71</span></td><td class="n"><span class="num">5.78</span></td><td class="n"><span class="num">64</span></td></tr></tbody></table></div><p class="cap">Ties go to the smaller gain vector. No candidate is re-scored outside the budget.</p></section></div></div><div class="cols c2"><section class="card " data-fm="card" data-mock="1"><div class="card-hd"><div class="card-hd-l"><h2>Best score so far</h2><span class="card-sub">Same budget, same objective, same episodes</span></div><div class="card-hd-r"><span class="badge dev" data-fm="badge">Dev split · illustrative · not evidence</span><span class="mock" title="Synthetic number made for the mockup">MOCK</span></div></div><div class="chart-box"><div class="legend" data-fm="legend"><span class="legend-item"><svg viewBox="0 0 48 12" aria-hidden="true"><line class="ln s-grid" x1="0" y1="6" x2="48" y2="6"/></svg>Grid search</span><span class="legend-item"><svg viewBox="0 0 48 12" aria-hidden="true"><line class="ln s-cem" x1="0" y1="6" x2="48" y2="6"/></svg>CEM</span></div><svg class="chart" viewBox="0 0 480 340" role="img" aria-labelledby="conv-t conv-d" data-fm="chart" preserveAspectRatio="xMidYMid meet">
+<div class="ptitle" data-fm="page_title"><div class="ptitle-row"><h1>Optimization</h1><div class="row"><span class="badge dev" data-fm="badge">Dev split · illustrative · not evidence</span><span class="badge whatif" data-fm="badge">What-if on dev data · not evidence</span></div></div><p class="lead">Grid search and the cross-entropy method (CEM), both implemented in <code>fusionmind.tuning</code>, tuned live at an equal budget on the dev split.</p></div><div class="callout warn" data-fm="callout" role="note"><span class="k">In-sample</span><div>Both tuners are scored on the very episodes they were tuned on. This is a what-if on dev data, not evidence. The pre-registered held-out comparison is pending (G2, G2b).</div></div><div class="cols c12"><section class="card " data-fm="card" data-mock="1"><div class="card-hd"><div class="card-hd-l"><h2>Tuning settings</h2></div><div class="card-hd-r"><span class="badge whatif" data-fm="badge">What-if on dev data · not evidence</span><span class="mock" title="Synthetic number made for the mockup">MOCK</span></div></div><dl class="kv"><dt>Budget</dt><dd>64 candidate evaluations each</dd><dt>Grid search</dt><dd>4 × 4 × 4 points</dd><dt>CEM</dt><dd>4 generations × 16, 4 elites</dd><dt>Objective</dt><dd>mean IAE over 4 dev episodes</dd><dt>Seed</dt><dd>fixed, reported</dd></dl><p class="field-help">[S] demo settings, not pre-registered. The frozen settings arrive with the protocol lock (G2).</p><div class="row"><a class="btn primary" data-fm="button" href="#" role="button">Run on the dev split</a></div></section><div class="cols"><section class="kpi-group" data-fm="kpi_row" data-mock="1"><div class="card-hd"><div class="card-hd-l"><h2 class="kpi-group-t">Leaderboard · mean dev IAE, lower is better</h2></div><div class="card-hd-r"><span class="badge dev" data-fm="badge">Dev split · illustrative · not evidence</span></div></div><div class="cols c3"><div class="kpi" data-fm="kpi" data-mock="1"><div class="kpi-label"><span class="kpi-name"><svg viewBox="0 0 48 12" aria-hidden="true"><line class="ln s-you" x1="0" y1="6" x2="48" y2="6"/></svg><span>Your gains</span></span><span class="row"><span class="mock" title="Synthetic number made for the mockup">MOCK</span></span></div><div class="kpi-value">15.14</div><div class="kpi-foot">any number of tries</div></div><div class="kpi" data-fm="kpi" data-mock="1"><div class="kpi-label"><span class="kpi-name"><svg viewBox="0 0 48 12" aria-hidden="true"><line class="ln s-grid" x1="0" y1="6" x2="48" y2="6"/></svg><span>Grid search (dev, in-sample)</span></span><span class="row"><span class="mock" title="Synthetic number made for the mockup">MOCK</span></span></div><div class="kpi-value">6.05</div><div class="kpi-foot">64 candidate evaluations</div></div><div class="kpi is-lowest" data-fm="kpi" data-mock="1"><div class="kpi-label"><span class="kpi-name"><svg viewBox="0 0 48 12" aria-hidden="true"><line class="ln s-cem" x1="0" y1="6" x2="48" y2="6"/></svg><span>CEM (dev, in-sample)</span></span><span class="row"><span class="flag">lowest</span><span class="mock" title="Synthetic number made for the mockup">MOCK</span></span></div><div class="kpi-value">5.78</div><div class="kpi-foot">64 candidate evaluations</div></div></div></section><section class="card " data-fm="card" data-mock="1"><div class="card-hd"><div class="card-hd-l"><h2>Selected gains</h2></div><div class="card-hd-r"><span class="badge dev" data-fm="badge">Dev split · illustrative · not evidence</span><span class="mock" title="Synthetic number made for the mockup">MOCK</span></div></div><div class="tbl-wrap" data-fm="table"><table class="tbl"><thead><tr><th class="" scope="col">Tuner</th><th class="n" scope="col">Kp</th><th class="n" scope="col">Ki</th><th class="n" scope="col">Kd</th><th class="n" scope="col">Mean dev IAE</th><th class="n" scope="col">Budget used</th></tr></thead><tbody><tr><td class="">Your gains</td><td class="n"><span class="num">1.80</span></td><td class="n"><span class="num">0.40</span></td><td class="n"><span class="num">0.00</span></td><td class="n"><span class="num">15.14</span></td><td class="n">any</td></tr><tr><td class="">Grid search (dev, in-sample)</td><td class="n"><span class="num">1.20</span></td><td class="n"><span class="num">0.20</span></td><td class="n"><span class="num">0.40</span></td><td class="n"><span class="num">6.05</span></td><td class="n"><span class="num">64</span></td></tr><tr><td class="">CEM (dev, in-sample)</td><td class="n"><span class="num">1.18</span></td><td class="n"><span class="num">0.27</span></td><td class="n"><span class="num">0.71</span></td><td class="n"><span class="num">5.78</span></td><td class="n"><span class="num">64</span></td></tr></tbody></table></div><p class="cap">Ties go to the smaller gain vector. No candidate is re-scored outside the budget.</p></section></div></div><div class="cols c2"><section class="card " data-fm="card" data-mock="1"><div class="card-hd"><div class="card-hd-l"><h2>Best score so far</h2><span class="card-sub">Same budget, same objective, same episodes</span></div><div class="card-hd-r"><span class="badge dev" data-fm="badge">Dev split · illustrative · not evidence</span><span class="mock" title="Synthetic number made for the mockup">MOCK</span></div></div><div class="chart-box"><div class="legend" data-fm="legend"><span class="legend-item"><svg viewBox="0 0 48 12" aria-hidden="true"><line class="ln s-grid" x1="0" y1="6" x2="48" y2="6"/></svg>Grid search</span><span class="legend-item"><svg viewBox="0 0 48 12" aria-hidden="true"><line class="ln s-cem" x1="0" y1="6" x2="48" y2="6"/></svg>CEM</span></div><svg class="chart" viewBox="0 0 448 340" role="img" aria-labelledby="conv-t conv-d" data-fm="chart" preserveAspectRatio="xMidYMid meet">
 <title id="conv-t">Best objective so far versus candidate evaluations (MOCK data)</title>
 <desc id="conv-d">Lowest mean dev IAE found after each candidate evaluation, for grid search and CEM at the same budget of 64. Synthetic.</desc>
-<line class="grid" x1="72" x2="456" y1="276.0" y2="276.0"/>
+<line class="grid" x1="72" x2="424" y1="276.0" y2="276.0"/>
 <text class="tick" x="64" y="281.0" text-anchor="end">0</text>
-<line class="grid" x1="72" x2="456" y1="192.0" y2="192.0"/>
+<line class="grid" x1="72" x2="424" y1="192.0" y2="192.0"/>
 <text class="tick" x="64" y="197.0" text-anchor="end">4</text>
-<line class="grid" x1="72" x2="456" y1="108.0" y2="108.0"/>
+<line class="grid" x1="72" x2="424" y1="108.0" y2="108.0"/>
 <text class="tick" x="64" y="113.0" text-anchor="end">8</text>
-<line class="grid" x1="72" x2="456" y1="24.0" y2="24.0"/>
+<line class="grid" x1="72" x2="424" y1="24.0" y2="24.0"/>
 <text class="tick" x="64" y="29.0" text-anchor="end">12</text>
 <line class="grid grid-v" x1="72.0" x2="72.0" y1="24" y2="276"/>
 <text class="tick" x="72.0" y="298" text-anchor="middle">0</text>
-<line class="grid grid-v" x1="168.0" x2="168.0" y1="24" y2="276"/>
-<text class="tick" x="168.0" y="298" text-anchor="middle">16</text>
-<line class="grid grid-v" x1="264.0" x2="264.0" y1="24" y2="276"/>
-<text class="tick" x="264.0" y="298" text-anchor="middle">32</text>
-<line class="grid grid-v" x1="360.0" x2="360.0" y1="24" y2="276"/>
-<text class="tick" x="360.0" y="298" text-anchor="middle">48</text>
-<line class="grid grid-v" x1="456.0" x2="456.0" y1="24" y2="276"/>
-<text class="tick" x="456.0" y="298" text-anchor="middle">64</text>
-<line class="axis" x1="72" x2="456" y1="276" y2="276"/>
+<line class="grid grid-v" x1="160.0" x2="160.0" y1="24" y2="276"/>
+<text class="tick" x="160.0" y="298" text-anchor="middle">16</text>
+<line class="grid grid-v" x1="248.0" x2="248.0" y1="24" y2="276"/>
+<text class="tick" x="248.0" y="298" text-anchor="middle">32</text>
+<line class="grid grid-v" x1="336.0" x2="336.0" y1="24" y2="276"/>
+<text class="tick" x="336.0" y="298" text-anchor="middle">48</text>
+<line class="grid grid-v" x1="424.0" x2="424.0" y1="24" y2="276"/>
+<text class="tick" x="424.0" y="298" text-anchor="middle">64</text>
+<line class="axis" x1="72" x2="424" y1="276" y2="276"/>
 <line class="axis" x1="72" x2="72" y1="24" y2="276"/>
-<path class="ln s-grid" d="M78.0 24.0 H84.0 V24.0 H90.0 V24.0 H96.0 V24.0 H102.0 V56.2 H108.0 V69.9 H114.0 V79.2 H120.0 V79.2 H126.0 V79.2 H132.0 V79.2 H138.0 V79.2 H144.0 V79.2 H150.0 V79.2 H156.0 V79.2 H162.0 V79.2 H168.0 V79.2 H174.0 V79.2 H180.0 V79.2 H186.0 V79.2 H192.0 V79.2 H198.0 V113.6 H204.0 V135.2 H210.0 V142.5 H216.0 V146.4 H222.0 V146.4 H228.0 V146.4 H234.0 V146.4 H240.0 V146.4 H246.0 V146.4 H252.0 V146.4 H258.0 V146.4 H264.0 V148.9 H270.0 V148.9 H276.0 V148.9 H282.0 V148.9 H288.0 V148.9 H294.0 V148.9 H300.0 V148.9 H306.0 V148.9 H312.0 V148.9 H318.0 V148.9 H324.0 V148.9 H330.0 V148.9 H336.0 V148.9 H342.0 V148.9 H348.0 V148.9 H354.0 V148.9 H360.0 V148.9 H366.0 V148.9 H372.0 V148.9 H378.0 V148.9 H384.0 V148.9 H390.0 V148.9 H396.0 V148.9 H402.0 V148.9 H408.0 V148.9 H414.0 V148.9 H420.0 V148.9 H426.0 V148.9 H432.0 V148.9 H438.0 V148.9 H444.0 V148.9 H450.0 V148.9 H456.0 V148.9"/>
-<path class="ln s-cem" d="M78.0 64.7 H84.0 V91.3 H90.0 V91.3 H96.0 V91.3 H102.0 V91.3 H108.0 V154.7 H114.0 V154.7 H120.0 V154.7 H126.0 V154.7 H132.0 V154.7 H138.0 V154.7 H144.0 V154.7 H150.0 V154.7 H156.0 V154.7 H162.0 V154.7 H168.0 V154.7 H174.0 V154.7 H180.0 V154.7 H186.0 V154.7 H192.0 V154.7 H198.0 V154.7 H204.0 V154.7 H210.0 V154.7 H216.0 V154.7 H222.0 V154.7 H228.0 V154.7 H234.0 V154.7 H240.0 V154.7 H246.0 V154.7 H252.0 V154.7 H258.0 V154.7 H264.0 V154.7 H270.0 V154.7 H276.0 V154.7 H282.0 V154.7 H288.0 V154.7 H294.0 V154.7 H300.0 V154.7 H306.0 V154.7 H312.0 V154.7 H318.0 V154.7 H324.0 V154.7 H330.0 V154.7 H336.0 V154.7 H342.0 V154.7 H348.0 V154.7 H354.0 V154.7 H360.0 V154.7 H366.0 V154.7 H372.0 V154.7 H378.0 V154.7 H384.0 V154.7 H390.0 V154.7 H396.0 V154.7 H402.0 V154.7 H408.0 V154.7 H414.0 V154.7 H420.0 V154.7 H426.0 V154.7 H432.0 V154.7 H438.0 V154.7 H444.0 V154.7 H450.0 V154.7 H456.0 V154.7"/>
-<text class="wm" x="448" y="44" text-anchor="end">MOCK DATA</text>
-<text class="ax-title" x="264.0" y="328" text-anchor="middle">Candidate evaluations (budget used)</text>
+<path class="ln s-grid" d="M77.5 24.0 H83.0 V24.0 H88.5 V24.0 H94.0 V24.0 H99.5 V56.2 H105.0 V69.9 H110.5 V79.2 H116.0 V79.2 H121.5 V79.2 H127.0 V79.2 H132.5 V79.2 H138.0 V79.2 H143.5 V79.2 H149.0 V79.2 H154.5 V79.2 H160.0 V79.2 H165.5 V79.2 H171.0 V79.2 H176.5 V79.2 H182.0 V79.2 H187.5 V113.6 H193.0 V135.2 H198.5 V142.5 H204.0 V146.4 H209.5 V146.4 H215.0 V146.4 H220.5 V146.4 H226.0 V146.4 H231.5 V146.4 H237.0 V146.4 H242.5 V146.4 H248.0 V148.9 H253.5 V148.9 H259.0 V148.9 H264.5 V148.9 H270.0 V148.9 H275.5 V148.9 H281.0 V148.9 H286.5 V148.9 H292.0 V148.9 H297.5 V148.9 H303.0 V148.9 H308.5 V148.9 H314.0 V148.9 H319.5 V148.9 H325.0 V148.9 H330.5 V148.9 H336.0 V148.9 H341.5 V148.9 H347.0 V148.9 H352.5 V148.9 H358.0 V148.9 H363.5 V148.9 H369.0 V148.9 H374.5 V148.9 H380.0 V148.9 H385.5 V148.9 H391.0 V148.9 H396.5 V148.9 H402.0 V148.9 H407.5 V148.9 H413.0 V148.9 H418.5 V148.9 H424.0 V148.9"/>
+<path class="ln s-cem" d="M77.5 64.7 H83.0 V91.3 H88.5 V91.3 H94.0 V91.3 H99.5 V91.3 H105.0 V154.7 H110.5 V154.7 H116.0 V154.7 H121.5 V154.7 H127.0 V154.7 H132.5 V154.7 H138.0 V154.7 H143.5 V154.7 H149.0 V154.7 H154.5 V154.7 H160.0 V154.7 H165.5 V154.7 H171.0 V154.7 H176.5 V154.7 H182.0 V154.7 H187.5 V154.7 H193.0 V154.7 H198.5 V154.7 H204.0 V154.7 H209.5 V154.7 H215.0 V154.7 H220.5 V154.7 H226.0 V154.7 H231.5 V154.7 H237.0 V154.7 H242.5 V154.7 H248.0 V154.7 H253.5 V154.7 H259.0 V154.7 H264.5 V154.7 H270.0 V154.7 H275.5 V154.7 H281.0 V154.7 H286.5 V154.7 H292.0 V154.7 H297.5 V154.7 H303.0 V154.7 H308.5 V154.7 H314.0 V154.7 H319.5 V154.7 H325.0 V154.7 H330.5 V154.7 H336.0 V154.7 H341.5 V154.7 H347.0 V154.7 H352.5 V154.7 H358.0 V154.7 H363.5 V154.7 H369.0 V154.7 H374.5 V154.7 H380.0 V154.7 H385.5 V154.7 H391.0 V154.7 H396.5 V154.7 H402.0 V154.7 H407.5 V154.7 H413.0 V154.7 H418.5 V154.7 H424.0 V154.7"/>
+<text class="wm" x="416" y="44" text-anchor="end">MOCK DATA</text>
+<text class="ax-title" x="248.0" y="328" text-anchor="middle">Candidate evaluations (budget used)</text>
 <text class="ax-title" transform="translate(18 150.0) rotate(-90)" text-anchor="middle">Best mean dev IAE (dimensionless)</text>
-</svg></div></section><section class="card " data-fm="card" data-mock="1"><div class="card-hd"><div class="card-hd-l"><h2>Where each tuner looked</h2><span class="card-sub">Projection onto Kp and Ki</span></div><div class="card-hd-r"><span class="badge dev" data-fm="badge">Dev split · illustrative · not evidence</span><span class="mock" title="Synthetic number made for the mockup">MOCK</span></div></div><div class="chart-box"><div class="legend" data-fm="legend"><span class="legend-item"><svg viewBox="0 0 48 12" aria-hidden="true"><rect class="pt-grid" x="18" y="1" width="10" height="10"/></svg>Grid point</span><span class="legend-item"><svg viewBox="0 0 48 12" aria-hidden="true"><circle class="pt-cem" cx="24" cy="6" r="5"/></svg>CEM sample</span></div><svg class="chart" viewBox="0 0 480 340" role="img" aria-labelledby="gains-t gains-d" data-fm="chart" preserveAspectRatio="xMidYMid meet">
+</svg></div></section><section class="card " data-fm="card" data-mock="1"><div class="card-hd"><div class="card-hd-l"><h2>Where each tuner looked</h2><span class="card-sub">Projection onto Kp and Ki</span></div><div class="card-hd-r"><span class="badge dev" data-fm="badge">Dev split · illustrative · not evidence</span><span class="mock" title="Synthetic number made for the mockup">MOCK</span></div></div><div class="chart-box"><div class="legend" data-fm="legend"><span class="legend-item"><svg viewBox="0 0 48 12" aria-hidden="true"><rect class="pt-grid" x="18" y="1" width="10" height="10"/></svg>Grid point</span><span class="legend-item"><svg viewBox="0 0 48 12" aria-hidden="true"><circle class="pt-cem" cx="24" cy="6" r="5"/></svg>CEM sample</span></div><svg class="chart" viewBox="0 0 448 340" role="img" aria-labelledby="gains-t gains-d" data-fm="chart" preserveAspectRatio="xMidYMid meet">
 <title id="gains-t">Evaluated gains in the Kp–Ki plane (MOCK data)</title>
 <desc id="gains-d">Grid points (squares) and CEM samples (circles) projected onto Kp and Ki. Synthetic.</desc>
-<line class="grid" x1="72" x2="456" y1="276.0" y2="276.0"/>
+<line class="grid" x1="72" x2="424" y1="276.0" y2="276.0"/>
 <text class="tick" x="64" y="281.0" text-anchor="end">0</text>
-<line class="grid" x1="72" x2="456" y1="192.0" y2="192.0"/>
+<line class="grid" x1="72" x2="424" y1="192.0" y2="192.0"/>
 <text class="tick" x="64" y="197.0" text-anchor="end">0.2</text>
-<line class="grid" x1="72" x2="456" y1="108.0" y2="108.0"/>
+<line class="grid" x1="72" x2="424" y1="108.0" y2="108.0"/>
 <text class="tick" x="64" y="113.0" text-anchor="end">0.4</text>
-<line class="grid" x1="72" x2="456" y1="24.0" y2="24.0"/>
+<line class="grid" x1="72" x2="424" y1="24.0" y2="24.0"/>
 <text class="tick" x="64" y="29.0" text-anchor="end">0.6</text>
 <line class="grid grid-v" x1="72.0" x2="72.0" y1="24" y2="276"/>
 <text class="tick" x="72.0" y="298" text-anchor="middle">0</text>
-<line class="grid grid-v" x1="168.0" x2="168.0" y1="24" y2="276"/>
-<text class="tick" x="168.0" y="298" text-anchor="middle">0.8</text>
-<line class="grid grid-v" x1="264.0" x2="264.0" y1="24" y2="276"/>
-<text class="tick" x="264.0" y="298" text-anchor="middle">1.6</text>
-<line class="grid grid-v" x1="360.0" x2="360.0" y1="24" y2="276"/>
-<text class="tick" x="360.0" y="298" text-anchor="middle">2.4</text>
-<line class="grid grid-v" x1="456.0" x2="456.0" y1="24" y2="276"/>
-<text class="tick" x="456.0" y="298" text-anchor="middle">3.2</text>
-<line class="axis" x1="72" x2="456" y1="276" y2="276"/>
+<line class="grid grid-v" x1="160.0" x2="160.0" y1="24" y2="276"/>
+<text class="tick" x="160.0" y="298" text-anchor="middle">0.8</text>
+<line class="grid grid-v" x1="248.0" x2="248.0" y1="24" y2="276"/>
+<text class="tick" x="248.0" y="298" text-anchor="middle">1.6</text>
+<line class="grid grid-v" x1="336.0" x2="336.0" y1="24" y2="276"/>
+<text class="tick" x="336.0" y="298" text-anchor="middle">2.4</text>
+<line class="grid grid-v" x1="424.0" x2="424.0" y1="24" y2="276"/>
+<text class="tick" x="424.0" y="298" text-anchor="middle">3.2</text>
+<line class="axis" x1="72" x2="424" y1="276" y2="276"/>
 <line class="axis" x1="72" x2="72" y1="24" y2="276"/>
-<text class="wm" x="448" y="44" text-anchor="end">MOCK DATA</text>
-<text class="ax-title" x="264.0" y="328" text-anchor="middle">Kp (dimensionless)</text>
+<text class="wm" x="416" y="44" text-anchor="end">MOCK DATA</text>
+<text class="ax-title" x="248.0" y="328" text-anchor="middle">Kp (dimensionless)</text>
 <text class="ax-title" transform="translate(18 150.0) rotate(-90)" text-anchor="middle">Ki (dimensionless)</text>
-<rect class="pt-grid" x="114.0" y="249.0" width="12" height="12"/>
-<rect class="pt-grid" x="114.0" y="186.0" width="12" height="12"/>
-<rect class="pt-grid" x="114.0" y="123.0" width="12" height="12"/>
-<rect class="pt-grid" x="114.0" y="60.0" width="12" height="12"/>
-<rect class="pt-grid" x="210.0" y="249.0" width="12" height="12"/>
-<rect class="pt-grid" x="210.0" y="186.0" width="12" height="12"/>
-<rect class="pt-grid" x="210.0" y="123.0" width="12" height="12"/>
-<rect class="pt-grid" x="210.0" y="60.0" width="12" height="12"/>
-<rect class="pt-grid" x="306.0" y="249.0" width="12" height="12"/>
-<rect class="pt-grid" x="306.0" y="186.0" width="12" height="12"/>
-<rect class="pt-grid" x="306.0" y="123.0" width="12" height="12"/>
-<rect class="pt-grid" x="306.0" y="60.0" width="12" height="12"/>
-<rect class="pt-grid" x="402.0" y="249.0" width="12" height="12"/>
-<rect class="pt-grid" x="402.0" y="186.0" width="12" height="12"/>
-<rect class="pt-grid" x="402.0" y="123.0" width="12" height="12"/>
-<rect class="pt-grid" x="402.0" y="60.0" width="12" height="12"/>
-<circle class="pt-cem" cx="114.1" cy="185.8" r="4"/>
-<circle class="pt-cem" cx="250.5" cy="146.1" r="4"/>
-<circle class="pt-cem" cx="122.8" cy="184.2" r="4"/>
-<circle class="pt-cem" cx="314.9" cy="145.9" r="4"/>
-<circle class="pt-cem" cx="306.9" cy="93.6" r="4"/>
-<circle class="pt-cem" cx="193.9" cy="139.1" r="4"/>
-<circle class="pt-cem" cx="264.2" cy="27.7" r="4"/>
-<circle class="pt-cem" cx="276.7" cy="174.5" r="4"/>
-<circle class="pt-cem" cx="266.1" cy="108.4" r="4"/>
-<circle class="pt-cem" cx="147.2" cy="92.7" r="4"/>
-<circle class="pt-cem" cx="219.2" cy="122.6" r="4"/>
-<circle class="pt-cem" cx="235.4" cy="163.3" r="4"/>
-<circle class="pt-cem" cx="371.5" cy="167.8" r="4"/>
-<circle class="pt-cem" cx="328.1" cy="137.3" r="4"/>
-<circle class="pt-cem" cx="188.0" cy="111.8" r="4"/>
-<circle class="pt-cem" cx="222.3" cy="41.5" r="4"/>
-<circle class="pt-cem" cx="190.6" cy="68.9" r="4"/>
-<circle class="pt-cem" cx="206.2" cy="76.9" r="4"/>
-<circle class="pt-cem" cx="212.1" cy="194.0" r="4"/>
-<circle class="pt-cem" cx="230.3" cy="126.4" r="4"/>
-<circle class="pt-cem" cx="226.0" cy="173.8" r="4"/>
-<circle class="pt-cem" cx="195.5" cy="89.0" r="4"/>
-<circle class="pt-cem" cx="195.6" cy="127.7" r="4"/>
-<circle class="pt-cem" cx="188.9" cy="118.6" r="4"/>
-<circle class="pt-cem" cx="199.3" cy="138.4" r="4"/>
-<circle class="pt-cem" cx="201.5" cy="105.1" r="4"/>
-<circle class="pt-cem" cx="201.7" cy="67.4" r="4"/>
-<circle class="pt-cem" cx="229.3" cy="124.1" r="4"/>
-<circle class="pt-cem" cx="212.7" cy="174.8" r="4"/>
-<circle class="pt-cem" cx="204.3" cy="132.5" r="4"/>
-<circle class="pt-cem" cx="176.8" cy="99.5" r="4"/>
-<circle class="pt-cem" cx="203.0" cy="158.9" r="4"/>
-<circle class="pt-cem" cx="197.2" cy="117.7" r="4"/>
-<circle class="pt-cem" cx="202.3" cy="118.0" r="4"/>
-<circle class="pt-cem" cx="198.8" cy="80.7" r="4"/>
-<circle class="pt-cem" cx="197.9" cy="134.2" r="4"/>
-<circle class="pt-cem" cx="204.2" cy="86.9" r="4"/>
-<circle class="pt-cem" cx="200.5" cy="48.3" r="4"/>
-<circle class="pt-cem" cx="193.9" cy="108.3" r="4"/>
-<circle class="pt-cem" cx="200.0" cy="112.1" r="4"/>
-<circle class="pt-cem" cx="198.6" cy="105.2" r="4"/>
-<circle class="pt-cem" cx="205.6" cy="82.6" r="4"/>
-<circle class="pt-cem" cx="197.4" cy="168.2" r="4"/>
-<circle class="pt-cem" cx="210.5" cy="74.5" r="4"/>
-<circle class="pt-cem" cx="207.8" cy="157.9" r="4"/>
-<circle class="pt-cem" cx="193.4" cy="98.7" r="4"/>
-<circle class="pt-cem" cx="199.8" cy="101.4" r="4"/>
-<circle class="pt-cem" cx="204.1" cy="169.5" r="4"/>
-<circle class="pt-cem" cx="204.9" cy="118.1" r="4"/>
-<circle class="pt-cem" cx="203.5" cy="149.7" r="4"/>
-<circle class="pt-cem" cx="201.8" cy="164.4" r="4"/>
-<circle class="pt-cem" cx="204.5" cy="109.6" r="4"/>
-<circle class="pt-cem" cx="204.9" cy="148.9" r="4"/>
-<circle class="pt-cem" cx="200.3" cy="165.3" r="4"/>
-<circle class="pt-cem" cx="197.2" cy="135.5" r="4"/>
-<circle class="pt-cem" cx="199.9" cy="179.6" r="4"/>
-<circle class="pt-cem" cx="207.8" cy="96.5" r="4"/>
-<circle class="pt-cem" cx="198.0" cy="150.5" r="4"/>
-<circle class="pt-cem" cx="206.6" cy="120.6" r="4"/>
-<circle class="pt-cem" cx="198.2" cy="159.5" r="4"/>
-<circle class="pt-cem" cx="209.1" cy="145.4" r="4"/>
-<circle class="pt-cem" cx="201.3" cy="153.9" r="4"/>
-<circle class="pt-cem" cx="202.2" cy="93.0" r="4"/>
+<rect class="pt-grid" x="110.0" y="249.0" width="12" height="12"/>
+<rect class="pt-grid" x="110.0" y="186.0" width="12" height="12"/>
+<rect class="pt-grid" x="110.0" y="123.0" width="12" height="12"/>
+<rect class="pt-grid" x="110.0" y="60.0" width="12" height="12"/>
+<rect class="pt-grid" x="198.0" y="249.0" width="12" height="12"/>
+<rect class="pt-grid" x="198.0" y="186.0" width="12" height="12"/>
+<rect class="pt-grid" x="198.0" y="123.0" width="12" height="12"/>
+<rect class="pt-grid" x="198.0" y="60.0" width="12" height="12"/>
+<rect class="pt-grid" x="286.0" y="249.0" width="12" height="12"/>
+<rect class="pt-grid" x="286.0" y="186.0" width="12" height="12"/>
+<rect class="pt-grid" x="286.0" y="123.0" width="12" height="12"/>
+<rect class="pt-grid" x="286.0" y="60.0" width="12" height="12"/>
+<rect class="pt-grid" x="374.0" y="249.0" width="12" height="12"/>
+<rect class="pt-grid" x="374.0" y="186.0" width="12" height="12"/>
+<rect class="pt-grid" x="374.0" y="123.0" width="12" height="12"/>
+<rect class="pt-grid" x="374.0" y="60.0" width="12" height="12"/>
+<circle class="pt-cem" cx="110.6" cy="185.8" r="4"/>
+<circle class="pt-cem" cx="235.6" cy="146.1" r="4"/>
+<circle class="pt-cem" cx="118.5" cy="184.2" r="4"/>
+<circle class="pt-cem" cx="294.7" cy="145.9" r="4"/>
+<circle class="pt-cem" cx="287.3" cy="93.6" r="4"/>
+<circle class="pt-cem" cx="183.7" cy="139.1" r="4"/>
+<circle class="pt-cem" cx="248.2" cy="27.7" r="4"/>
+<circle class="pt-cem" cx="259.7" cy="174.5" r="4"/>
+<circle class="pt-cem" cx="249.9" cy="108.4" r="4"/>
+<circle class="pt-cem" cx="141.0" cy="92.7" r="4"/>
+<circle class="pt-cem" cx="206.9" cy="122.6" r="4"/>
+<circle class="pt-cem" cx="221.7" cy="163.3" r="4"/>
+<circle class="pt-cem" cx="346.6" cy="167.8" r="4"/>
+<circle class="pt-cem" cx="306.8" cy="137.3" r="4"/>
+<circle class="pt-cem" cx="178.4" cy="111.8" r="4"/>
+<circle class="pt-cem" cx="209.7" cy="41.5" r="4"/>
+<circle class="pt-cem" cx="180.7" cy="68.9" r="4"/>
+<circle class="pt-cem" cx="195.0" cy="76.9" r="4"/>
+<circle class="pt-cem" cx="200.4" cy="194.0" r="4"/>
+<circle class="pt-cem" cx="217.1" cy="126.4" r="4"/>
+<circle class="pt-cem" cx="213.2" cy="173.8" r="4"/>
+<circle class="pt-cem" cx="185.2" cy="89.0" r="4"/>
+<circle class="pt-cem" cx="185.3" cy="127.7" r="4"/>
+<circle class="pt-cem" cx="179.2" cy="118.6" r="4"/>
+<circle class="pt-cem" cx="188.7" cy="138.4" r="4"/>
+<circle class="pt-cem" cx="190.7" cy="105.1" r="4"/>
+<circle class="pt-cem" cx="190.9" cy="67.4" r="4"/>
+<circle class="pt-cem" cx="216.2" cy="124.1" r="4"/>
+<circle class="pt-cem" cx="201.0" cy="174.8" r="4"/>
+<circle class="pt-cem" cx="193.2" cy="132.5" r="4"/>
+<circle class="pt-cem" cx="168.1" cy="99.5" r="4"/>
+<circle class="pt-cem" cx="192.1" cy="158.9" r="4"/>
+<circle class="pt-cem" cx="186.8" cy="117.7" r="4"/>
+<circle class="pt-cem" cx="191.4" cy="118.0" r="4"/>
+<circle class="pt-cem" cx="188.2" cy="80.7" r="4"/>
+<circle class="pt-cem" cx="187.4" cy="134.2" r="4"/>
+<circle class="pt-cem" cx="193.2" cy="86.9" r="4"/>
+<circle class="pt-cem" cx="189.8" cy="48.3" r="4"/>
+<circle class="pt-cem" cx="183.8" cy="108.3" r="4"/>
+<circle class="pt-cem" cx="189.3" cy="112.1" r="4"/>
+<circle class="pt-cem" cx="188.1" cy="105.2" r="4"/>
+<circle class="pt-cem" cx="194.4" cy="82.6" r="4"/>
+<circle class="pt-cem" cx="186.9" cy="168.2" r="4"/>
+<circle class="pt-cem" cx="199.0" cy="74.5" r="4"/>
+<circle class="pt-cem" cx="196.5" cy="157.9" r="4"/>
+<circle class="pt-cem" cx="183.2" cy="98.7" r="4"/>
+<circle class="pt-cem" cx="189.2" cy="101.4" r="4"/>
+<circle class="pt-cem" cx="193.0" cy="169.5" r="4"/>
+<circle class="pt-cem" cx="193.8" cy="118.1" r="4"/>
+<circle class="pt-cem" cx="192.5" cy="149.7" r="4"/>
+<circle class="pt-cem" cx="191.0" cy="164.4" r="4"/>
+<circle class="pt-cem" cx="193.5" cy="109.6" r="4"/>
+<circle class="pt-cem" cx="193.8" cy="148.9" r="4"/>
+<circle class="pt-cem" cx="189.6" cy="165.3" r="4"/>
+<circle class="pt-cem" cx="186.7" cy="135.5" r="4"/>
+<circle class="pt-cem" cx="189.2" cy="179.6" r="4"/>
+<circle class="pt-cem" cx="196.5" cy="96.5" r="4"/>
+<circle class="pt-cem" cx="187.5" cy="150.5" r="4"/>
+<circle class="pt-cem" cx="195.4" cy="120.6" r="4"/>
+<circle class="pt-cem" cx="187.6" cy="159.5" r="4"/>
+<circle class="pt-cem" cx="197.6" cy="145.4" r="4"/>
+<circle class="pt-cem" cx="190.5" cy="153.9" r="4"/>
+<circle class="pt-cem" cx="191.3" cy="93.0" r="4"/>
 </svg></div></section></div>
 </div>
 </main>

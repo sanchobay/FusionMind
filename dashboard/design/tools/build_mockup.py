@@ -471,7 +471,10 @@ def page_overview() -> str:
         '<li><span>Protocol freeze (G2)</span><span class="st pend">pending</span></li>'
         '<li><span>Gains freeze (G2b)</span><span class="st pend">pending</span></li>'
         '<li><span>Held-out evaluation</span><span class="st na">not run</span></li>'
-        "</ul>",
+        "</ul>"
+        '<p class="muted">No result is shown until one recorded held-out run '
+        "passes verification.</p>"
+        '<div class="row"><a class="btn" href="results.html">Open Results</a></div>',
         sub="From the repository documents",
     )
     loop = card(
@@ -509,15 +512,7 @@ def page_overview() -> str:
             "and shows you where every number comes from.",
         )
         + f'<div class="cols c3 stretch">{what}{not_claim}{status}</div>'
-        + f'<div class="cols c21">{loop}'
-        + card(
-            "Held-out results",
-            '<div class="verdict"><span class="verdict-word">NOT RUN</span>'
-            '<p class="muted">Nothing is shown until one recorded held-out run '
-            "passes verification.</p>"
-            '<a class="btn" href="results.html">Open Results</a></div>',
-        )
-        + "</div>"
+        + loop
         + '<h2 data-nodata="1">Booth path · 90 seconds</h2>'
         + f'<div class="cols c4 stretch">{"".join(tiles)}</div>'
     )
@@ -662,7 +657,7 @@ def page_settings() -> str:
         "Response on dev sample A",
         chart_box(
             ch.response_chart(
-                "set-resp", ["legacy", "grid", "you"], width=640, height=380
+                "set-resp", ["legacy", "grid", "you"], width=608, height=380
             ),
             legend(
                 [
@@ -962,7 +957,8 @@ def page_results() -> str:
         )
         + primary
         + f'<div class="cols c21">{forest}{prov}</div>'
-        + f'<div class="cols c2">{medians}{failures}</div>'
+        + medians
+        + failures
         + supp
         + "</div>"
     )

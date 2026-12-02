@@ -475,7 +475,7 @@ def convergence_chart() -> str:
         title="Best objective so far versus candidate evaluations",
         desc="Lowest mean dev IAE found after each candidate evaluation, for grid "
         "search and CEM at the same budget of 64. Synthetic.",
-        frame=Frame(480, 340, 0, 64, 0, 12),
+        frame=Frame(448, 340, 0, 64, 0, 12),
         x_ticks=[0, 16, 32, 48, 64],
         y_ticks=[0, 4, 8, 12],
         x_label="Candidate evaluations (budget used)",
@@ -485,7 +485,7 @@ def convergence_chart() -> str:
 
 def gains_scatter() -> str:
     _, _, grid_pts, cem_pts = _tuning_trace()
-    fr = Frame(480, 340, 0, 3.2, 0, 0.6)
+    fr = Frame(448, 340, 0, 3.2, 0, 0.6)
     out = plot(
         [],
         chart_id="gains",
@@ -520,7 +520,7 @@ def forest_chart() -> str:
         ("C − B1", -0.444, -0.555, -0.333, "s-b1"),
         ("B2 − B1", -0.222, -0.333, -0.111, "s-grid"),
     ]
-    fr = Frame(640, 260, -0.6, 0.2, 0, 3, left=168, bottom=64, top=24)
+    fr = Frame(608, 260, -0.6, 0.2, 0, 3, left=168, bottom=64, top=24)
     out = [
         (
             f'<svg class="chart" viewBox="0 0 {fr.width} {fr.height}" role="img" '
@@ -563,8 +563,8 @@ def forest_chart() -> str:
     )
     out.append(
         f'<text class="ax-title" x="{_f((fr.left + fr.width - fr.right) / 2)}" '
-        f'y="{fr.height - 12}" text-anchor="middle">Paired ΔIAE, lower median '
-        "(dimensionless) · negative = left controller better</text>"
+        f'y="{fr.height - 12}" text-anchor="middle">Paired ΔIAE (dimensionless) '
+        "· negative = left better</text>"
     )
     out.append("</svg>")
     return "\n".join(out)
