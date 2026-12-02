@@ -528,12 +528,13 @@ Entries are append-only. Corrections are added as new entries that reference the
 | C-17 | Rubinstein & Kroese, *The Cross-Entropy Method* (2004) (formerly C-06) | Optional secondary reference for C | E | Unverified |
 | C-18 | de Boer, Kroese, Mannor & Rubinstein (2005), "A Tutorial on the Cross-Entropy Method", *Annals of Operations Research* 134(1), 19–67, DOI 10.1007/s10479-005-5724-z — record checked via Crossref; claims C-18.1–C-18.6 source-checked by the reviewer 2026-11-24 (author-hosted copy). Independent ChatGPT Work visual recheck on 2026-11-25 (pp. 30, 33–36, 53, 64). | Generic CE optimization algorithm and its limitations; proposed `source_id` for C | E | Verified (Sanzhar Kuralbay, 2026-11-25, direct attestation) |
 | C-19 | Kroese, Porotsky & Rubinstein (2006), "The Cross-Entropy Method for Continuous Multi-Extremal Optimization", *Methodology and Computing in Applied Probability* 8(3), 383–407, DOI 10.1007/s11009-006-9753-0 — record checked via Crossref; full text not accessed | Gaussian continuous CE variant (if accessible) | E | Unverified |
+| C-20 | Efron & Tibshirani (1985), "The Bootstrap Method for Assessing Statistical Accuracy", *Behaviormetrika* 12(17), 1–35, DOI 10.2333/bhmk.12.17_1 — record checked via Crossref 2026-12-02; full text not opened for the register; locators reported by ChatGPT Work, not checked | **Proposed** alternative to C-09 for the paired, group-wise percentile bootstrap (pending team approval) | E | Unverified |
 
 ### Verification schedule aligned with Tier 1 (FM-003)
 | Required by | Entries | Condition |
 |---|---|---|
 | Before M4 | C-05 (B1 rule); C-06 **or** C-07 (whichever optimizer U-06 selects) — *2026-11-24: C-06 under proposed U-06 (CEM); C-07 then only if CMA-ES is discussed. Later 2026-11-24: C-06 not accessible; proposed to verify C-18 instead (C-06 optional). 2026-11-25: U-06 Accepted — required before M4-T1/M4-T3: C-05 and C-18 (C-06 optional)* | Always (Tier 1 uses them in configs or methods) |
-| Before G2 | C-09 (bootstrap); C-04 (only if metric definitions are cited) | Always / if cited |
+| Before G2 | C-09 (bootstrap) — *2026-12-02: C-20 proposed as the alternative bootstrap source, pending team approval*; C-04 (only if metric definitions are cited) | Always / if cited |
 | Before G4 | C-01, C-02, C-11 | Only if used in presentation materials |
 | G3 only | C-03 or C-10, C-12, C-13 | Only if Tier 2 is considered |
 | Only if FR-S-03 | C-08 | Stretch goal only |
@@ -584,6 +585,32 @@ Entries are append-only. Corrections are added as new entries that reference the
 - **Runtime fingerprint policy v2 (LOW-A).** The canonical verification environment now also records `sys.version`, the Python build tag and compiler, the SHA-256 of the resolved base interpreter executable and of every shared libpython loaded by the process. Binaries are keyed by file name, so a byte-identical runtime restored in another directory keeps its pin. Unidentifiable runtimes fail closed. No protected manifest or preregistration lock existed under v1, so v1 is retired without migrating any recorded artifact (TRD §7.3).
 - **Observation (this machine, not a pin decision):** the standalone CPython 3.11.18 build in `.venv/.python` links its interpreter statically. It ships `libpython3.11.dylib` but does not load it, so the shared-runtime entry is empty and the executable hash covers the interpreter.
 - **Status:** MEDIUM-A (restoration not yet demonstrated) remains open. No restoration rehearsal, environment pin, protocol lock, tag, tune run or test run was created. G2 and G2b remain Pending.
+
+## 2026-12-02 (Asia/Almaty) — macOS CI runner pin and proposed bootstrap source C-20 (pre-G2)
+
+- **CI runner.** PR #6: Windows CI passed; on macOS, hosted runner acquisition failed three consecutive times, so no macOS tests ran in hosted CI (team-reported; no run URL recorded here). GitHub's `macos-latest` label now points to macOS 26 arm64. `.github/workflows/ci.yml` now requests `macos-15` (macOS 15, Apple silicon/arm64) and checks `uname -m` = `arm64` on macOS. All locked native wheels require at most macOS 14 on arm64 (NumPy `macosx_14_0_arm64`), so the lock is compatible. Every other step and check is unchanged; nothing is skipped and nothing uses `continue-on-error`.
+  - **Availability is not guaranteed.** A pinned label does not guarantee that a hosted runner is acquired or starts promptly. GitHub supports only the two newest macOS versions, so `macos-15` will eventually be deprecated and need re-pinning.
+  - **CI is not the canonical environment.** Hosted runners check portability. The canonical scientific environment is still the pinned local machine (TRD §7.3, policy v2); this change does not affect it.
+- **Proposed source C-20.** C-09 (Efron & Tibshirani 1993, Chapter 13) could not be accessed. ChatGPT Work (AI) identified an openly accessible primary article: Efron & Tibshirani (1985), *Behaviormetrika* 12(17), 1–35, DOI 10.2333/bhmk.12.17_1 (record confirmed via Crossref 2026-12-02). It is registered as a separate source, C-20, status **unverified**. C-09 is unchanged and stays unverified.
+  - Its proposed claims, all **pending**, carry ChatGPT Work's reported locators in `proposed_locator` (unchecked):
+    - C-20.1: paired resampling, Section 2, pp. 3–4;
+    - C-20.2: separate group-wise resampling, Section 5, pp. 14–15;
+    - C-20.3: percentile intervals, Section 7, p. 23, equations 7.1–7.2.
+  - **Published methodology** that C-20 is proposed to support: resampling whole paired units with replacement, resampling separate groups independently, and percentile confidence intervals from the bootstrap distribution.
+  - **FusionMind choices [S], not supported by C-20 (or C-09):**
+    - the lower median of Δ as the statistic;
+    - the failure encoding (+∞/−∞, and 0 for both-failed pairs) and sorting with infinite values;
+    - stratification by *primary family* as the group definition;
+    - B = 9999 and the recorded seed;
+    - the inverted-CDF (non-interpolating) quantile definition;
+    - reporting infinite endpoints as "unbounded" and treating them as inconclusive;
+    - the margin δ, any failure-rate cap and the ADR-007 Part B decision rule.
+  - **Proposed citation replacement (not applied):** once C-20.1–C-20.3 are verified and the team approves, ADR-008 §5 and ADR-007 ("Assumptions requiring verification") would cite C-20 for the bootstrap method in place of C-09, and the "Before G2" schedule row would list C-20. C-09 would then be optional and stay unverified.
+  - **Team approval record (blank; to be completed by the teammates themselves):**
+    - Teammate 1 — name: ______ ; decision (approve / reject C-20 as the G2 bootstrap source): ______ ; date: ______
+    - Teammate 2 — name: ______ ; decision: ______ ; date: ______
+    - Claim verification (each locator checked against the PDF; copy read; supported / partly / not supported): C-20.1 ______ ; C-20.2 ______ ; C-20.3 ______ ; verified_by ______ ; verified_on ______
+- **Status:** C-09 unverified; C-20 unverified, no claim checked; nothing approved; G2 and G2b not frozen; no protected data accessed.
 
 ## Template for future entries
 - Date:

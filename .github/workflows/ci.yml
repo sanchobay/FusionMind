@@ -17,7 +17,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
+          # Explicit macOS 15 Apple-silicon (arm64) runner instead of macos-latest,
+          # which GitHub moved to macOS 26. Hosted-runner availability and start
+          # times are not guaranteed by this pin. CI runs are portability checks;
+          # the canonical scientific environment is the pinned local machine (TRD §7.3).
+          - os: macos-15
             python: .venv/bin/python
           - os: windows-latest
             python: .venv/Scripts/python.exe
@@ -35,6 +39,9 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
+      - name: Confirm the macOS runner is Apple silicon
+        if: runner.os == 'macOS'
+        run: test "$(uname -m)" = arm64
       - name: Install locked dependencies and editable package
         run: |
           python -m venv .venv
