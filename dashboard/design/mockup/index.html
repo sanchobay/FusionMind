@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · FusionMind (mockup)</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="components.css">
+</head>
+<body>
+<div class="app">
+<nav class="sb" data-fm="sidebar" aria-label="Pages"><div class="sb-brand"><svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 L29 16 L16 29 L3 16 Z"/><path class="core" d="M16 10 L22 16 L16 22 L10 16 Z"/></svg><div><div class="sb-name">FusionMind</div><div class="sb-tag">research prototype</div></div></div><div class="sb-nav"><div class="sb-section"><span class="sb-cap">Start</span><a class="sb-link" href="index.html" aria-current="page">Overview</a></div><div class="sb-section"><span class="sb-cap">Try it · dev split</span><a class="sb-link" href="simulation.html">Simulation</a><a class="sb-link" href="controller-settings.html">Controller Settings</a><a class="sb-link" href="optimization.html">Optimization</a></div><div class="sb-section"><span class="sb-cap">Evidence</span><a class="sb-link" href="results.html">Results</a><a class="sb-link" href="sensitivity.html">Sensitivity</a></div><div class="sb-section"><span class="sb-cap">Method and integrity</span><a class="sb-link" href="methodology.html">Methodology</a><a class="sb-link" href="tamper-check.html">Tamper check</a></div><div class="sb-section"><span class="sb-cap">Explainers</span><span class="sb-link is-disabled" aria-disabled="true"><span>Mission to Mars</span><span class="sb-pending">Pending ADR-014</span></span><span class="sb-link is-disabled" aria-disabled="true"><span>Engine control room</span><span class="sb-pending">Pending ADR-014</span></span></div><div class="sb-section"><span class="sb-cap">Archive</span><a class="sb-link" href="legacy.html">Legacy</a></div></div><div class="sb-foot" data-fm="sidebar_status"><div class="sb-foot-row"><span>Held-out results</span><b>not run</b></div><div class="sb-foot-row"><span>Live runs</span><b>dev split</b></div><div class="sb-foot-row"><span>Network</span><b>offline</b></div></div><p class="sb-mockonly">Mockup only: <a href="states.html">kit states</a> · placeholders: <a href="mission-to-mars.html">mission</a>, <a href="engine-control-room.html">control room</a></p></nav>
+<main class="main" id="main">
+<div class="mock-ribbon" data-fm="mock_ribbon"><span class="mock" title="Synthetic number made for the mockup">MOCK</span><span>Design mockup · every
+number on these pages is synthetic and is not a result · static HTML, not the
+Streamlit app</span></div>
+<div class="block">
+<header class="hdr" data-fm="page_header"><div class="hdr-title"><svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 L29 16 L16 29 L3 16 Z"/><path class="core" d="M16 10 L22 16 L16 22 L10 16 Z"/></svg><span data-title="registered">FusionMind: AI-Driven Optimization and Intelligent Control of Fusion Propulsion Systems for Deep Space Exploration</span></div><div class="hdr-sub" data-fm="subtitle">A reduced-order, fusion-propulsion-inspired control and optimization study.</div><div class="hdr-status" data-fm="status_line"><span class="lbl">Status</span><span>Research prototype <span aria-hidden='true'>·</span> no fusion or plasma simulation <span aria-hidden='true'>·</span> optimization-based tuning: not yet implemented <span aria-hidden='true'>·</span> finals deliverable: Tier 1 only</span></div></header>
+<div class="ptitle" data-fm="page_title"><div class="ptitle-row"><h1>Overview</h1></div><p class="lead">Can automatic controller tuning be trusted? This study compares tuning methods on an abstract plant under a pre-registered protocol, and shows you where every number comes from.</p></div><div class="cols c3 stretch"><section class="card " data-fm="card"><div class="card-hd"><div class="card-hd-l"><h2>What this is</h2></div></div><ul class="list"><li>A comparison of controller-tuning methods on an abstract, dimensionless plant with uncertainty, delay, actuator limits and sensor noise.</li><li>A fair, pre-registered protocol: the same inputs, the same objective and the same budget for every tuner.</li><li>Every number on screen is labelled with where it comes from.</li></ul></section><section class="card " data-fm="card"><div class="card-hd"><div class="card-hd-l"><h2>What we do not claim</h2></div></div><ul class="list"><li>No fusion plasma, reactor or engine is simulated.</li><li>Nothing here is a performance prediction for any real device.</li><li>Live runs on these pages are dev-split illustrations, not evidence.</li></ul></section><section class="card " data-fm="card"><div class="card-hd"><div class="card-hd-l"><h2>Where things stand</h2><span class="card-sub">From the repository documents</span></div></div><ul class="steps-list"><li><span>Simulation core, harness, tuners (M1–M4)</span><span class="st pass">merged</span></li><li><span>Protocol freeze (G2)</span><span class="st pend">pending</span></li><li><span>Gains freeze (G2b)</span><span class="st pend">pending</span></li><li><span>Held-out evaluation</span><span class="st na">not run</span></li></ul></section></div><div class="cols c21"><section class="card " data-fm="card"><div class="card-hd"><div class="card-hd-l"><h2>The feedback loop under study</h2></div></div><div class="chart-box"><svg class="chart diagram" viewBox="0 0 1000 248" role="img" aria-labelledby="loop-t loop-d" data-fm="diagram">
+<title id="loop-t">Feedback loop (schematic)</title>
+<desc id="loop-d">Setpoint to controller to actuator with limit and delay to an abstract plant; the measured output, with sensor noise, is fed back to the controller.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="arrow-head" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<rect class="blk" x="16" y="40" width="136" height="88" rx="8"/>
+<text class="blk-t" x="84.0" y="78" text-anchor="middle">Setpoint</text>
+<text class="blk-s" x="84.0" y="104" text-anchor="middle">r(k)</text>
+<rect class="blk" x="200" y="40" width="208" height="88" rx="8"/>
+<text class="blk-t" x="304.0" y="78" text-anchor="middle">Controller</text>
+<text class="blk-s" x="304.0" y="104" text-anchor="middle">PID or legacy law</text>
+<rect class="blk" x="456" y="40" width="208" height="88" rx="8"/>
+<text class="blk-t" x="560.0" y="78" text-anchor="middle">Actuator</text>
+<text class="blk-s" x="560.0" y="104" text-anchor="middle">limit + delay</text>
+<rect class="blk" x="712" y="40" width="208" height="88" rx="8"/>
+<text class="blk-t" x="816.0" y="78" text-anchor="middle">Plant</text>
+<text class="blk-s" x="816.0" y="104" text-anchor="middle">first-order lag</text>
+<line class="wire" x1="152" y1="84" x2="196" y2="84" marker-end="url(#arrow)"/>
+<line class="wire" x1="408" y1="84" x2="452" y2="84" marker-end="url(#arrow)"/>
+<line class="wire" x1="664" y1="84" x2="708" y2="84" marker-end="url(#arrow)"/>
+<path class="wire" d="M920 84 H968 V196 H304 V132" fill="none" marker-end="url(#arrow)"/>
+<text class="blk-s" x="636" y="230" text-anchor="middle">measured output y(k) + sensor noise (dimensionless)</text>
+</svg><p class="cap">Schematic, not to scale. The plant is abstract: its output stands in for any quantity a controller must hold.</p></div></section><section class="card " data-fm="card"><div class="card-hd"><div class="card-hd-l"><h2>Held-out results</h2></div></div><div class="verdict"><span class="verdict-word">NOT RUN</span><p class="muted">Nothing is shown until one recorded held-out run passes verification.</p><a class="btn" href="results.html">Open Results</a></div></section></div><h2 data-nodata="1">Booth path · 90 seconds</h2><div class="cols c4 stretch"><a class="card path-tile" href="simulation.html" data-fm="page_link"><span class="path-n" data-nodata="1">STOP A</span><h3>Simulation</h3><span class="muted">Watch two controllers on identical inputs.</span></a><a class="card path-tile" href="controller-settings.html" data-fm="page_link"><span class="path-n" data-nodata="1">STOP B</span><h3>Controller Settings</h3><span class="muted">Tune the gains by hand.</span></a><a class="card path-tile" href="results.html" data-fm="page_link"><span class="path-n" data-nodata="1">STOP C</span><h3>Results</h3><span class="muted">See what is evidence, and what is not yet.</span></a><a class="card path-tile" href="tamper-check.html" data-fm="page_link"><span class="path-n" data-nodata="1">STOP D</span><h3>Tamper check</h3><span class="muted">Try to fake a number; the verifier answers.</span></a></div>
+</div>
+</main>
+</div>
+</body>
+</html>
