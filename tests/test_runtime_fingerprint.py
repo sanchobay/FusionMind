@@ -33,8 +33,11 @@ def test_policy_v2_records_the_running_interpreter_build():
         "name": running_interpreter().name,
         "sha256": sha256(running_interpreter().read_bytes()).hexdigest(),
     }
-    for name, value in environment["python_libraries"].items():
-        assert runtime.is_python_library(Path("/lib") / name) and len(value) == 64
+    process_executable = runtime._process_executable_path()
+    assert environment["python_libraries"] == {
+        path.name: sha256(path.read_bytes()).hexdigest()
+        for path in runtime._loaded_python_libraries(process_executable)
+    }
     assert runtime.verification_environment() == environment
 
 
@@ -100,6 +103,151 @@ def refuse_sampling(monkeypatch):
         "_sample_episode",
         lambda *_a, **_kw: pytest.fail("sampling began in an unverified runtime"),
     )
+
+
+@pytest.fixture
+def framework_runtime(monkeypatch):
+    def use_framework(root):
+        version = root / "Python.framework" / "Versions" / "3.11"
+        launcher = version / "bin" / "python3.11"
+        app = version / "Resources" / "Python.app" / "Contents" / "MacOS" / "Python"
+        library = version / "Python"
+        for path, content in (
+            (launcher, b"base launcher"),
+            (app, b"process executable"),
+            (library, b"framework shared library"),
+        ):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(content)
+        images = [str(app), str(library)]
+        if os.name != "nt":  # symlinks need extra privileges on Windows
+            current = version.parent / "Current"
+            current.symlink_to(version, target_is_directory=True)
+            images.append(str(current / "Python"))
+            app_alias = root / "python-app"
+            app_alias.symlink_to(app)
+            images.append(str(app_alias))
+        monkeypatch.setattr(runtime, "_python_executable_path", lambda: launcher)
+        monkeypatch.setattr(runtime, "_process_executable_path", lambda: app)
+        monkeypatch.setattr(runtime, "_loaded_images", lambda: images)
+        return launcher, app, library, images
+
+    return use_framework
+
+
+def test_t_tun_10_framework_app_and_library_have_separate_identities(
+    framework_runtime, tmp_path
+):
+    launcher, app, library, _ = framework_runtime(tmp_path / "original")
+    environment = runtime.verification_environment()
+    for field, path in (
+        ("python_executable", launcher),
+        ("python_process_executable", app),
+    ):
+        assert environment[field] == {
+            "name": path.name,
+            "sha256": sha256(path.read_bytes()).hexdigest(),
+        }
+    assert environment["python_libraries"] == {
+        "Python": sha256(library.read_bytes()).hexdigest()
+    }
+
+    framework_runtime(tmp_path / "restored" / "elsewhere")
+    assert runtime.verification_environment() == environment
+
+
+def test_t_tun_10_framework_still_rejects_conflicting_libraries(
+    framework_runtime, tmp_path
+):
+    _, _, other_library, _ = framework_runtime(tmp_path / "other")
+    _, _, _, images = framework_runtime(tmp_path / "original")
+    other_library.write_bytes(b"conflicting framework shared library")
+    images.append(str(other_library))
+    with pytest.raises(ValueError, match="two different Python runtimes"):
+        runtime.interpreter_identity()
+
+
+def test_t_tun_10_missing_framework_process_executable_is_refused(
+    framework_runtime, tmp_path
+):
+    _, app, _, _ = framework_runtime(tmp_path)
+    app.unlink()
+    with pytest.raises(ValueError, match="cannot identify"):
+        runtime.interpreter_identity()
+
+
+@pytest.mark.parametrize("binary", [0, 1, 2], ids=["launcher", "app", "library"])
+def test_t_tun_10_framework_binary_changes_block_authorization(
+    repo, monkeypatch, tmp_path_factory, framework_runtime, binary
+):
+    binaries = framework_runtime(tmp_path_factory.mktemp("framework"))[:3]
+    fixtures.prepare_prereg(repo)
+    path = binaries[binary]
+    path.write_bytes(path.read_bytes() + b" modified")
+    refuse_sampling(monkeypatch)
+    for split in ("tune", "test"):
+        with pytest.raises(ProtocolError, match="canonical verification environment"):
+            evaluator.evaluate(repo, SUITE, split)
+    assert not (repo / "results").exists()
+
+
+def test_t_tun_10_distinct_darwin_executable_changes_the_pin(tmp_path, monkeypatch):
+    launcher = tmp_path / "bin" / "python3.11"
+    launcher.parent.mkdir()
+    launcher.write_bytes(b"launcher")
+    process = tmp_path / "python3.11"
+    shutil.copyfile(launcher, process)
+    monkeypatch.setattr(runtime, "_python_executable_path", lambda: launcher)
+    monkeypatch.setattr(runtime, "_process_executable_path", lambda: process)
+    monkeypatch.setattr(runtime, "_loaded_images", lambda: [str(process)])
+
+    original = runtime.verification_environment()
+    assert "python_process_executable" not in original
+    process.write_bytes(b"running executable")
+    updated = runtime.verification_environment()
+    assert canonical_sha256(updated) != canonical_sha256(original)
+    assert updated["python_process_executable"] == {
+        "name": process.name,
+        "sha256": sha256(process.read_bytes()).hexdigest(),
+    }
+    assert updated["python_executable"] == original["python_executable"]
+    assert updated["python_libraries"] == original["python_libraries"] == {}
+
+    process.write_bytes(b"patched running executable")
+    assert canonical_sha256(runtime.verification_environment()) != canonical_sha256(
+        updated
+    )
+
+
+@pytest.mark.parametrize(
+    ("process_image", "library"),
+    [("python3.11", None), (None, "python311.dll"), (None, "libpython3.11.so.1.0")],
+    ids=["darwin-static", "windows-dll", "linux-shared"],
+)
+def test_t_tun_10_unaffected_layouts_keep_the_previous_identity(
+    tmp_path, monkeypatch, process_image, library
+):
+    launcher = tmp_path / "python3.11"
+    launcher.write_bytes(b"launcher")
+    main = tmp_path / process_image if process_image else None
+    images = [str(main)] if main else []
+    expected_libraries = {}
+    if library:
+        path = tmp_path / library
+        path.write_bytes(b"shared runtime")
+        images.append(str(path))
+        expected_libraries[library] = sha256(path.read_bytes()).hexdigest()
+    monkeypatch.setattr(runtime, "_python_executable_path", lambda: launcher)
+    monkeypatch.setattr(runtime, "_process_executable_path", lambda: main)
+    monkeypatch.setattr(runtime, "_loaded_images", lambda: images)
+
+    identity = runtime.interpreter_identity()
+    assert "python_process_executable" not in identity
+    assert identity["python_executable"] == {
+        "name": launcher.name,
+        "sha256": sha256(launcher.read_bytes()).hexdigest(),
+    }
+    assert identity["python_libraries"] == expected_libraries
 
 
 def test_rebuilt_interpreter_blocks_protected_authorization(

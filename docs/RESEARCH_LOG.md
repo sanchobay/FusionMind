@@ -612,6 +612,22 @@ Entries are append-only. Corrections are added as new entries that reference the
     - Claim verification (each locator checked against the PDF; copy read; supported / partly / not supported): C-20.1 ______ ; C-20.2 ______ ; C-20.3 ______ ; verified_by ______ ; verified_on ______
 - **Status:** C-09 unverified; C-20 unverified, no claim checked; nothing approved; G2 and G2b not frozen; no protected data accessed.
 
+## 2026-12-04 (Asia/Almaty) — Darwin framework runtime fingerprint correction (pre-G2)
+
+- **Type:** engineering correction to the 2026-12-01 runtime fingerprint v2 entry.
+- **Observation:** A local macOS arm64 Homebrew CPython 3.12.16 process mapped both the framework app executable and the shared framework library. Both files had the basename `Python` and different digests. The original classifier in `src/fusionmind/runtime.py` treated both as libraries. A T-TUN-10 regression reproduced the resulting same-name collision before the fix.
+- **Correction:** The Darwin fingerprint identifies the native process executable separately from the loaded libraries. It records the base launcher and each shared Python library and adds `python_process_executable` when the executable would otherwise be counted as a library and its bytes differ from the base launcher. The optional field contributes to the v2 digest. The v2 policy and schema-v3 manifest retain their version labels.
+- **Engineering checks:** Synthetic fixtures exercise exact binary digests, relocation, resolved aliases, same-name library conflicts, and refusal before sampling when any of the three framework binaries changes. The local static CPython 3.11 environment digest matched before and after the correction. Native interpreter identity on the local framework build had the expected three digests and matched across the launcher and fresh virtual environment processes. Local pytest reported 330 passing tests, and Ruff lint and formatting checks completed successfully.
+- **Limitations and status:** The native framework smoke test exercised interpreter identity only. The hosted macOS 3.11 job log remained inaccessible, and hosted CI for this correction is pending. No protected experiment or restoration rehearsal was performed. G2 and G2b remain pending.
+
+## 2026-12-04 (Asia/Almaty) — Follow-up on Darwin process executable coverage (pre-G2)
+
+- **Type:** engineering correction to the Darwin framework runtime fingerprint entry above.
+- **Observation:** The initial correction added `python_process_executable` only for paths that matched the library classifier. A T-TUN-10 regression changed the bytes of a separate executable named `python3.11` and reproduced the missing pin change.
+- **Correction:** Darwin now records the name and SHA-256 of the native process executable whenever its bytes differ from the base executable’s, regardless of the filename. The field contributes to the existing v2 digest. Previously omitted distinct executables now produce a different pin. The local static Python 3.11 pin and the native Homebrew framework interpreter identity matched their values from before this follow-up.
+- **Engineering checks:** Local pytest reported 331 passing tests, including 30 runtime fingerprint tests. Ruff lint and formatting and the Git whitespace check completed successfully.
+- **Limitations and status:** The Homebrew CPython 3.12.16 probe covered native interpreter identity. Hosted macOS 3.11 and Windows validation remain pending. G2 and G2b remain pending.
+
 ## Template for future entries
 - Date:
 - Type: decision / pre-registration / run / deviation / correction

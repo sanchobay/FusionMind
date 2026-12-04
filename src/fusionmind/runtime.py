@@ -6,6 +6,7 @@ import re
 import sys
 from hashlib import file_digest
 from importlib.metadata import version
+from os import fsdecode
 from pathlib import Path
 
 import numpy as np
@@ -63,9 +64,33 @@ def is_python_library(path):
 
 
 def _python_executable_path():
-    # A venv executable can be a symlink or a launcher. The base executable is the
-    # interpreter that actually runs; its resolved file is hashed.
+    # The base executable can be a launcher for a separate framework executable.
     return Path(getattr(sys, "_base_executable", None) or sys.executable)
+
+
+def _process_executable_path():
+    """Return the resolved main executable on Darwin, independently of argv."""
+    if platform.system() != "Darwin":
+        return None
+
+    import ctypes
+
+    dyld = ctypes.CDLL("/usr/lib/libSystem.B.dylib")
+    get_path = dyld._NSGetExecutablePath
+    get_path.argtypes = [ctypes.POINTER(ctypes.c_char), ctypes.POINTER(ctypes.c_uint32)]
+    get_path.restype = ctypes.c_int
+    buffer = ctypes.create_string_buffer(1024)
+    size = ctypes.c_uint32(len(buffer))
+    status = get_path(buffer, ctypes.byref(size))
+    if status != 0 and size.value > len(buffer):
+        buffer = ctypes.create_string_buffer(size.value)
+        status = get_path(buffer, ctypes.byref(size))
+    if status != 0:
+        raise ValueError("cannot identify the Darwin process executable")
+    path = Path(fsdecode(buffer.value))
+    if not path.is_absolute() or not (resolved := path.resolve()).is_file():
+        raise ValueError(f"cannot identify the Darwin process executable: {path}")
+    return resolved
 
 
 def _loaded_images():
@@ -106,32 +131,41 @@ def _loaded_images():
     raise ValueError(f"unsupported platform for runtime verification: {system}")
 
 
-def _loaded_python_libraries():
+def _loaded_python_libraries(process_executable):
     """Shared CPython runtimes mapped into this process; empty for a static build."""
     paths = {
         Path(image).resolve() for image in _loaded_images() if Path(image).is_absolute()
     }
-    return sorted(path for path in paths if is_python_library(path))
+    return sorted(
+        path for path in paths if path != process_executable and is_python_library(path)
+    )
 
 
 def interpreter_identity():
     """The interpreter that executes protected work, including any shared libpython."""
-    executable = _file_identity(_python_executable_path())
+    base_executable = _python_executable_path().resolve()
+    executable = _file_identity(base_executable)
+    process_executable = _process_executable_path()
     libraries = {}
-    for path in _loaded_python_libraries():
+    for path in _loaded_python_libraries(process_executable):
         identity = _file_identity(path)
         if (
             libraries.setdefault(identity["name"], identity["sha256"])
             != identity["sha256"]
         ):
             raise ValueError("two different Python runtimes share one library name")
-    return {
+    identity = {
         "python_sys_version": sys.version,
         "python_build": list(platform.python_build()),
         "python_compiler": platform.python_compiler(),
         "python_executable": executable,
         "python_libraries": dict(sorted(libraries.items())),
     }
+    if process_executable is not None and process_executable != base_executable:
+        process_identity = _file_identity(process_executable)
+        if process_identity["sha256"] != executable["sha256"]:
+            identity["python_process_executable"] = process_identity
+    return identity
 
 
 def verification_environment():
