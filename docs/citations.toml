@@ -20,6 +20,10 @@
 #   recorded the locator (`checked_copy` names the copy read); a teammate has
 #   not yet confirmed it, so the source `status` stays "unverified".
 #   "verified": a teammate confirmed it (requires the source-level fields above).
+# - `proposed_locator` (optional, pending claims only): a locator reported by
+#   someone who has not source-checked the claim for this register. It is a
+#   lead for the human checker, not evidence; `locator` stays empty until the
+#   claim is source-checked.
 # - Missing details are omitted, never guessed. TOML has no null: an absent
 #   key means "unknown".
 # - Every `source_id` used in configs must refer to an entry whose status is
@@ -441,3 +445,43 @@ text = "CE method for continuous optimization with normal (Gaussian) sampling de
 status = "pending"
 locator = ""
 used_by = ["planned: src/fusionmind/tuning/cem.py"]
+
+[[sources]]
+id = "C-20"
+type = "journal-article"
+authors = ["Bradley Efron", "Robert Tibshirani"]
+title = "The Bootstrap Method for Assessing Statistical Accuracy"
+year = 1985
+venue = "Behaviormetrika"
+volume = "12"
+issue = "17"
+pages = "1-35"
+doi = "10.2333/bhmk.12.17_1"
+url = "https://doi.org/10.2333/bhmk.12.17_1"
+tag = "E"
+status = "unverified"
+record_check = "crossref"
+record_checked_on = "2026-12-02"
+record_note = "Proposed on 2026-12-02 as an openly accessible primary source for the bootstrap methods in ADR-008 §5, because C-09 (1993 book, Chapter 13) could not be accessed. Separate from C-09, which stays unverified and is not replaced until the team approves. Full text NOT opened for this register: the publisher PDF (https://link.springer.com/content/pdf/10.2333/bhmk.12.17_1.pdf) was identified by ChatGPT Work (AI), which also reported the proposed locators below. No teammate has checked any claim."
+required_by = "G2 (only if the team approves it as the bootstrap source)"
+[[sources.claims]]
+id = "C-20.1"
+text = "Bootstrap resampling of paired observations: each resample draws whole pairs with replacement."
+status = "pending"
+locator = ""
+proposed_locator = "Section 2, pp. 3-4 (reported by ChatGPT Work, 2026-12-02; not checked)"
+used_by = ["proposed: docs/ADR-008.md §5 (resampling unit = paired episode key)"]
+[[sources.claims]]
+id = "C-20.2"
+text = "When data come from separate groups, the bootstrap resamples each group separately, with replacement and with that group's sample size."
+status = "pending"
+locator = ""
+proposed_locator = "Section 5, pp. 14-15 (reported by ChatGPT Work, 2026-12-02; not checked)"
+used_by = ["proposed: docs/ADR-008.md §5 (stratified by primary family)"]
+[[sources.claims]]
+id = "C-20.3"
+text = "Percentile confidence interval: the interval endpoints are percentiles of the bootstrap distribution of the statistic."
+status = "pending"
+locator = ""
+proposed_locator = "Section 7, p. 23, equations 7.1-7.2 (reported by ChatGPT Work, 2026-12-02; not checked)"
+used_by = ["proposed: docs/ADR-008.md §5 (95% CI from the 2.5% and 97.5% replicate quantiles)"]

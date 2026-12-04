@@ -18,7 +18,7 @@ from .protocol import (
     verify_tuning_ancestry,
     verify_tuning_publication,
 )
-from .runtime import verification_environment
+from .runtime import POLICY, verification_environment
 
 
 def validate_manifest(manifest):
@@ -73,7 +73,7 @@ def validate_manifest(manifest):
         environment = manifest.get("verification_environment")
         if (
             not isinstance(environment, dict)
-            or environment.get("policy") != "fusionmind-verification-v1"
+            or environment.get("policy") != POLICY
             or environment.get("python_version") != manifest["python"]
             or environment.get("numpy_version") != manifest["packages"].get("numpy")
             or environment.get("pandas_version") != manifest["packages"].get("pandas")
