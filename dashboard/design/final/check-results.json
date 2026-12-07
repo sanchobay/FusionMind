@@ -1,0 +1,185 @@
+{
+ "scope": {
+  "sizes": [
+   "390",
+   "1024",
+   "1280",
+   "1366",
+   "1440",
+   "1920"
+  ],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "screens": [
+   "overview",
+   "break",
+   "results",
+   "tamper"
+  ]
+ },
+ "failures": [],
+ "rows": [
+  {
+   "check": "console errors = 0",
+   "ok": true,
+   "evidence": "132 page states; none"
+  },
+  {
+   "check": "requests to another host = 0",
+   "ok": true,
+   "evidence": "none in 132 page states"
+  },
+  {
+   "check": "no horizontal overflow (390..1920)",
+   "ok": true,
+   "evidence": "none in 132 page states"
+  },
+  {
+   "check": "one viewport at 1366x768, 1440x900, 1920x1080",
+   "ok": true,
+   "evidence": "no vertical scroll on any screen or bench state, both themes"
+  },
+  {
+   "check": "targets >= 44 px",
+   "ok": true,
+   "evidence": "every button, select, input and disclosure"
+  },
+  {
+   "check": "exactly one h1 per screen",
+   "ok": true,
+   "evidence": "ok"
+  },
+  {
+   "check": "one \"What you're looking at\" sentence per screen",
+   "ok": true,
+   "evidence": "on every screen, once"
+  },
+  {
+   "check": "nameplate: title + subtitle + status + pending mark",
+   "ok": true,
+   "evidence": "on every screen"
+  },
+  {
+   "check": "banned wording (R-08) absent",
+   "ok": true,
+   "evidence": "none found in visible text or spoken labels"
+  },
+  {
+   "check": "study jargon absent outside the advanced disclosure",
+   "ok": true,
+   "evidence": "none in 132 page states (text, spoken labels, option names)"
+  },
+  {
+   "check": "no extra keys",
+   "ok": true,
+   "evidence": "at most 7 on the page and 7 in the bench"
+  },
+  {
+   "check": "MOCK on every number",
+   "ok": true,
+   "evidence": "every number sits in a block that carries a MOCK tag"
+  },
+  {
+   "check": "text contrast (WCAG AA)",
+   "ok": true,
+   "evidence": "lowest ratio 4.69:1 over 9978 text runs"
+  },
+  {
+   "check": "smallest text >= 12 px",
+   "ok": true,
+   "evidence": "12 px: MOCK · practice data, not th (break-390-light/start)"
+  },
+  {
+   "check": "bench: browser simulator = Python backend (self-check on load)",
+   "ok": true,
+   "evidence": "28 reference runs, their input fingerprints and 84 verdict sentences identical on every load"
+  },
+  {
+   "check": "bench: caption of the display in use is on the screen",
+   "ok": true,
+   "evidence": "gauge and Mars example, every size and state"
+  },
+  {
+   "check": "verdict line = the numbers of that run",
+   "ok": true,
+   "evidence": "72 sealed states; outcomes seen: ['b', 'tie']; the table's marks and the winner's badge follow the same rule; headline >= 20 px"
+  },
+  {
+   "check": "bench: no block of the display runs over its neighbour",
+   "ok": true,
+   "evidence": "every block holds its own content in every state, size and theme (hardest case with the longest names included); the score table's heads stay on one line on desktop sizes"
+  },
+  {
+   "check": "bench: the run key is on the first screen at every size",
+   "ok": true,
+   "evidence": "no scrolling before the first run, phone included"
+  },
+  {
+   "check": "thrust gauge = simulator output, frame-synced with the scope",
+   "ok": true,
+   "evidence": "720 needle, reading and target-mark samples equal y(k) and r(k) of the run; at rest the reading is the range since the last event and stays clear of the numerals; two dials, 41 ticks each, A solid and B dashed as on the scope, mono reading"
+  },
+  {
+   "check": "Mars example: no label over another, captions and relative line only",
+   "ok": true,
+   "evidence": "2280 frames measured (every half step, every size and theme); no mission figure anywhere"
+  },
+  {
+   "check": "console warnings (not errors)",
+   "ok": true,
+   "evidence": "An iframe which has both allow-scripts and allow-same-origin; Unrecognized feature: 'ambient-light-sensor'.; Unrecognized feature: 'battery'.; Unrecognized feature: 'document-domain'.; Unrecognized feature: 'layout-animations'.; Unrecognized feature: 'legacy-image-formats'.; Unrecognized feature: 'oversized-images'.; Unrecognized feature: 'vr'."
+  },
+  {
+   "check": "keyboard: focus ring on every stop",
+   "ok": true,
+   "evidence": "23 stops, 11 inside the bench; weak: none"
+  },
+  {
+   "check": "fader hints: one plain line each, on focus",
+   "ok": true,
+   "evidence": "Delay: extra steps before the thrust responds. | Model mismatch: the thrust reacts more strongly than the controller expects. | Disturbance size: how hard the outside push is. | Sensor noise: how shaky the thrust reading is. | Power limit: the most power allowed. Up is tighter."
+  },
+  {
+   "check": "keyboard: a fader moves with the arrow keys, Enter runs",
+   "ok": true,
+   "evidence": "delay 0 -> 2; phase running -> sealed"
+  },
+  {
+   "check": "keyboard: display key and the advanced disclosure",
+   "ok": true,
+   "evidence": "Enter on 'mission example' -> ['mission', False, 'true']; Enter on 'advanced' -> open True; next stop: push (Kp)"
+  },
+  {
+   "check": "keyboard: screen and theme keys",
+   "ok": true,
+   "evidence": "Enter opened Results, Space switched to the dark theme"
+  },
+  {
+   "check": "reduced motion, gauge: static final frame plus a play key",
+   "ok": true,
+   "evidence": "250 ms after the key: phase sealed, 48 trace points, key 'play' shown True"
+  },
+  {
+   "check": "reduced motion, Mars example: static final frame plus a play key",
+   "ok": true,
+   "evidence": "phase sealed, flown track of 49 points drawn at once; choosing the other controller does not start motion"
+  },
+  {
+   "check": "Mars example is driven by the run",
+   "ok": true,
+   "evidence": "craft moves along the arc: True; flown track differs between A and B as their traces do: True; plume in proportion to thrust: True [15, 21.3, 2, 2.8497619291781398]; bars [100, 95.51] for total errors [16.129, 15.405]"
+  },
+  {
+   "check": "reduced motion: the play key plays the run",
+   "ok": true,
+   "evidence": "play: running -> sealed"
+  },
+  {
+   "check": "parity sweep: random settings, browser vs Python",
+   "ok": true,
+   "evidence": "240 of 240 runs identical to the last bit, 60 of 60 input fingerprints equal, 720 of 720 verdict sentences identical; no mismatch"
+  }
+ ]
+}

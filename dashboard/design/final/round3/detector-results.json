@@ -1,0 +1,194 @@
+{
+ "tool": "impeccable detect, engine 0.1.35 (the copy already on this machine; no update)",
+ "command": "impeccable detect --json --no-config <target> [--viewport WxH]",
+ "switches": [
+  "DO_NOT_TRACK=1",
+  "IMPECCABLE_NO_TELEMETRY=1",
+  "IMPECCABLE_NO_UPDATE_CHECK=1",
+  "IMPECCABLE_NO_STALENESS_CHECK=1",
+  "IMPECCABLE_NO_SIGN_IN_OFFER=1",
+  "IMPECCABLE_HOME=<an empty scratch folder; it stayed empty>"
+ ],
+ "note": "The detector does not look inside the bench frame, so the frame document was also scanned as a page of its own.",
+ "scans_total": 33,
+ "scans_with_findings": 2,
+ "scans": [
+  {
+   "target": "source scan: dashboard/ui, dashboard/views, dashboard/app.py",
+   "viewport": null,
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=break&theme=dark",
+   "viewport": "1366x768",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=break&theme=dark",
+   "viewport": "1440x900",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=break&theme=dark",
+   "viewport": "390x844",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=break&theme=light",
+   "viewport": "1366x768",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=break&theme=light",
+   "viewport": "1440x900",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=break&theme=light",
+   "viewport": "390x844",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=overview&theme=dark",
+   "viewport": "1366x768",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=overview&theme=dark",
+   "viewport": "1440x900",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=overview&theme=dark",
+   "viewport": "390x844",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=overview&theme=light",
+   "viewport": "1366x768",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=overview&theme=light",
+   "viewport": "1440x900",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=overview&theme=light",
+   "viewport": "390x844",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=results&theme=dark",
+   "viewport": "1366x768",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=results&theme=dark",
+   "viewport": "1440x900",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=results&theme=dark",
+   "viewport": "390x844",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=results&theme=light",
+   "viewport": "1366x768",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=results&theme=light",
+   "viewport": "1440x900",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=results&theme=light",
+   "viewport": "390x844",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=tamper&theme=dark",
+   "viewport": "1366x768",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=tamper&theme=dark",
+   "viewport": "1440x900",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=tamper&theme=dark",
+   "viewport": "390x844",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=tamper&theme=light",
+   "viewport": "1366x768",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=tamper&theme=light",
+   "viewport": "1440x900",
+   "findings": []
+  },
+  {
+   "target": "running app: /?screen=tamper&theme=light",
+   "viewport": "390x844",
+   "findings": []
+  },
+  {
+   "target": "bench frame document (dark), stand-alone copy as a page of its own",
+   "viewport": "1366x768",
+   "findings": []
+  },
+  {
+   "target": "bench frame document (dark), stand-alone copy as a page of its own",
+   "viewport": "1440x900",
+   "findings": []
+  },
+  {
+   "target": "bench frame document (dark), stand-alone copy as a page of its own",
+   "viewport": "390x844",
+   "findings": [
+    {
+     "rule": "body-text-viewport-edge",
+     "selector": "p.note",
+     "note": "<p> with 54-char body bleeds to viewport edge (left 0px)"
+    }
+   ]
+  },
+  {
+   "target": "bench frame document (dark), stand-alone copy with the app's measured 17 px side inset",
+   "viewport": "390x844",
+   "findings": []
+  },
+  {
+   "target": "bench frame document (light), stand-alone copy with the app's measured 17 px side inset",
+   "viewport": "390x844",
+   "findings": []
+  },
+  {
+   "target": "bench frame document (light), stand-alone copy as a page of its own",
+   "viewport": "1366x768",
+   "findings": []
+  },
+  {
+   "target": "bench frame document (light), stand-alone copy as a page of its own",
+   "viewport": "1440x900",
+   "findings": []
+  },
+  {
+   "target": "bench frame document (light), stand-alone copy as a page of its own",
+   "viewport": "390x844",
+   "findings": [
+    {
+     "rule": "body-text-viewport-edge",
+     "selector": "p.note",
+     "note": "<p> with 54-char body bleeds to viewport edge (left 0px)"
+    }
+   ]
+  }
+ ]
+}

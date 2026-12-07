@@ -1,4 +1,19 @@
-# dashboard/design — A1 design pack (Gate A)
+# dashboard/design
+
+**Round 4 (2026-12-07): clarity.** The real app keeps direction B "Bench instrument"; the rocket is gone, the bench has a thrust gauge and a Mars example, every screen is in plain words.
+
+| Path | What it is |
+|---|---|
+| `final/REVIEW.md` | Review of the running app. Round 4 on top (what changed, wording before and after, the gauge decision, the three critique passes, remaining defects, score); the round-3 review below it. |
+| `final/check_app.py`, `final/check-results.json` | The check of the running app (Playwright, tools venv) and its last output. `final/parity_cases.py` makes random cases for the browser-vs-Python comparison. |
+| `final/round3/` | Round-3 evidence, kept as history: screenshots and the video of the removed flight view, that round's check and detector results. Round 4 delivers no pictures and no video. |
+| `variants/b-instrument/` | The picked direction from round 2 (static HTML). The app's tokens come from it. |
+| `DECISIONS.md` D-031..D-041 (round 3), D-042..D-056 (round 4); `UI_RULES.md` (last two sections); `GAPS_FOR_SANZHAR.md` items 10 to 21 | What the two rounds decided, how the rules read for the app, and the questions for Sanzhar. |
+| `../EXPLAIN-RU.md` | Eight lines in Russian on how to show the dashboard to the jury. |
+
+The rest of this file describes the A1 mockup pack, kept as history.
+
+## A1 design pack (Gate A)
 
 **Open the mockup:** double-click `mockup/index.html`. It works offline (`file://`), uses no JavaScript, and loads fonts from `mockup/fonts/`.
 
