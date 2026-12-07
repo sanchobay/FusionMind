@@ -8,7 +8,7 @@ from the same tokens, so both sides always agree.
 from __future__ import annotations
 
 import json
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 
 from dashboard.ui import tokens
@@ -26,7 +26,7 @@ RESET = (
 )
 
 
-@lru_cache(maxsize=None)
+@cache
 def asset(name: str) -> str:
     return (ASSETS / name).read_text(encoding="utf-8")
 
@@ -47,7 +47,9 @@ def page_css(theme: str) -> str:
 
 def _json_script(data: object) -> str:
     """JSON for a <script> element ("</" cannot end the element early)."""
-    return json.dumps(data, allow_nan=False, separators=(",", ":")).replace("</", "<\\/")
+    return json.dumps(data, allow_nan=False, separators=(",", ":")).replace(
+        "</", "<\\/"
+    )
 
 
 def bench_document(theme: str, payload: dict) -> str:

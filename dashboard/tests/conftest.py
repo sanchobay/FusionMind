@@ -13,9 +13,9 @@ import pytest
 
 from dashboard.backend import results as R
 from dashboard.backend import tamper
+from fusionmind import runtime
 from fusionmind.config import canonical_json
 from fusionmind.evaluator import make_summary
-from fusionmind import runtime
 
 # Newer cores (G2 fingerprint v2) export the policy name; this branch's core inlines it.
 POLICY = getattr(runtime, "POLICY", "fusionmind-verification-v1")
@@ -105,7 +105,10 @@ def held_out_run_is_never_read(monkeypatch):
 
     def guarded(results_dir: Path = R.RESULTS_DIR, *args, **kwargs):
         root = R.RESULTS_DIR
-        if Path(results_dir).resolve() == root.resolve() and (root / R.SUITE_VERSION / "test").exists():
+        if (
+            Path(results_dir).resolve() == root.resolve()
+            and (root / R.SUITE_VERSION / "test").exists()
+        ):
             return R.ResultsView(R.ResultsState.NO_RESULTS)
         return real(results_dir, *args, **kwargs)
 

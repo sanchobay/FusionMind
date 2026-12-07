@@ -24,14 +24,20 @@ from dashboard.backend import verdict as V
 from dashboard.backend.verdict import RunScore
 
 SIM_JS = Path(__file__).resolve().parents[1] / "ui" / "assets" / "sim.js"
-JARGON = re.compile(r"\b(IAE|overshoot\w*|saturat\w*|settling|K[pid]|dev|setpoint)\b", re.IGNORECASE)
+JARGON = re.compile(
+    r"\b(IAE|overshoot\w*|saturat\w*|settling|K[pid]|dev|setpoint)\b", re.IGNORECASE
+)
 
 
 def run(total, over=0.0, steps=40, settled=True) -> RunScore:
-    return RunScore(total_error=total, overshoot=over, settle_steps=steps, settled=settled)
+    return RunScore(
+        total_error=total, overshoot=over, settle_steps=steps, settled=settled
+    )
 
 
-FAILED = RunScore(total_error=None, overshoot=None, settle_steps=None, settled=None, failed=True)
+FAILED = RunScore(
+    total_error=None, overshoot=None, settle_steps=None, settled=None, failed=True
+)
 
 
 # ---- who did better -------------------------------------------------------
@@ -81,15 +87,24 @@ def test_ten_percent_or_more_is_not_a_tie():
 def test_a_tie_still_names_a_clear_difference_in_swing():
     v = V.verdict(run(1.0, over=2.0), run(1.05, over=8.0))
     assert v.winner == "tie"
-    assert v.rest == "total errors less than 10% apart. B swung past the new target 4× as far as A."
+    assert (
+        v.rest
+        == "total errors less than 10% apart. B swung past the new target 4× as far as A."
+    )
     v = V.verdict(run(1.0, over=0.0), run(1.05, over=8.0))
-    assert v.rest == "total errors less than 10% apart. A did not swing past the new target."
+    assert (
+        v.rest
+        == "total errors less than 10% apart. A did not swing past the new target."
+    )
 
 
 def test_a_tie_can_be_told_apart_by_the_time_to_settle():
     v = V.verdict(run(1.0, steps=20), run(1.05, steps=40))
     assert v.winner == "tie"
-    assert v.rest == "total errors less than 10% apart. A settled on the new target sooner (20 steps against 40)."
+    assert (
+        v.rest
+        == "total errors less than 10% apart. A settled on the new target sooner (20 steps against 40)."
+    )
 
 
 # ---- failure --------------------------------------------------------------
@@ -100,7 +115,10 @@ def test_one_failed_run_loses_whatever_the_other_scored():
     assert (v.winner, v.lead) == ("b", "B did better")
     assert v.rest == "A lost control (its thrust ran away); B completed the run."
     v = V.verdict(run(50.0), FAILED)
-    assert (v.winner, v.rest) == ("a", "B lost control (its thrust ran away); A completed the run.")
+    assert (v.winner, v.rest) == (
+        "a",
+        "B lost control (its thrust ran away); A completed the run.",
+    )
 
 
 def test_both_failed_has_no_winner():
@@ -115,34 +133,58 @@ def test_both_failed_has_no_winner():
 
 def test_winner_that_also_swung_less():
     v = V.verdict(run(1.0, over=2.0), run(2.0, over=6.0))
-    assert v.rest == "B's total error was 2× as large as A's. B swung past the new target 3× as far as A."
+    assert (
+        v.rest
+        == "B's total error was 2× as large as A's. B swung past the new target 3× as far as A."
+    )
 
 
 def test_loser_that_swung_less_is_named_all_the_same():
     v = V.verdict(run(1.0, over=6.0), run(2.0, over=2.0))
-    assert v.rest == "B's total error was 2× as large as A's. A swung past the new target 3× as far as B."
+    assert (
+        v.rest
+        == "B's total error was 2× as large as A's. A swung past the new target 3× as far as B."
+    )
 
 
 def test_no_swing_at_all_is_said_plainly():
     # an overshoot the score table prints as 0.0% is "did not swing past"
     v = V.verdict(run(1.0, over=0.04), run(2.0, over=6.0))
-    assert v.rest == "B's total error was 2× as large as A's. A did not swing past the new target."
+    assert (
+        v.rest
+        == "B's total error was 2× as large as A's. A did not swing past the new target."
+    )
     v = V.verdict(run(1.0, over=6.0), run(2.0, over=0.0))
-    assert v.rest == "B's total error was 2× as large as A's. B did not swing past the new target."
+    assert (
+        v.rest
+        == "B's total error was 2× as large as A's. B did not swing past the new target."
+    )
 
 
 def test_a_small_swing_the_table_shows_is_barely_not_none_and_not_a_ratio():
     """0.2% against 6% is not "did not swing" (the table prints 0.2%) and not "30× as far" (a ratio to almost nothing)."""
     v = V.verdict(run(1.0, over=0.2), run(2.0, over=6.0))
-    assert v.rest == "B's total error was 2× as large as A's. A barely swung past the new target."
+    assert (
+        v.rest
+        == "B's total error was 2× as large as A's. A barely swung past the new target."
+    )
     v = V.verdict(run(1.0, over=98.6), run(2.0, over=0.177), pushed=True)
-    assert v.rest == "B's total error was 2× as large as A's. Before the disturbance, B barely swung past the new target."
+    assert (
+        v.rest
+        == "B's total error was 2× as large as A's. Before the disturbance, B barely swung past the new target."
+    )
     # from half a percent up the two swings are compared
     v = V.verdict(run(1.0, over=0.5), run(2.0, over=6.0))
-    assert v.rest == "B's total error was 2× as large as A's. B swung past the new target 12× as far as A."
+    assert (
+        v.rest
+        == "B's total error was 2× as large as A's. B swung past the new target 12× as far as A."
+    )
     # with settling in the same sentence
     v = V.verdict(run(1.0, over=0.3, steps=20), run(2.0, over=6.0, settled=False))
-    assert v.rest == "B's total error was 2× as large as A's. A barely swung past the new target, and only A settled on it."
+    assert (
+        v.rest
+        == "B's total error was 2× as large as A's. A barely swung past the new target, and only A settled on it."
+    )
 
 
 def test_two_swings_under_half_a_percent_are_not_told_apart():
@@ -153,17 +195,26 @@ def test_two_swings_under_half_a_percent_are_not_told_apart():
 
 
 def test_swing_within_ten_percent_is_not_mentioned():
-    assert V.verdict(run(1.0, over=5.0), run(2.0, over=5.2)).rest == "B's total error was 2× as large as A's."
+    assert (
+        V.verdict(run(1.0, over=5.0), run(2.0, over=5.2)).rest
+        == "B's total error was 2× as large as A's."
+    )
 
 
 def test_only_one_settled():
     v = V.verdict(run(1.0), run(2.0, settled=False))
-    assert v.rest == "B's total error was 2× as large as A's. Only A settled on the new target."
+    assert (
+        v.rest
+        == "B's total error was 2× as large as A's. Only A settled on the new target."
+    )
 
 
 def test_swing_and_settling_share_one_sentence():
     v = V.verdict(run(1.0, over=0.0, steps=20), run(2.0, over=6.0, settled=False))
-    assert v.rest == "B's total error was 2× as large as A's. A did not swing past the new target, and only A settled on it."
+    assert (
+        v.rest
+        == "B's total error was 2× as large as A's. A did not swing past the new target, and only A settled on it."
+    )
 
 
 # ---- "before the disturbance" ------------------------------------------------
@@ -180,16 +231,32 @@ def test_a_run_with_a_disturbance_says_which_part_the_swing_is_about():
         "total errors less than 10% apart."
         " Before the disturbance, A did not swing past the new target, and A settled on it sooner (20 steps against 40)."
     )
-    assert (calm.winner, calm.lead) == (pushed.winner, pushed.lead) == ("tie", "About the same")
+    assert (
+        (calm.winner, calm.lead)
+        == (pushed.winner, pushed.lead)
+        == ("tie", "About the same")
+    )
     v = V.verdict(run(1.0), run(2.0, settled=False), pushed=True)
-    assert v.rest == "B's total error was 2× as large as A's. Before the disturbance, only A settled on the new target."
+    assert (
+        v.rest
+        == "B's total error was 2× as large as A's. Before the disturbance, only A settled on the new target."
+    )
     v = V.verdict(run(1.0, over=2.0), run(2.0, over=6.0), pushed=True)
-    assert v.rest == "B's total error was 2× as large as A's. Before the disturbance, B swung past the new target 3× as far as A."
+    assert (
+        v.rest
+        == "B's total error was 2× as large as A's. Before the disturbance, B swung past the new target 3× as far as A."
+    )
 
 
 def test_the_disturbance_is_not_named_when_nothing_was_measured_before_it():
-    assert V.verdict(run(1.0), run(3.0), pushed=True).rest == "B's total error was 3× as large as A's."
-    assert V.verdict(FAILED, run(1.0), pushed=True).rest == "A lost control (its thrust ran away); B completed the run."
+    assert (
+        V.verdict(run(1.0), run(3.0), pushed=True).rest
+        == "B's total error was 3× as large as A's."
+    )
+    assert (
+        V.verdict(FAILED, run(1.0), pushed=True).rest
+        == "A lost control (its thrust ran away); B completed the run."
+    )
 
 
 def test_neither_settled_adds_nothing():
@@ -237,9 +304,18 @@ def test_zero_error_against_some_error_is_more_than_100_times():
 
 
 def test_wasted_thrust_is_a_ratio_of_the_two_total_errors():
-    assert V.wasted(run(1.0), run(3.1)) == "B wasted 3.1× as much thrust on corrections as A."
-    assert V.wasted(run(3.1), run(1.0)) == "A wasted 3.1× as much thrust on corrections as B."
-    assert V.wasted(run(1.0), run(1.05)) == "A and B wasted about the same thrust on corrections."
+    assert (
+        V.wasted(run(1.0), run(3.1))
+        == "B wasted 3.1× as much thrust on corrections as A."
+    )
+    assert (
+        V.wasted(run(3.1), run(1.0))
+        == "A wasted 3.1× as much thrust on corrections as B."
+    )
+    assert (
+        V.wasted(run(1.0), run(1.05))
+        == "A and B wasted about the same thrust on corrections."
+    )
     assert V.wasted(FAILED, run(1.0)) == "No comparison: a run failed."
 
 
@@ -287,8 +363,12 @@ def test_only_a_run_with_a_disturbance_is_said_to_have_one():
     base = bench.run_case(ep, bench.defaults())
     calm = bench.run_case(ep, dict(bench.defaults(), disturbance=0.0))
     assert base["pushed"] is True and calm["pushed"] is False
-    assert base["window"][1] < calm["window"][1]  # the disturbance ends the measured stretch early
-    assert any("Before the disturbance, " in v["rest"] for v in base["verdicts"].values())
+    assert (
+        base["window"][1] < calm["window"][1]
+    )  # the disturbance ends the measured stretch early
+    assert any(
+        "Before the disturbance, " in v["rest"] for v in base["verdicts"].values()
+    )
     assert not any("disturbance" in v["rest"] for v in calm["verdicts"].values())
 
 
@@ -305,7 +385,9 @@ def test_browser_copy_gives_the_same_sentences():
     """sim.js repeats every reference run and sentence; any difference fails."""
     node = shutil.which("node")
     if node is None:
-        pytest.skip("Node.js is not installed; the browser runs the same check on every load")
+        pytest.skip(
+            "Node.js is not installed; the browser runs the same check on every load"
+        )
     script = (
         "const fs = require('fs');"
         "const data = JSON.parse(fs.readFileSync(0, 'utf8'));"
@@ -350,12 +432,31 @@ def test_browser_copy_agrees_on_every_branch_of_the_rule():
         for n, s in settles
     ]
     scores.append(FAILED)
-    cases = [(a, b, pushed) for a in scores[::3] + [FAILED] for b in scores[::2] + [FAILED] for pushed in (False, True)]
+    cases = [
+        (a, b, pushed)
+        for a in scores[::3] + [FAILED]
+        for b in scores[::2] + [FAILED]
+        for pushed in (False, True)
+    ]
     want = []
     for a, b, pushed in cases:
         v = V.verdict(a, b, pushed)
         want.append([v.winner, v.lead, v.rest, V.wasted(a, b)])
-    told = {text for _, _, rest, _ in want for text in ("barely", "did not swing", "as far as", "sooner", "only ", "lost control", "more than 100", "Before the disturbance") if text in rest}
+    told = {
+        text
+        for _, _, rest, _ in want
+        for text in (
+            "barely",
+            "did not swing",
+            "as far as",
+            "sooner",
+            "only ",
+            "lost control",
+            "more than 100",
+            "Before the disturbance",
+        )
+        if text in rest
+    }
     assert len(told) == 8, told  # every branch is reached by the cases above
 
     def js(s: RunScore) -> dict:

@@ -52,26 +52,56 @@ def faders() -> tuple[Fader, ...]:
     u_low, u_high = whatif.U_MAX_RANGE
     return (
         Fader(
-            "delay", ("delay",), 0, whatif.EXTRA_DELAY_RANGE[1], 1, 0, "steps",
+            "delay",
+            ("delay",),
+            0,
+            whatif.EXTRA_DELAY_RANGE[1],
+            1,
+            0,
+            "steps",
             "Delay: extra steps before the thrust responds.",
         ),
         # From "as the controller expects" (x1) upward only, so that "up is harder"
         # holds on this fader too. The what-if accepts factors below 1 as well.
         Fader(
-            "mismatch", ("model", "mismatch"), 1.0, whatif.GAIN_FACTOR_RANGE[1], 0.05, 1.0, "x",
+            "mismatch",
+            ("model", "mismatch"),
+            1.0,
+            whatif.GAIN_FACTOR_RANGE[1],
+            0.05,
+            1.0,
+            "x",
             "Model mismatch: the thrust reacts more strongly than the controller expects.",
         ),
         Fader(
-            "disturbance", ("disturbance", "size"), 0.0, 0.6, 0.05, 0.3, "level",
+            "disturbance",
+            ("disturbance", "size"),
+            0.0,
+            0.6,
+            0.05,
+            0.3,
+            "level",
             "Disturbance size: how hard the outside push is.",
         ),
         Fader(
-            "noise", ("sensor", "noise"), 0.0, whatif.NOISE_FACTOR_RANGE[1], 0.25, 1.0, "x",
+            "noise",
+            ("sensor", "noise"),
+            0.0,
+            whatif.NOISE_FACTOR_RANGE[1],
+            0.25,
+            1.0,
+            "x",
             "Sensor noise: how shaky the thrust reading is.",
         ),
         # Upper stop = tightest limit, so "up" is harder on all five.
         Fader(
-            "limit", ("power", "limit"), u_high, u_low, 0.5, u_high, "level",
+            "limit",
+            ("power", "limit"),
+            u_high,
+            u_low,
+            0.5,
+            u_high,
+            "level",
             "Power limit: the most power allowed. Up is tighter.",
         ),
     )
@@ -166,7 +196,12 @@ def score(run: Mapping) -> verdict.RunScore:
 def verdict_for(a: Mapping, b: Mapping, pushed: bool = False) -> dict:
     """The sentences the bench prints for controllers ``a`` and ``b`` of one case."""
     v = verdict.verdict(score(a), score(b), pushed)
-    return {"winner": v.winner, "lead": v.lead, "rest": v.rest, "wasted": verdict.wasted(score(a), score(b))}
+    return {
+        "winner": v.winner,
+        "lead": v.lead,
+        "rest": v.rest,
+        "wasted": verdict.wasted(score(a), score(b)),
+    }
 
 
 def pushed(inputs, window) -> bool:
@@ -206,13 +241,16 @@ def run_case(
             "iae": m.iae,
             "overshoot": m.overshoot,
             # the core's settling time, in steps of the run
-            "settle": None if m.settling_time is None else int(round(m.settling_time / inputs.dt)),
+            "settle": None
+            if m.settling_time is None
+            else round(m.settling_time / inputs.dt),
             "settled": None if m.not_settled is None else not m.not_settled,
             "sat": int(run.trace.sat.sum()),
             "failure": m.failure,
         }
     out["verdicts"] = {
-        f"{a}>{b}": verdict_for(out["runs"][a], out["runs"][b], was_pushed) for a, b in permutations(table, 2)
+        f"{a}>{b}": verdict_for(out["runs"][a], out["runs"][b], was_pushed)
+        for a, b in permutations(table, 2)
     }
     return out
 

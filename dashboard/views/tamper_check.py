@@ -68,9 +68,13 @@ def _screen(out: tamper.TamperOutcome | None) -> str:
         intact = tamper.verify(run)
         digest = tamper.sha256_file(run / "episodes.csv")
         seal = (
-            kit.stamp("sealed", "sealed · verified", f"episodes.csv {kit.short_hash(digest)}")
+            kit.stamp(
+                "sealed", "sealed · verified", f"episodes.csv {kit.short_hash(digest)}"
+            )
             if intact.ok
-            else kit.stamp("bad", "seal broken", f"episodes.csv {kit.short_hash(digest)}")
+            else kit.stamp(
+                "bad", "seal broken", f"episodes.csv {kit.short_hash(digest)}"
+            )
         )
         say = "A fingerprint is a short code computed from a file. Change the file and the code changes."
         why = "The change is made in a temporary copy. The saved files are only read."
@@ -79,16 +83,32 @@ def _screen(out: tamper.TamperOutcome | None) -> str:
     else:
         broken = not out.edited.ok
         seal = (
-            kit.stamp("bad", "seal broken · rejected", f"episodes.csv {kit.short_hash(out.sha_after)}")
+            kit.stamp(
+                "bad",
+                "seal broken · rejected",
+                f"episodes.csv {kit.short_hash(out.sha_after)}",
+            )
             if broken
-            else kit.stamp("sealed", "sealed · verified", f"episodes.csv {kit.short_hash(out.sha_after)}")
+            else kit.stamp(
+                "sealed",
+                "sealed · verified",
+                f"episodes.csv {kit.short_hash(out.sha_after)}",
+            )
         )
-        say = "The check rejected the altered copy." if broken else "The check accepted the altered copy."
+        say = (
+            "The check rejected the altered copy."
+            if broken
+            else "The check accepted the altered copy."
+        )
         why = "One number was changed in a copy of episodes.csv. " + (
-            "This is what the check answered:" if broken else "The check did not notice."
+            "This is what the check answered:"
+            if broken
+            else "The check did not notice."
         )
         extra = _reason(out.edited.message) if broken else ""
-        drawing = art.sealed_run(tamper.RUN_FILES, altered=("episodes.csv",), broken=broken)
+        drawing = art.sealed_run(
+            tamper.RUN_FILES, altered=("episodes.csv",), broken=broken
+        )
     return (
         '<div class="bezel fill"><div class="lcd tam-lcd"><div class="tam-text">'
         f'{seal}<p class="say" role="status">{say}</p>'
@@ -108,14 +128,26 @@ def _side(out: tamper.TamperOutcome | None) -> str:
             f"<span data-num>{_show(out.new_value)}</span>"
         )
         rows = [
-            ("on" if out.untouched.ok else "bad", "Untouched copy", "passes" if out.untouched.ok else "fails"),
-            ("bad" if not out.edited.ok else "on", "Altered copy", "rejected" if not out.edited.ok else "accepted"),
+            (
+                "on" if out.untouched.ok else "bad",
+                "Untouched copy",
+                "passes" if out.untouched.ok else "fails",
+            ),
+            (
+                "bad" if not out.edited.ok else "on",
+                "Altered copy",
+                "rejected" if not out.edited.ok else "accepted",
+            ),
             (
                 "on" if out.committed_unchanged else "bad",
                 "Saved files",
                 "unchanged" if out.committed_unchanged else "changed",
             ),
-            ("on" if out.temp_deleted else "bad", "Temporary copy", "deleted" if out.temp_deleted else "left behind"),
+            (
+                "on" if out.temp_deleted else "bad",
+                "Temporary copy",
+                "deleted" if out.temp_deleted else "left behind",
+            ),
         ]
     return (
         '<div class="stack" data-mock><h2 class="legend">The number to alter</h2>'
@@ -134,7 +166,12 @@ def render() -> None:
         with st.container(key="fm-tam-side"):
             page.html(_side(out))
             if out is None:
-                st.button("Alter one number", key="tamper-go", width="stretch", on_click=_alter)
+                st.button(
+                    "Alter one number",
+                    key="tamper-go",
+                    width="stretch",
+                    on_click=_alter,
+                )
             else:
                 st.button("Reset", key="tamper-reset", width="stretch", on_click=_reset)
     page.html(

@@ -29,9 +29,7 @@ STATUS_LINE = " · ".join(STATUS)
 # (UI_RULES R-09 as amended in round 4). The wording is the owner's.
 HONEST_CAPTION = "Simplified model: no plasma or engine is simulated."
 # Always visible on the Mars example (round 4 brief, section 1b).
-MISSION_CAPTION = (
-    "Illustrative example. The mission is not simulated; only the controller's response is real."
-)
+MISSION_CAPTION = "Illustrative example. The mission is not simulated; only the controller's response is real."
 # The tag on every number that is not verified evidence (UI_RULES R-10), in plain words.
 MOCK_TAG = "MOCK · practice data, not the final result"
 # Every screen opens with its name and one sentence that starts with these words
@@ -101,7 +99,9 @@ def plain_reason(raw: str, check: str | None = None) -> str:
     low = text.lower()
     if "hash mismatch" in low:
         name = text.rsplit(":", 1)[-1].strip() if ":" in text else "a file"
-        return f"The fingerprint of {name} does not match the one recorded with the run."
+        return (
+            f"The fingerprint of {name} does not match the one recorded with the run."
+        )
     if "summary" in low and "does not match" in low:
         return "The summary does not match the single runs it was computed from."
     if "runs found" in low:
@@ -109,4 +109,3 @@ def plain_reason(raw: str, check: str | None = None) -> str:
     if not text:
         return ""
     return f"Failed check: {check}." if check else "The check failed."
-

@@ -16,7 +16,9 @@ def test_payload_is_dev_only_and_serialisable():
     assert data["split"] == "dev" and data["family"] == "step"
     assert [e["letter"] for e in data["episodes"]] == ["A", "B", "C", "D"]
     # numbered on screen: on the bench the letters A and B are the two controllers
-    assert [e["label"] for e in data["episodes"]] == [f"practice run {n}" for n in (1, 2, 3, 4)]
+    assert [e["label"] for e in data["episodes"]] == [
+        f"practice run {n}" for n in (1, 2, 3, 4)
+    ]
     assert len({e["key"]["split_id"] for e in data["episodes"]}) == 1  # one split: dev
     text = json.dumps(data, allow_nan=False)  # raises on NaN or infinity
     assert len(text) < 200_000
@@ -97,10 +99,16 @@ def test_without_a_disturbance_the_bench_gives_the_saved_practice_runs():
     from dashboard.backend import tamper
 
     calm = dict(bench.defaults(), disturbance=0.0)
-    rows = [(row, label) for row, label in tamper.row_choices() if f" {bench.FAMILY} " in label]
+    rows = [
+        (row, label)
+        for row, label in tamper.row_choices()
+        if f" {bench.FAMILY} " in label
+    ]
     eps = bench.family_episodes(bench.FAMILY)
     assert len(rows) == len(eps) == 4
-    assert rows[0] == tamper.row_choices()[0]  # the cell Tamper check alters is practice run 1
+    assert (
+        rows[0] == tamper.row_choices()[0]
+    )  # the cell Tamper check alters is practice run 1
     for (row, label), ep in zip(rows, eps, strict=True):
         assert label.endswith("legacy_ffp") and f"dev sample {ep.letter}" in label
         saved = float(tamper.cell(row, "iae"))

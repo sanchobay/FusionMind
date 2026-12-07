@@ -68,7 +68,12 @@ FONTS = (
     ("Barlow", "barlow-latin-400-normal.woff2", "400", None),
     ("Barlow", "barlow-latin-500-normal.woff2", "500", None),
     ("Barlow", "barlow-latin-600-normal.woff2", "600", None),
-    ("Martian Mono", "martian-mono-latin-standard-normal.woff2", "100 800", "75% 112.5%"),
+    (
+        "Martian Mono",
+        "martian-mono-latin-standard-normal.woff2",
+        "100 800",
+        "75% 112.5%",
+    ),
 )
 
 

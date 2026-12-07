@@ -43,14 +43,23 @@ from playwright.sync_api import sync_playwright
 HERE = Path(__file__).resolve().parent
 DASH = HERE.parents[1]
 # 1280x720 is below the one-viewport sizes on purpose: there the page must scroll, with nothing overlapping or cut off
-SIZES = {"390": (390, 844), "1024": (1024, 768), "1280": (1280, 720), "1366": (1366, 768), "1440": (1440, 900), "1920": (1920, 1080)}
+SIZES = {
+    "390": (390, 844),
+    "1024": (1024, 768),
+    "1280": (1280, 720),
+    "1366": (1366, 768),
+    "1440": (1440, 900),
+    "1920": (1920, 1080),
+}
 DESKTOP = ("1366", "1440", "1920")  # one viewport is required here
 SCREENS = ("overview", "break", "results", "tamper")
 THEMES = ("light", "dark")
 
 
 def _claims():
-    spec = importlib.util.spec_from_file_location("fm_claims", DASH / "backend" / "claims.py")
+    spec = importlib.util.spec_from_file_location(
+        "fm_claims", DASH / "backend" / "claims.py"
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -72,7 +81,9 @@ JARGON = re.compile(
 GAINS = re.compile(r"\bK[pid]\b")  # allowed inside the "advanced" disclosure only
 OVERSHOOT_EXPLAINED = "overshoot: how far it swings past the target"
 # The Mars example gives a ratio or nothing: never a mission figure.
-MISSION_FIGURE = re.compile(r"\d\s*(days?|months?|years?|km|AU|m/s|kg|tonnes?|N\b|hours?)", re.IGNORECASE)
+MISSION_FIGURE = re.compile(
+    r"\d\s*(days?|months?|years?|km|AU|m/s|kg|tonnes?|N\b|hours?)", re.IGNORECASE
+)
 MAPPING_LINE = "Plume length = thrust. Drift off the arc = thrust error at that moment."
 
 PAGE_JS = r"""() => {
@@ -377,7 +388,9 @@ class Report:
 def forbidden_in(text: str) -> list[str]:
     body = text.replace(CLAIMS.TITLE, "").lower()
     hits = [p for p in CLAIMS.FORBIDDEN_PHRASES if p in body]
-    hits += [w for w in CLAIMS.FORBIDDEN_WORDS if re.search(rf"\b{re.escape(w)}\b", body)]
+    hits += [
+        w for w in CLAIMS.FORBIDDEN_WORDS if re.search(rf"\b{re.escape(w)}\b", body)
+    ]
     if "pid_fixed" in body:
         hits.append("pid_fixed")
     return hits
@@ -385,8 +398,13 @@ def forbidden_in(text: str) -> list[str]:
 
 def jargon_in(words: str) -> list[str]:
     """Study jargon in what a visitor reads or hears (the "advanced" disclosure is not in ``words``)."""
-    hits = sorted({m.group(0) for m in JARGON.finditer(words)} | {m.group(0) for m in GAINS.finditer(words)})
-    pending = CLAIMS.STATUS[CLAIMS.STATUS_PENDING_INDEX]  # the registered status line (R-07)
+    hits = sorted(
+        {m.group(0) for m in JARGON.finditer(words)}
+        | {m.group(0) for m in GAINS.finditer(words)}
+    )
+    pending = CLAIMS.STATUS[
+        CLAIMS.STATUS_PENDING_INDEX
+    ]  # the registered status line (R-07)
     if "held-out" in words.replace(pending, ""):
         hits.append("held-out")
     if words.lower().count("overshoot") != words.count(OVERSHOOT_EXPLAINED):
@@ -404,9 +422,23 @@ def open_page(browser, base, screen, theme, size, *, reduced=False):
     ctx = browser.new_context(**options)
     page = ctx.new_page()
     log = {"errors": [], "warnings": [], "external": []}
-    page.on("console", lambda m: log["errors" if m.type == "error" else "warnings"].append(m.text[:160]) if m.type in ("error", "warning") else None)
+    page.on(
+        "console",
+        lambda m: (
+            log["errors" if m.type == "error" else "warnings"].append(m.text[:160])
+            if m.type in ("error", "warning")
+            else None
+        ),
+    )
     page.on("pageerror", lambda e: log["errors"].append("pageerror: " + str(e)[:160]))
-    page.on("request", lambda r: log["external"].append(r.url[:120]) if not r.url.startswith((base, "data:", "about:", "blob:")) else None)
+    page.on(
+        "request",
+        lambda r: (
+            log["external"].append(r.url[:120])
+            if not r.url.startswith((base, "data:", "about:", "blob:"))
+            else None
+        ),
+    )
     page.goto(f"{base}/?screen={screen}&theme={theme}", wait_until="networkidle")
     page.wait_for_selector(".st-key-fm-topbar", timeout=30000)
     if screen == "break":
@@ -436,8 +468,12 @@ def shoot(page, folder: Path | None, name, *, tall=False):
     folder.mkdir(parents=True, exist_ok=True)
     if tall:  # a long page: grow the window to the page, so one image holds all of it
         for _ in range(2):
-            height = page.evaluate("() => document.querySelector('.stMain').scrollHeight")
-            page.set_viewport_size({"width": page.viewport_size["width"], "height": int(height)})
+            height = page.evaluate(
+                "() => document.querySelector('.stMain').scrollHeight"
+            )
+            page.set_viewport_size(
+                {"width": page.viewport_size["width"], "height": int(height)}
+            )
             page.wait_for_timeout(600)
     page.screenshot(path=str(folder / f"{name}.png"))
 
@@ -445,11 +481,21 @@ def shoot(page, folder: Path | None, name, *, tall=False):
 def unique(found: dict[str, set[str]], limit: int = 8) -> str:
     """Each distinct finding once, with the number of page states it was seen on."""
     items = sorted(found.items(), key=lambda kv: (-len(kv[1]), kv[0]))
-    return "; ".join(f"{text} (on {len(pages)}, e.g. {sorted(pages)[0]})" for text, pages in items[:limit])
+    return "; ".join(
+        f"{text} (on {len(pages)}, e.g. {min(pages)})" for text, pages in items[:limit]
+    )
 
 
 # What the bench is put through on every size and theme, in this order.
-BENCH_STATES = ("start", "sealed", "mission", "worst", "worst-mission", "advanced", "own")
+BENCH_STATES = (
+    "start",
+    "sealed",
+    "mission",
+    "worst",
+    "worst-mission",
+    "advanced",
+    "own",
+)
 RUN_STATES = ("sealed", "worst", "own")  # a fresh run has just been sealed
 
 
@@ -459,20 +505,28 @@ def enter(page, state: str) -> None:
         run_bench(page)
     elif state == "mission":
         show(page, "mission")
-    elif state == "worst":  # the default pair (the longest names), every fader at its harsh end, then a run
+    elif (
+        state == "worst"
+    ):  # the default pair (the longest names), every fader at its harsh end, then a run
         show(page, "gauge")
         bench(page).evaluate(
             "() => document.querySelectorAll('.faders input').forEach(i => { i.value = i.max; i.dispatchEvent(new Event('input', {bubbles: true})); })"
         )
         run_bench(page)
-    elif state == "worst-mission":  # the same run on the Mars example: the largest drift, the widest numbers
+    elif (
+        state == "worst-mission"
+    ):  # the same run on the Mars example: the largest drift, the widest numbers
         show(page, "mission")
-    elif state == "advanced":  # A = the visitor's own settings, the disclosure open (the tallest controls column)
+    elif (
+        state == "advanced"
+    ):  # A = the visitor's own settings, the disclosure open (the tallest controls column)
         show(page, "gauge")
         bench(page).select_option('[data-ctrl="a"]', "you")
         bench(page).click(".adv summary")
         page.wait_for_timeout(400)
-    elif state == "own":  # a run with the visitor's own settings, the faders still at their harsh end
+    elif (
+        state == "own"
+    ):  # a run with the visitor's own settings, the faders still at their harsh end
         run_bench(page)
     elif state == "broken":
         page.click(".st-key-tamper-go button")
@@ -480,10 +534,39 @@ def enter(page, state: str) -> None:
         page.wait_for_timeout(500)
 
 
-def sweep(browser, base, report: Report, shots: Path | None, sizes, themes, screens) -> None:
+def sweep(
+    browser, base, report: Report, shots: Path | None, sizes, themes, screens
+) -> None:
     worst = {"ratio": 99.0, "text": 99.0, "what": ""}
-    totals = {"pages": 0, "texts": 0, "verdicts": 0, "samples": 0, "frames": 0, "runs": 0, "lines": 0}
-    names = ("console", "external", "overflow", "viewport", "targets", "h1", "looking", "nameplate", "wording", "jargon", "keys", "port", "verdict", "gauge", "mission", "caption", "first", "clash")
+    totals = {
+        "pages": 0,
+        "texts": 0,
+        "verdicts": 0,
+        "samples": 0,
+        "frames": 0,
+        "runs": 0,
+        "lines": 0,
+    }
+    names = (
+        "console",
+        "external",
+        "overflow",
+        "viewport",
+        "targets",
+        "h1",
+        "looking",
+        "nameplate",
+        "wording",
+        "jargon",
+        "keys",
+        "port",
+        "verdict",
+        "gauge",
+        "mission",
+        "caption",
+        "first",
+        "clash",
+    )
     problems: dict[str, list[str]] = {k: [] for k in names}
     found: dict[str, dict[str, set[str]]] = {"mock": {}, "contrast": {}, "tiny": {}}
     warnings: set[str] = set()
@@ -494,14 +577,25 @@ def sweep(browser, base, report: Report, shots: Path | None, sizes, themes, scre
             for screen in screens:
                 tag = f"{screen}-{size_name}-{theme}"
                 ctx, page, log = open_page(browser, base, screen, theme, size)
-                states = BENCH_STATES if screen == "break" else ("start", "broken") if screen == "tamper" else ("start",)
+                states = (
+                    BENCH_STATES
+                    if screen == "break"
+                    else ("start", "broken")
+                    if screen == "tamper"
+                    else ("start",)
+                )
                 for state in states:
                     enter(page, state)
                     where = f"{tag}/{state}"
                     info = page.evaluate(PAGE_JS)
                     texts = [page.evaluate(TEXT_JS, list(NOT_A_NUMBER))]
                     words = page.evaluate(WORDS_JS, ".stMainBlockContainer")
-                    h1, text, small, keys = list(info["h1"]), info["text"], list(info["small"]), info["keys"]
+                    h1, text, small, keys = (
+                        list(info["h1"]),
+                        info["text"],
+                        list(info["small"]),
+                        info["keys"],
+                    )
                     if screen == "break":
                         frame = bench(page)
                         f = frame.evaluate(FRAME_JS)
@@ -511,64 +605,148 @@ def sweep(browser, base, report: Report, shots: Path | None, sizes, themes, scre
                         text += "\n" + f["text"]
                         small += f["small"]
                         c = f["check"]
-                        if not (c and c["ok"] and c["same"] == c["runs"] and c["linesSame"] == c["lines"] and c["hashSame"] == c["hashes"]):
+                        if not (
+                            c
+                            and c["ok"]
+                            and c["same"] == c["runs"]
+                            and c["linesSame"] == c["lines"]
+                            and c["hashSame"] == c["hashes"]
+                        ):
                             problems["port"].append(f"{where}: {c}")
                         else:
                             totals["runs"], totals["lines"] = c["runs"], c["lines"]
                         if f["doc"][0] > f["inner"][0] + 1:
-                            problems["overflow"].append(f"{where}: bench {f['doc'][0]} > {f['inner'][0]}")
+                            problems["overflow"].append(
+                                f"{where}: bench {f['doc'][0]} > {f['inner'][0]}"
+                            )
                         if size_name in DESKTOP and not f["fit"]:
-                            problems["viewport"].append(f"{where}: the bench does not fit its frame {f['inner']}")
+                            problems["viewport"].append(
+                                f"{where}: the bench does not fit its frame {f['inner']}"
+                            )
                         if not (f["fonts"]["barlow"] and f["fonts"]["mono"]):
                             problems["port"].append(f"{where}: fonts {f['fonts']}")
                         if f["keys"] > 7:
-                            problems["keys"].append(f"{where}: {f['keys']} keys in the bench")
-                        want_caption = CLAIMS.MISSION_CAPTION if f["view"] == "mission" else CLAIMS.HONEST_CAPTION
-                        if f["caption"]["text"] != want_caption or not f["caption"]["shown"]:
+                            problems["keys"].append(
+                                f"{where}: {f['keys']} keys in the bench"
+                            )
+                        want_caption = (
+                            CLAIMS.MISSION_CAPTION
+                            if f["view"] == "mission"
+                            else CLAIMS.HONEST_CAPTION
+                        )
+                        if (
+                            f["caption"]["text"] != want_caption
+                            or not f["caption"]["shown"]
+                        ):
                             problems["caption"].append(f"{where}: {f['caption']}")
                         if f["clash"]:
                             problems["clash"].append(f"{where}: {f['clash'][:3]}")
                         if f["doc"][1] > f["inner"][1] + 1:
-                            problems["clash"].append(f"{where}: {f['doc'][1] - f['inner'][1]} px of the bench are cut off under the frame's edge")
+                            problems["clash"].append(
+                                f"{where}: {f['doc'][1] - f['inner'][1]} px of the bench are cut off under the frame's edge"
+                            )
                         if size_name in DESKTOP and max(f["heads"]) > 1:
-                            problems["clash"].append(f"{where}: a column head of the score table takes {f['heads']} rows")
+                            problems["clash"].append(
+                                f"{where}: a column head of the score table takes {f['heads']} rows"
+                            )
                         if state == "start" and f["runKeyBottom"] > size[1]:
-                            problems["first"].append(f"{where}: the run key ends at {f['runKeyBottom']} px, the window is {size[1]} px tall")
+                            problems["first"].append(
+                                f"{where}: the run key ends at {f['runKeyBottom']} px, the window is {size[1]} px tall"
+                            )
                         if state != "start":
-                            if "sealed" not in f["stamp"].lower() or f["phase"] != "sealed":
-                                problems["port"].append(f"{where}: stamp {f['stamp']}, phase {f['phase']}")
+                            if (
+                                "sealed" not in f["stamp"].lower()
+                                or f["phase"] != "sealed"
+                            ):
+                                problems["port"].append(
+                                    f"{where}: stamp {f['stamp']}, phase {f['phase']}"
+                                )
                             v = frame.evaluate(VERDICT_JS)
                             totals["verdicts"] += 1
-                            if not v or v["shown"] != v["said"] or v["winner"] != v["want"] or v["wasted"] != v["wantWasted"] or v["marks"] != v["wantMarks"] or v["badge"] != v["wantBadge"] or v["size"] < 20 or v["names"] != v["wantNames"]:
+                            if (
+                                not v
+                                or v["shown"] != v["said"]
+                                or v["winner"] != v["want"]
+                                or v["wasted"] != v["wantWasted"]
+                                or v["marks"] != v["wantMarks"]
+                                or v["badge"] != v["wantBadge"]
+                                or v["size"] < 20
+                                or v["names"] != v["wantNames"]
+                            ):
                                 problems["verdict"].append(f"{where}: {v}")
                             elif state in RUN_STATES:
                                 winners.add(v["winner"])
                         if state in RUN_STATES:
                             g = frame.evaluate(GAUGE_JS)
                             totals["samples"] += g["samples"]
-                            shape = g["dials"] == 2 and all(n >= 41 for n in g["ticks"]) and all(n == "1 2 3 4 5" for n in g["nums"])
+                            shape = (
+                                g["dials"] == 2
+                                and all(n >= 41 for n in g["ticks"])
+                                and all(n == "1 2 3 4 5" for n in g["nums"])
+                            )
                             # A solid, B dashed, on the dial as on the scope
-                            style = g["dash"][0] == "none" and g["dash"][1] != "none" and g["scopeDash"][0] == "none" and g["scopeDash"][1] != "none"
-                            if g["bad"] or not shape or not style or "Martian Mono" not in g["font"] or not all(g["band"]):
-                                problems["gauge"].append(f"{where}: {g['bad'][:2]} dials {g['dials']} ticks {g['ticks']} numerals {g['nums']} dash {g['dash']} band {g['band']} font {g['font'][:24]}")
+                            style = (
+                                g["dash"][0] == "none"
+                                and g["dash"][1] != "none"
+                                and g["scopeDash"][0] == "none"
+                                and g["scopeDash"][1] != "none"
+                            )
+                            if (
+                                g["bad"]
+                                or not shape
+                                or not style
+                                or "Martian Mono" not in g["font"]
+                                or not all(g["band"])
+                            ):
+                                problems["gauge"].append(
+                                    f"{where}: {g['bad'][:2]} dials {g['dials']} ticks {g['ticks']} numerals {g['nums']} dash {g['dash']} band {g['band']} font {g['font'][:24]}"
+                                )
                         if state in ("mission", "worst-mission"):
                             m = frame.evaluate(MISSION_JS)
                             totals["frames"] += m["frames"]
-                            said = m["title"] == "Example: a mission to Mars" and m["scale"].startswith("orbits roughly to scale") and MAPPING_LINE in m["text"]
-                            if m["pairs"] or m["clipped"] or not said or m["keys"] != ["a", "b"] or m["names"] != m["pickers"] or MISSION_FIGURE.search(m["text"]):
-                                problems["mission"].append(f"{where}: collide {m['pairs'][:3]} clipped {m['clipped'][:3]} keys {m['keys']} names {m['names']} scale '{m['scale']}'")
+                            said = (
+                                m["title"] == "Example: a mission to Mars"
+                                and m["scale"].startswith("orbits roughly to scale")
+                                and MAPPING_LINE in m["text"]
+                            )
+                            if (
+                                m["pairs"]
+                                or m["clipped"]
+                                or not said
+                                or m["keys"] != ["a", "b"]
+                                or m["names"] != m["pickers"]
+                                or MISSION_FIGURE.search(m["text"])
+                            ):
+                                problems["mission"].append(
+                                    f"{where}: collide {m['pairs'][:3]} clipped {m['clipped'][:3]} keys {m['keys']} names {m['names']} scale '{m['scale']}'"
+                                )
                     totals["pages"] += 1
-                    if info["docW"] > info["vw"] + 1 or info["mainW"][0] > info["mainW"][1] + 1 or info["outside"]:
-                        problems["overflow"].append(f"{where}: {info['docW']} / {info['mainW']} {info['outside']}")
+                    if (
+                        info["docW"] > info["vw"] + 1
+                        or info["mainW"][0] > info["mainW"][1] + 1
+                        or info["outside"]
+                    ):
+                        problems["overflow"].append(
+                            f"{where}: {info['docW']} / {info['mainW']} {info['outside']}"
+                        )
                     if size_name in DESKTOP and info["mainH"][0] > info["mainH"][1] + 1:
-                        problems["viewport"].append(f"{where}: {info['mainH'][0]} > {info['mainH'][1]}")
+                        problems["viewport"].append(
+                            f"{where}: {info['mainH'][0]} > {info['mainH'][1]}"
+                        )
                     if small:
                         problems["targets"].append(f"{where}: {small[:4]}")
                     if len(h1) != 1:
                         problems["h1"].append(f"{where}: {h1}")
                     if text.count(CLAIMS.LOOKING) != 1:
-                        problems["looking"].append(f"{where}: {text.count(CLAIMS.LOOKING)} times")
-                    plate = [CLAIMS.TITLE, CLAIMS.SUBTITLE, *CLAIMS.STATUS, CLAIMS.STATUS_PENDING]
+                        problems["looking"].append(
+                            f"{where}: {text.count(CLAIMS.LOOKING)} times"
+                        )
+                    plate = [
+                        CLAIMS.TITLE,
+                        CLAIMS.SUBTITLE,
+                        *CLAIMS.STATUS,
+                        CLAIMS.STATUS_PENDING,
+                    ]
                     missing = [p for p in plate if p not in text]
                     if missing:
                         problems["nameplate"].append(f"{where}: {missing[:2]}")
@@ -582,15 +760,30 @@ def sweep(browser, base, report: Report, shots: Path | None, sizes, themes, scre
                         problems["keys"].append(f"{where}: {keys} keys on the page")
                     for t in texts:
                         totals["texts"] += t["count"]
-                        if t["minRatio"] < worst["ratio"]:
-                            worst["ratio"] = t["minRatio"]
+                        worst["ratio"] = min(worst["ratio"], t["minRatio"])
                         if t["minText"] < worst["text"]:
-                            worst["text"], worst["what"] = t["minText"], f"{t['minTextWhat']} ({where})"
-                        for kind, key in (("contrast", "contrast"), ("mock", "unlabelled"), ("tiny", "tiny")):
+                            worst["text"], worst["what"] = (
+                                t["minText"],
+                                f"{t['minTextWhat']} ({where})",
+                            )
+                        for kind, key in (
+                            ("contrast", "contrast"),
+                            ("mock", "unlabelled"),
+                            ("tiny", "tiny"),
+                        ):
                             for item in t[key]:
                                 found[kind].setdefault(item, set()).add(where)
-                    if shots and theme == "light" and size_name in ("390", "1366", "1920"):
-                        shoot(page, shots, f"{screen}-{state}-{size_name}", tall=size_name == "390")
+                    if (
+                        shots
+                        and theme == "light"
+                        and size_name in ("390", "1366", "1920")
+                    ):
+                        shoot(
+                            page,
+                            shots,
+                            f"{screen}-{state}-{size_name}",
+                            tall=size_name == "390",
+                        )
                 if log["errors"]:
                     problems["console"].append(f"{tag}: {log['errors'][:2]}")
                 if log["external"]:
@@ -599,29 +792,131 @@ def sweep(browser, base, report: Report, shots: Path | None, sizes, themes, scre
                 ctx.close()
     n = totals["pages"]
     on_bench = "break" in screens
-    report.add("console errors = 0", not problems["console"], f"{n} page states; " + ("; ".join(problems["console"][:3]) or "none"))
-    report.add("requests to another host = 0", not problems["external"], "; ".join(problems["external"][:3]) or f"none in {n} page states")
-    report.add("no horizontal overflow (390..1920)", not problems["overflow"], "; ".join(problems["overflow"][:3]) or f"none in {n} page states")
-    report.add("one viewport at 1366x768, 1440x900, 1920x1080", not problems["viewport"], "; ".join(problems["viewport"][:4]) or "no vertical scroll on any screen or bench state, both themes")
-    report.add("targets >= 44 px", not problems["targets"], "; ".join(problems["targets"][:3]) or "every button, select, input and disclosure")
-    report.add("exactly one h1 per screen", not problems["h1"], "; ".join(problems["h1"][:3]) or "ok")
-    report.add('one "What you\'re looking at" sentence per screen', not problems["looking"], "; ".join(problems["looking"][:3]) or "on every screen, once")
-    report.add("nameplate: title + subtitle + status + pending mark", not problems["nameplate"], "; ".join(problems["nameplate"][:3]) or "on every screen")
-    report.add("banned wording (R-08) absent", not problems["wording"], "; ".join(problems["wording"][:3]) or "none found in visible text or spoken labels")
-    report.add("study jargon absent outside the advanced disclosure", not problems["jargon"], "; ".join(problems["jargon"][:4]) or f"none in {n} page states (text, spoken labels, option names)")
-    report.add("no extra keys", not problems["keys"], "; ".join(problems["keys"][:3]) or "at most 7 on the page and 7 in the bench")
-    report.add("MOCK on every number", not found["mock"], unique(found["mock"]) or "every number sits in a block that carries a MOCK tag")
-    report.add("text contrast (WCAG AA)", not found["contrast"], unique(found["contrast"]) or f"lowest ratio {worst['ratio']}:1 over {totals['texts']} text runs")
-    report.add("smallest text >= 12 px", not found["tiny"], unique(found["tiny"], 12) or f"{worst['text']} px: {worst['what']}")
+    report.add(
+        "console errors = 0",
+        not problems["console"],
+        f"{n} page states; " + ("; ".join(problems["console"][:3]) or "none"),
+    )
+    report.add(
+        "requests to another host = 0",
+        not problems["external"],
+        "; ".join(problems["external"][:3]) or f"none in {n} page states",
+    )
+    report.add(
+        "no horizontal overflow (390..1920)",
+        not problems["overflow"],
+        "; ".join(problems["overflow"][:3]) or f"none in {n} page states",
+    )
+    report.add(
+        "one viewport at 1366x768, 1440x900, 1920x1080",
+        not problems["viewport"],
+        "; ".join(problems["viewport"][:4])
+        or "no vertical scroll on any screen or bench state, both themes",
+    )
+    report.add(
+        "targets >= 44 px",
+        not problems["targets"],
+        "; ".join(problems["targets"][:3])
+        or "every button, select, input and disclosure",
+    )
+    report.add(
+        "exactly one h1 per screen",
+        not problems["h1"],
+        "; ".join(problems["h1"][:3]) or "ok",
+    )
+    report.add(
+        'one "What you\'re looking at" sentence per screen',
+        not problems["looking"],
+        "; ".join(problems["looking"][:3]) or "on every screen, once",
+    )
+    report.add(
+        "nameplate: title + subtitle + status + pending mark",
+        not problems["nameplate"],
+        "; ".join(problems["nameplate"][:3]) or "on every screen",
+    )
+    report.add(
+        "banned wording (R-08) absent",
+        not problems["wording"],
+        "; ".join(problems["wording"][:3])
+        or "none found in visible text or spoken labels",
+    )
+    report.add(
+        "study jargon absent outside the advanced disclosure",
+        not problems["jargon"],
+        "; ".join(problems["jargon"][:4])
+        or f"none in {n} page states (text, spoken labels, option names)",
+    )
+    report.add(
+        "no extra keys",
+        not problems["keys"],
+        "; ".join(problems["keys"][:3]) or "at most 7 on the page and 7 in the bench",
+    )
+    report.add(
+        "MOCK on every number",
+        not found["mock"],
+        unique(found["mock"]) or "every number sits in a block that carries a MOCK tag",
+    )
+    report.add(
+        "text contrast (WCAG AA)",
+        not found["contrast"],
+        unique(found["contrast"])
+        or f"lowest ratio {worst['ratio']}:1 over {totals['texts']} text runs",
+    )
+    report.add(
+        "smallest text >= 12 px",
+        not found["tiny"],
+        unique(found["tiny"], 12) or f"{worst['text']} px: {worst['what']}",
+    )
     if on_bench:
-        report.add("bench: browser simulator = Python backend (self-check on load)", not problems["port"], "; ".join(problems["port"][:3]) or f"{totals['runs']} reference runs, their input fingerprints and {totals['lines']} verdict sentences identical on every load")
-        report.add("bench: caption of the display in use is on the screen", not problems["caption"], "; ".join(problems["caption"][:3]) or "gauge and Mars example, every size and state")
-        report.add("verdict line = the numbers of that run", not problems["verdict"] and totals["verdicts"] > 0, "; ".join(problems["verdict"][:2]) or f"{totals['verdicts']} sealed states; outcomes seen: {sorted(winners)}; the table's marks and the winner's badge follow the same rule; headline >= 20 px")
-        report.add("bench: no block of the display runs over its neighbour", not problems["clash"], "; ".join(problems["clash"][:3]) or "every block holds its own content in every state, size and theme (hardest case with the longest names included); the score table's heads stay on one line on desktop sizes")
-        report.add("bench: the run key is on the first screen at every size", not problems["first"], "; ".join(problems["first"][:3]) or "no scrolling before the first run, phone included")
-        report.add("thrust gauge = simulator output, frame-synced with the scope", not problems["gauge"] and totals["samples"] > 0, "; ".join(problems["gauge"][:2]) or f"{totals['samples']} needle, reading and target-mark samples equal y(k) and r(k) of the run; at rest the reading is the range since the last event and stays clear of the numerals; two dials, 41 ticks each, A solid and B dashed as on the scope, mono reading")
-        report.add("Mars example: no label over another, captions and relative line only", not problems["mission"] and totals["frames"] > 0, "; ".join(problems["mission"][:2]) or f"{totals['frames']} frames measured (every half step, every size and theme); no mission figure anywhere")
-    report.rows.append({"check": "console warnings (not errors)", "ok": True, "evidence": "; ".join(sorted(warnings)[:8]) or "none"})
+        report.add(
+            "bench: browser simulator = Python backend (self-check on load)",
+            not problems["port"],
+            "; ".join(problems["port"][:3])
+            or f"{totals['runs']} reference runs, their input fingerprints and {totals['lines']} verdict sentences identical on every load",
+        )
+        report.add(
+            "bench: caption of the display in use is on the screen",
+            not problems["caption"],
+            "; ".join(problems["caption"][:3])
+            or "gauge and Mars example, every size and state",
+        )
+        report.add(
+            "verdict line = the numbers of that run",
+            not problems["verdict"] and totals["verdicts"] > 0,
+            "; ".join(problems["verdict"][:2])
+            or f"{totals['verdicts']} sealed states; outcomes seen: {sorted(winners)}; the table's marks and the winner's badge follow the same rule; headline >= 20 px",
+        )
+        report.add(
+            "bench: no block of the display runs over its neighbour",
+            not problems["clash"],
+            "; ".join(problems["clash"][:3])
+            or "every block holds its own content in every state, size and theme (hardest case with the longest names included); the score table's heads stay on one line on desktop sizes",
+        )
+        report.add(
+            "bench: the run key is on the first screen at every size",
+            not problems["first"],
+            "; ".join(problems["first"][:3])
+            or "no scrolling before the first run, phone included",
+        )
+        report.add(
+            "thrust gauge = simulator output, frame-synced with the scope",
+            not problems["gauge"] and totals["samples"] > 0,
+            "; ".join(problems["gauge"][:2])
+            or f"{totals['samples']} needle, reading and target-mark samples equal y(k) and r(k) of the run; at rest the reading is the range since the last event and stays clear of the numerals; two dials, 41 ticks each, A solid and B dashed as on the scope, mono reading",
+        )
+        report.add(
+            "Mars example: no label over another, captions and relative line only",
+            not problems["mission"] and totals["frames"] > 0,
+            "; ".join(problems["mission"][:2])
+            or f"{totals['frames']} frames measured (every half step, every size and theme); no mission figure anywhere",
+        )
+    report.rows.append(
+        {
+            "check": "console warnings (not errors)",
+            "ok": True,
+            "evidence": "; ".join(sorted(warnings)[:8]) or "none",
+        }
+    )
 
 
 def keyboard(browser, base, report: Report) -> None:
@@ -637,11 +932,19 @@ def keyboard(browser, base, report: Report) -> None:
         if "solid" not in info["outline"] or width < 2.5:
             weak.append(f"{info['what']} ({info['outline']})")
     in_bench = sum(s.startswith("bench") for s in seen)
-    report.add("keyboard: focus ring on every stop", not weak and in_bench >= 8, f"{len(seen)} stops, {in_bench} inside the bench; weak: {weak[:3] or 'none'}")
+    report.add(
+        "keyboard: focus ring on every stop",
+        not weak and in_bench >= 8,
+        f"{len(seen)} stops, {in_bench} inside the bench; weak: {weak[:3] or 'none'}",
+    )
     frame = bench(page)
     hints = frame.evaluate(HINTS_JS)
     plain = all(h and len(h) <= 80 and not jargon_in(h) for h in hints)
-    report.add("fader hints: one plain line each, on focus", len(hints) == 5 and plain and len(set(hints)) == 5, " | ".join(hints))
+    report.add(
+        "fader hints: one plain line each, on focus",
+        len(hints) == 5 and plain and len(set(hints)) == 5,
+        " | ".join(hints),
+    )
     frame.focus("#p-delay")
     before = frame.evaluate("() => window.FMBench.values().delay")
     page.keyboard.press("ArrowUp")
@@ -653,11 +956,17 @@ def keyboard(browser, base, report: Report) -> None:
     running = frame.evaluate("() => window.FMBench.phase()")
     page.wait_for_timeout(7000)
     done = frame.evaluate("() => window.FMBench.phase()")
-    report.add("keyboard: a fader moves with the arrow keys, Enter runs", after == before + 2 and running == "running" and done == "sealed", f"delay {before} -> {after}; phase {running} -> {done}")
+    report.add(
+        "keyboard: a fader moves with the arrow keys, Enter runs",
+        after == before + 2 and running == "running" and done == "sealed",
+        f"delay {before} -> {after}; phase {running} -> {done}",
+    )
     frame.focus('[data-view="mission"]')
     page.keyboard.press("Enter")
     page.wait_for_timeout(400)
-    view = frame.evaluate("() => [window.FMBench.state.view, document.querySelector('[data-pane=\"mission\"]').hidden, document.querySelector('[data-view=\"mission\"]').getAttribute('aria-pressed')]")
+    view = frame.evaluate(
+        "() => [window.FMBench.state.view, document.querySelector('[data-pane=\"mission\"]').hidden, document.querySelector('[data-view=\"mission\"]').getAttribute('aria-pressed')]"
+    )
     frame.select_option('[data-ctrl="a"]', "you")
     frame.focus(".adv summary")
     page.keyboard.press("Enter")
@@ -666,7 +975,11 @@ def keyboard(browser, base, report: Report) -> None:
     page.keyboard.press("Tab")
     inside = frame.evaluate("() => document.activeElement.getAttribute('aria-label')")
     ok = view == ["mission", False, "true"] and opened and inside == "push (Kp)"
-    report.add("keyboard: display key and the advanced disclosure", ok, f"Enter on 'mission example' -> {view}; Enter on 'advanced' -> open {opened}; next stop: {inside}")
+    report.add(
+        "keyboard: display key and the advanced disclosure",
+        ok,
+        f"Enter on 'mission example' -> {view}; Enter on 'advanced' -> open {opened}; next stop: {inside}",
+    )
     ctx.close()
     ctx, page, _ = open_page(browser, base, "overview", "light", SIZES["1440"])
     page.focus(".st-key-nav-results button")
@@ -674,38 +987,75 @@ def keyboard(browser, base, report: Report) -> None:
     page.wait_for_selector(".st-key-fm-scr-results", timeout=20000)
     page.focus(".st-key-theme-dark button")
     page.keyboard.press("Space")
-    page.wait_for_function("() => getComputedStyle(document.documentElement).colorScheme === 'dark'", timeout=20000)
-    report.add("keyboard: screen and theme keys", True, "Enter opened Results, Space switched to the dark theme")
+    page.wait_for_function(
+        "() => getComputedStyle(document.documentElement).colorScheme === 'dark'",
+        timeout=20000,
+    )
+    report.add(
+        "keyboard: screen and theme keys",
+        True,
+        "Enter opened Results, Space switched to the dark theme",
+    )
     ctx.close()
 
 
 def reduced_motion(browser, base, report: Report, shots: Path | None) -> None:
-    ctx, page, _ = open_page(browser, base, "break", "dark", SIZES["1440"], reduced=True)
+    ctx, page, _ = open_page(
+        browser, base, "break", "dark", SIZES["1440"], reduced=True
+    )
     frame = bench(page)
     frame.click("[data-run]")
     page.wait_for_timeout(250)
     now = frame.evaluate(FRAME_JS)
-    points = frame.evaluate("() => document.querySelector('[data-chart] polyline.s-a').getAttribute('points').split(' ').length")
-    key = frame.evaluate("() => document.querySelector('[data-play]').textContent.trim()")
+    points = frame.evaluate(
+        "() => document.querySelector('[data-chart] polyline.s-a').getAttribute('points').split(' ').length"
+    )
+    key = frame.evaluate(
+        "() => document.querySelector('[data-play]').textContent.trim()"
+    )
     static = now["phase"] == "sealed" and points >= 48 and now["play"] and key == "play"
     shoot(page, shots, "reduced-motion-gauge-1440-dark")
-    report.add("reduced motion, gauge: static final frame plus a play key", static, f"250 ms after the key: phase {now['phase']}, {points} trace points, key '{key}' shown {now['play']}")
+    report.add(
+        "reduced motion, gauge: static final frame plus a play key",
+        static,
+        f"250 ms after the key: phase {now['phase']}, {points} trace points, key '{key}' shown {now['play']}",
+    )
     show(page, "mission")
     link = frame.evaluate(LINK_JS)
     still = link["phase"] == "sealed" and link["points"] >= 48
     shoot(page, shots, "reduced-motion-mission-1440-dark")
-    report.add("reduced motion, Mars example: static final frame plus a play key", still and frame.evaluate("() => !document.querySelector('[data-play]').hidden"), f"phase {link['phase']}, flown track of {link['points']} points drawn at once; choosing the other controller does not start motion")
+    report.add(
+        "reduced motion, Mars example: static final frame plus a play key",
+        still and frame.evaluate("() => !document.querySelector('[data-play]').hidden"),
+        f"phase {link['phase']}, flown track of {link['points']} points drawn at once; choosing the other controller does not start motion",
+    )
     lo, hi = sorted(link["iae"])
     bars = sorted(link["bars"])
-    ratio_ok = hi <= 0 or abs(bars[0] / bars[1] - lo / hi) < 0.25 if bars[1] > 0 else True
-    ok = link["moves"] and link["link"] and link["plume"] and link["flownBy"] == "flown by B" and link["pressed"] == "false,true"
-    report.add("Mars example is driven by the run", ok and ratio_ok, f"craft moves along the arc: {link['moves']}; flown track differs between A and B as their traces do: {link['link']}; plume in proportion to thrust: {link['plume']} {link['plumeWas']}; bars {link['bars']} for total errors {[round(v, 3) for v in link['iae']]}")
+    ratio_ok = (
+        hi <= 0 or abs(bars[0] / bars[1] - lo / hi) < 0.25 if bars[1] > 0 else True
+    )
+    ok = (
+        link["moves"]
+        and link["link"]
+        and link["plume"]
+        and link["flownBy"] == "flown by B"
+        and link["pressed"] == "false,true"
+    )
+    report.add(
+        "Mars example is driven by the run",
+        ok and ratio_ok,
+        f"craft moves along the arc: {link['moves']}; flown track differs between A and B as their traces do: {link['link']}; plume in proportion to thrust: {link['plume']} {link['plumeWas']}; bars {link['bars']} for total errors {[round(v, 3) for v in link['iae']]}",
+    )
     frame.click("[data-play]")
     page.wait_for_timeout(400)
     playing = frame.evaluate("() => window.FMBench.phase()")
     page.wait_for_timeout(6600)
     end = frame.evaluate("() => window.FMBench.phase()")
-    report.add("reduced motion: the play key plays the run", playing == "running" and end == "sealed", f"play: {playing} -> {end}")
+    report.add(
+        "reduced motion: the play key plays the run",
+        playing == "running" and end == "sealed",
+        f"play: {playing} -> {end}",
+    )
     ctx.close()
 
 
@@ -734,7 +1084,11 @@ def parity(browser, base, report: Report, path: Path) -> None:
         }""",
         cases,
     )
-    ok = result["runs"] == result["same"] and result["hashes"] == result["cases"] and result["lines"] == result["linesSame"]
+    ok = (
+        result["runs"] == result["same"]
+        and result["hashes"] == result["cases"]
+        and result["lines"] == result["linesSame"]
+    )
     report.add(
         "parity sweep: random settings, browser vs Python",
         ok,
@@ -747,12 +1101,27 @@ def parity(browser, base, report: Report, path: Path) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://localhost:8501")
-    ap.add_argument("--shots", type=Path, default=None, help="a folder for screenshots (for the reviewer's eyes, not a deliverable)")
-    ap.add_argument("--parity", type=Path, default=None, help="cases made by parity_cases.py")
-    ap.add_argument("--sizes", default=",".join(SIZES), help="a subset for a quick look, e.g. 390,1024")
+    ap.add_argument(
+        "--shots",
+        type=Path,
+        default=None,
+        help="a folder for screenshots (for the reviewer's eyes, not a deliverable)",
+    )
+    ap.add_argument(
+        "--parity", type=Path, default=None, help="cases made by parity_cases.py"
+    )
+    ap.add_argument(
+        "--sizes",
+        default=",".join(SIZES),
+        help="a subset for a quick look, e.g. 390,1024",
+    )
     ap.add_argument("--themes", default=",".join(THEMES))
     ap.add_argument("--screens", default=",".join(SCREENS))
-    ap.add_argument("--sweep-only", action="store_true", help="skip the keyboard and reduced-motion checks")
+    ap.add_argument(
+        "--sweep-only",
+        action="store_true",
+        help="skip the keyboard and reduced-motion checks",
+    )
     ap.add_argument("--out", type=Path, default=HERE / "check-results.json")
     a = ap.parse_args()
     sizes, themes, screens = (v.split(",") for v in (a.sizes, a.themes, a.screens))
@@ -769,8 +1138,18 @@ def main() -> int:
         finally:
             browser.close()
     scope = {"sizes": sizes, "themes": themes, "screens": screens}
-    a.out.write_text(json.dumps({"scope": scope, "failures": report.failures, "rows": report.rows}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"\n{sum(r['ok'] for r in report.rows)} of {len(report.rows)} checks passed; {len(report.failures)} failed")
+    a.out.write_text(
+        json.dumps(
+            {"scope": scope, "failures": report.failures, "rows": report.rows},
+            indent=1,
+            ensure_ascii=False,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    print(
+        f"\n{sum(r['ok'] for r in report.rows)} of {len(report.rows)} checks passed; {len(report.failures)} failed"
+    )
     return 1 if report.failures else 0
 
 

@@ -31,7 +31,9 @@ def head(title: str, looking: str) -> str:
 
 
 def lamp(kind: str) -> str:
-    return f'<svg class="lamp" viewBox="0 0 16 16" aria-hidden="true">{_LAMP[kind]}</svg>'
+    return (
+        f'<svg class="lamp" viewBox="0 0 16 16" aria-hidden="true">{_LAMP[kind]}</svg>'
+    )
 
 
 def lamps(rows: list[tuple[str, str, str]], label: str) -> str:

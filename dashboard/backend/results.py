@@ -126,9 +126,15 @@ def _attempt_completed(journal: Path, manifest: dict) -> str:
         for line in journal.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 row = json.loads(line)
-                if isinstance(row, dict) and row.get("attempt_id") == manifest["attempt_id"]:
+                if (
+                    isinstance(row, dict)
+                    and row.get("attempt_id") == manifest["attempt_id"]
+                ):
                     rows.append(row)
-    except (OSError, ValueError) as exc:  # a cut-off or damaged journal is a failed check
+    except (
+        OSError,
+        ValueError,
+    ) as exc:  # a cut-off or damaged journal is a failed check
         return f"ATTEMPTS.jsonl cannot be read ({type(exc).__name__})"
     if [row.get("status") for row in rows] != ["started", "completed"]:
         return "no single started/completed pair for this attempt"
@@ -155,7 +161,7 @@ def _run_checks(run: Path) -> tuple[list[Check], dict | None, dict | None, list]
     try:
         manifest = json.loads((run / "manifest.json").read_bytes())
         if not isinstance(manifest, dict):
-            raise ValueError("manifest.json is not a JSON object")
+            raise ValueError("manifest.json is not a JSON object")  # noqa: TRY004 - bad file content, not a wrong argument type.
         validate_manifest(manifest)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return fail(str(exc) or type(exc).__name__)

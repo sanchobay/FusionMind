@@ -37,8 +37,12 @@ import math
 from dataclasses import dataclass
 
 SAME_BELOW = 1.1  # "about the same" while larger / smaller is under this
-SWING_FLOOR = 0.5  # both overshoots under half a percent of the change: nothing to tell apart
-NO_SWING_BELOW = 0.05  # an overshoot the score table prints as 0.0%: "did not swing past"
+SWING_FLOOR = (
+    0.5  # both overshoots under half a percent of the change: nothing to tell apart
+)
+NO_SWING_BELOW = (
+    0.05  # an overshoot the score table prints as 0.0%: "did not swing past"
+)
 
 
 @dataclass(frozen=True)
@@ -68,8 +72,8 @@ def times(ratio: float) -> str:
     if not math.isfinite(ratio) or ratio >= 100:
         return "more than 100"
     if ratio >= 10:
-        return str(int(math.floor(ratio + 0.5)))
-    tenths = int(math.floor(ratio * 10 + 0.5))
+        return str(math.floor(ratio + 0.5))
+    tenths = math.floor(ratio * 10 + 0.5)
     whole, frac = divmod(tenths, 10)
     return str(whole) if frac == 0 else f"{whole}.{frac}"
 
@@ -103,7 +107,12 @@ def swing(a: RunScore, b: RunScore) -> tuple[str, float] | None:
 
 def _settle(a: RunScore, b: RunScore) -> tuple[str, bool] | None:
     """Time to settle: (side, only_one_settled), or None when it does not tell them apart."""
-    if a.settled is None or b.settled is None or a.settle_steps is None or b.settle_steps is None:
+    if (
+        a.settled is None
+        or b.settled is None
+        or a.settle_steps is None
+        or b.settle_steps is None
+    ):
         return None
     if a.settled and b.settled:
         side, _ = compare(float(a.settle_steps), float(b.settle_steps))
@@ -125,12 +134,16 @@ def verdict(a: RunScore, b: RunScore, pushed: bool = False) -> Verdict:
     about the run before the disturbance, and the sentence says so.
     """
     if a.failed and b.failed:
-        return Verdict("none", "Both failed", "A and B lost control; their thrust ran away.")
+        return Verdict(
+            "none", "Both failed", "A and B lost control; their thrust ran away."
+        )
     if a.failed or b.failed:
         win = "b" if a.failed else "a"
         won, lost = win.upper(), _other(win).upper()
         return Verdict(
-            win, f"{won} did better", f"{lost} lost control (its thrust ran away); {won} completed the run."
+            win,
+            f"{won} did better",
+            f"{lost} lost control (its thrust ran away); {won} completed the run.",
         )
 
     error_side, error_ratio = compare(a.total_error, b.total_error)
@@ -148,7 +161,9 @@ def verdict(a: RunScore, b: RunScore, pushed: bool = False) -> Verdict:
             # the table shows it (0.1% to 0.4%), so it is not "did not"; and it is no base for a ratio
             parts.append(f"{less} barely swung past the new target")
         else:
-            parts.append(f"{more} swung past the new target {times(swung[1])}× as far as {less}")
+            parts.append(
+                f"{more} swung past the new target {times(swung[1])}× as far as {less}"
+            )
     if settle is not None:
         side, only = settle
         on = "it" if parts else "the new target"
@@ -162,7 +177,15 @@ def verdict(a: RunScore, b: RunScore, pushed: bool = False) -> Verdict:
     tail = ""
     if parts:
         said = ", and ".join(parts)
-        tail = " " + ("Before the disturbance, " + said if pushed else said[0].upper() + said[1:]) + "."
+        tail = (
+            " "
+            + (
+                "Before the disturbance, " + said
+                if pushed
+                else said[0].upper() + said[1:]
+            )
+            + "."
+        )
 
     if error_side != "same":
         won, lost = error_side.upper(), _other(error_side).upper()

@@ -66,7 +66,9 @@ def test_valid_synthetic_run_is_evidence(evidence_results, tmp_path):
 
 def _run(results):
     # The folder also holds ATTEMPTS.jsonl, and the listing order depends on the OS.
-    return next(p for p in sorted((results / "tier1-v1" / "test").iterdir()) if p.is_dir())
+    return next(
+        p for p in sorted((results / "tier1-v1" / "test").iterdir()) if p.is_dir()
+    )
 
 
 def _edit_manifest(results, **changes):
@@ -115,7 +117,9 @@ def test_missing_journal_is_invalid(evidence_results, tmp_path):
     assert load(evidence_results, tmp_path).state is R.ResultsState.INVALID
 
 
-@pytest.mark.parametrize("damage", ['{"attempt_id": "attempt-synth', "[1, 2]\nnot json\n"])
+@pytest.mark.parametrize(
+    "damage", ['{"attempt_id": "attempt-synth', "[1, 2]\nnot json\n"]
+)
 def test_damaged_journal_is_invalid_not_a_crash(evidence_results, tmp_path, damage):
     journal = _run(evidence_results).parent / "ATTEMPTS.jsonl"
     journal.write_text(journal.read_text(encoding="utf-8") + damage, encoding="utf-8")

@@ -9,10 +9,17 @@ from dashboard.backend.claims import FORBIDDEN_PHRASES, FORBIDDEN_WORDS
 from dashboard.ui import theme, tokens
 
 DASH = Path(__file__).resolve().parents[1]
-CODE = [p for p in DASH.rglob("*.py") if "tests" not in p.parts and "design" not in p.parts]
+CODE = [
+    p for p in DASH.rglob("*.py") if "tests" not in p.parts and "design" not in p.parts
+]
 ASSETS = sorted((DASH / "ui" / "assets").iterdir())
 # Everything a visitor can read: views, UI code and the bench's own files.
-UI_TEXT = [*(DASH / "views").glob("*.py"), *(DASH / "ui").glob("*.py"), *ASSETS, DASH / "app.py"]
+UI_TEXT = [
+    *(DASH / "views").glob("*.py"),
+    *(DASH / "ui").glob("*.py"),
+    *ASSETS,
+    DASH / "app.py",
+]
 # Core entry points that run or record protected work. ``page.evaluate(`` in a
 # Playwright tool is a browser call, hence the "not after a dot" rule.
 PROTECTED = re.compile(
@@ -31,12 +38,16 @@ def _read(path: Path) -> str:
 
 
 def test_no_protected_operations():
-    hits = [f"{p.name}: {m.group(0)}" for p in CODE for m in PROTECTED.finditer(_read(p))]
+    hits = [
+        f"{p.name}: {m.group(0)}" for p in CODE for m in PROTECTED.finditer(_read(p))
+    ]
     assert hits == []
 
 
 def test_only_the_loader_builds_tune_or_test_paths():
-    hits = [p.name for p in CODE if p.name != "results.py" and TEST_PATH.search(_read(p))]
+    hits = [
+        p.name for p in CODE if p.name != "results.py" and TEST_PATH.search(_read(p))
+    ]
     assert hits == []
     assert TEST_PATH.search(_read(DASH / "backend" / "results.py"))
 
@@ -64,7 +75,10 @@ def test_both_themes_define_the_same_tokens():
             assert f"--{key}:" in css
     used = set(re.findall(r"var\(--([a-z0-9-]+)", "".join(_read(p) for p in ASSETS)))
     # not tokens: "art-ground" is set where a drawing is placed, "strip" by bench.js (the Mars legend's own strip, in px)
-    defined = set(re.findall(r"--([a-z0-9-]+):", tokens.root_css("light"))) | {"art-ground", "strip"}
+    defined = set(re.findall(r"--([a-z0-9-]+):", tokens.root_css("light"))) | {
+        "art-ground",
+        "strip",
+    }
     assert used <= defined, used - defined
 
 

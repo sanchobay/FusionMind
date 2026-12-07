@@ -49,18 +49,30 @@ CONTROLLER_NAMES = {
 }
 # The four readouts of a verified final test, in plain words (label, small print).
 CELL_LABELS = (
-    ("Typical difference in total error", "CEM minus grid; below zero means CEM did better"),
-    ("Likely range of that difference", "95% interval, from resampling the paired runs"),
+    (
+        "Typical difference in total error",
+        "CEM minus grid; below zero means CEM did better",
+    ),
+    (
+        "Likely range of that difference",
+        "95% interval, from resampling the paired runs",
+    ),
     ("Worst case", "largest paired difference"),
     ("Runs where CEM did worse", "out of all paired runs"),
 )
 METHOD = (
-    "Four controllers on one simplified model: a legacy controller, a classic formula, "
-    "and two computer searches (grid and CEM).",
-    "Identical inputs: every controller gets the same model, target, disturbance "
-    "and sensor noise. The inputs are fingerprinted.",
-    "Score: total error over the whole run. Lower is better. "
-    "Main comparison: CEM against grid.",
+    (
+        "Four controllers on one simplified model: a legacy controller, a classic formula, "
+        "and two computer searches (grid and CEM)."
+    ),
+    (
+        "Identical inputs: every controller gets the same model, target, disturbance "
+        "and sensor noise. The inputs are fingerprinted."
+    ),
+    (
+        "Score: total error over the whole run. Lower is better. "
+        "Main comparison: CEM against grid."
+    ),
     "Final test: one recorded attempt on runs the searches never saw, shown only after all eight checks pass.",
 )
 LOOKING = {
@@ -92,7 +104,9 @@ def _demo_view(name: str) -> R.ResultsView:
             R.Check(names[7], "not run"),
         )
         return R.ResultsView(R.ResultsState.INVALID, checks=checks, message=detail)
-    return R.ResultsView(R.ResultsState.EVIDENCE, checks=tuple(R.Check(n, "pass") for n in names))
+    return R.ResultsView(
+        R.ResultsState.EVIDENCE, checks=tuple(R.Check(n, "pass") for n in names)
+    )
 
 
 def _cells(values: tuple[str, ...]) -> str:
@@ -108,13 +122,20 @@ def _evidence_values(view: R.ResultsView) -> tuple[str, ...] | None:
     if panel is None:
         return None
     interval = (
-        f"[{R.fmt_bound(panel.ci95[0])}, {R.fmt_bound(panel.ci95[1])}]" if panel.ci95 else "N/A"
+        f"[{R.fmt_bound(panel.ci95[0])}, {R.fmt_bound(panel.ci95[1])}]"
+        if panel.ci95
+        else "N/A"
     )
     worst = R.fmt_bound(panel.worst_case) if panel.worst_case is not None else "N/A"
     # a true minus sign, as on the bench
     return tuple(
         text.replace("-", "\u2212")
-        for text in (R.fmt_bound(panel.median_delta), interval, worst, f"{panel.failures} of {panel.n}")
+        for text in (
+            R.fmt_bound(panel.median_delta),
+            interval,
+            worst,
+            f"{panel.failures} of {panel.n}",
+        )
     )
 
 
@@ -155,11 +176,15 @@ def _screen(view: R.ResultsView, demo: str) -> str:
         say = "The recorded attempt did not pass the checks."
         why = "No number from it is shown."
         failed = next((c for c in (view.checks or ()) if c.status == "fail"), None)
-        reason = claims.plain_reason(view.message, CHECK_LABELS[failed.name] if failed else None)
+        reason = claims.plain_reason(
+            view.message, CHECK_LABELS[failed.name] if failed else None
+        )
         body = f'<p class="verifier">{escape(reason)}</p>' if reason else ""
     else:
         run_id = view.run_id or ""
-        seal = kit.stamp("sealed", "sealed · verified", f"run {run_id[-16:]}" if run_id else "run")
+        seal = kit.stamp(
+            "sealed", "sealed · verified", f"run {run_id[-16:]}" if run_id else "run"
+        )
         say = "One recorded final test, verified."
         why = "Main comparison: computer search (CEM) against computer search (grid)."
         values = _evidence_values(view)
@@ -170,7 +195,13 @@ def _screen(view: R.ResultsView, demo: str) -> str:
     if demo:
         seal += kit.tag("MOCK · design preview, not a result")
     # the source of what this screen shows: a design preview, a verified run, or nothing
-    source = " data-mock" if demo else " data-evidence" if state is R.ResultsState.EVIDENCE else ""
+    source = (
+        " data-mock"
+        if demo
+        else " data-evidence"
+        if state is R.ResultsState.EVIDENCE
+        else ""
+    )
     return (
         f'<div class="bezel fill"><div class="lcd res-lcd"{source}>'
         f'<div class="res-head">{seal}</div>'
@@ -184,7 +215,11 @@ def _checks(view: R.ResultsView) -> str:
     passed = sum(c.status == "pass" for c in checks)
     ran = sum(c.status != "not run" for c in checks)
     # before anything has run, "passed: 0 of 8" would read as eight failures
-    title = f"Checks passed: {passed} of {len(checks)}" if ran else f"Checks run: 0 of {len(checks)}"
+    title = (
+        f"Checks passed: {passed} of {len(checks)}"
+        if ran
+        else f"Checks run: 0 of {len(checks)}"
+    )
     note = (
         "The checks run in this order and stop at the first failure. "
         "A person also checks the change history, outside this page."

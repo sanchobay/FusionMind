@@ -12,6 +12,7 @@ The functions return inline ``<svg>``; classes are in ``assets/kit.css``.
 
 from __future__ import annotations
 
+
 def _svg(width: int, height: int, body: str, label: str, cls: str = "") -> str:
     return (
         f'<svg class="art {cls}" viewBox="0 0 {width} {height}" width="{width}" '
@@ -66,7 +67,8 @@ def _glyph_actuator(x: float, y: float) -> str:
 def _glyph_plant(x: float, y: float) -> str:
     """The engine model as what it does: after a change, its output rises slowly to a level."""
     curve = " ".join(
-        f"{x - 22 + i * 4:.1f},{y + 12 - 22 * (1 - 2.718281828 ** (-i / 3.2)):.1f}" for i in range(12)
+        f"{x - 22 + i * 4:.1f},{y + 12 - 22 * (1 - 2.718281828 ** (-i / 3.2)):.1f}"
+        for i in range(12)
     )
     return (
         f'<rect class="ln" x="{x - 28}" y="{y - 20}" width="56" height="40" rx="3"/>'
@@ -89,7 +91,9 @@ _LOOP_LABEL = (
 )
 
 
-def _block(x: float, y: float, w: float, h: float, index: int, big: bool = False) -> str:
+def _block(
+    x: float, y: float, w: float, h: float, index: int, big: bool = False
+) -> str:
     """One block of the loop. ``big``: the wide drawing, whose labels are set larger (kit.css)."""
     title, sub, glyph = _BLOCKS[index]
     tx = x + 84 + (w - 84) / 2
@@ -214,7 +218,9 @@ SHEETS = {
 }
 
 
-def sealed_run(files: tuple[str, ...], altered: tuple[str, ...] = (), broken: bool = False) -> str:
+def sealed_run(
+    files: tuple[str, ...], altered: tuple[str, ...] = (), broken: bool = False
+) -> str:
     """The run as three sheets tied to one seal; an altered sheet breaks the tie."""
     w, h, gap, top = 124, 120, 14, 16
     seal_x = 16 + (len(files) * (w + gap) - gap) / 2
@@ -296,7 +302,10 @@ def splits() -> str:
                 f'<rect class="{cls}" x="{lx}" y="{mid - 2}" width="12" height="10" rx="1.5"/>'
                 f'<path class="{cls}" d="M{lx + 2.5} {mid - 2} v-3 a3.5 3.5 0 0 1 7 0 v3"/>'
             )
-        body += f'<line class="thin" x1="{x + w + 4}" x2="{tx - 6}" y1="{mid}" y2="{mid}"/>' + _text(tx, mid + 5, note)
+        body += (
+            f'<line class="thin" x1="{x + w + 4}" x2="{tx - 6}" y1="{mid}" y2="{mid}"/>'
+            + _text(tx, mid + 5, note)
+        )
     label = (
         "The data is kept in three drawers. The practice drawer is open and the bench uses it. "
         "The tuning drawer is locked: the real tuning will use it. "

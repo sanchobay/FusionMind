@@ -62,7 +62,9 @@ def _assert_plain(text: str) -> None:
     assert not JARGON.search(text), JARGON.search(text).group(0)
     assert not GAINS.search(text), GAINS.search(text).group(0)
     # the registered status line (R-07) is the one place that says "held-out"
-    assert "held-out" not in text.replace(claims.STATUS[claims.STATUS_PENDING_INDEX], "")
+    assert "held-out" not in text.replace(
+        claims.STATUS[claims.STATUS_PENDING_INDEX], ""
+    )
     assert text.lower().count("overshoot") == text.count(OVERSHOOT_EXPLAINED)
     assert "!" not in text
 
@@ -93,7 +95,10 @@ def test_screen_and_theme_keys():
     at = _app("overview")
     at.button(key="nav-results").click().run()
     assert at.session_state["fm_screen"] == "results"
-    assert at.query_params["screen"] == ["results"] or at.query_params["screen"] == "results"
+    assert (
+        at.query_params["screen"] == ["results"]
+        or at.query_params["screen"] == "results"
+    )
     at.button(key="theme-dark").click().run()
     assert at.session_state["fm_theme"] == "dark"
     assert not at.exception
@@ -152,9 +157,11 @@ def test_bench_frame_is_self_contained_and_labelled():
     assert "data-gauges" in doc and claims.HONEST_CAPTION in doc
     assert "Example: a mission to Mars" in doc and claims.MISSION_CAPTION in doc
     assert "orbits roughly to scale" in doc
-    assert "Plume length = thrust. Drift off the arc = thrust error at that moment." in doc
+    assert (
+        "Plume length = thrust. Drift off the arc = thrust error at that moment." in doc
+    )
     # the flight view of round 3 is gone
-    for old in ("data-flight", "data-view=\"flight\"", "exhaust length", "tilt ="):
+    for old in ("data-flight", 'data-view="flight"', "exhaust length", "tilt ="):
         assert old not in doc
     # every number on the bench sits under a MOCK tag in plain words
     assert claims.MOCK_TAG in doc and "MOCK · what-if" in doc
@@ -179,7 +186,9 @@ def test_the_mars_result_line_has_a_row_of_its_own():
     start, line = doc.index('<div class="m-row">'), doc.index("data-waste-line")
     assert start < line
     row = doc[start:line]
-    assert row.count("<div") == row.count("</div>"), "the row of the view is closed before the result line"
+    assert row.count("<div") == row.count("</div>"), (
+        "the row of the view is closed before the result line"
+    )
     assert doc.index("data-waste-line") < doc.index(claims.MISSION_CAPTION)
 
 
@@ -193,11 +202,11 @@ def test_a_window_too_short_for_the_bench_scrolls():
     # 1. in one viewport the display keeps the height of its content, so a short frame overflows and is noticed
     assert "html.fit .pane { flex: 1 1 0; min-height: auto; }" in doc
     # 2. the legend's own strip is measured before the bench decides whether it fits
-    layout = doc[doc.index("function layout()"):]
+    layout = doc[doc.index("function layout()") :]
     assert 0 < layout.index("keyRoom();") < layout.index("overflows()")
     # 3. no rule of a scrolling frame asks for the frame's own height
     start = doc.index("@media (min-width: 861px) and (max-height: 660px) {")
-    block = doc[start:doc.index("\n}", start)]
+    block = doc[start : doc.index("\n}", start)]
     rules = [line.strip() for line in block.splitlines()[1:] if line.strip()]
     assert rules and all(rule.startswith("html.fit ") for rule in rules), rules
 
@@ -217,7 +226,9 @@ def test_results_today_shows_no_number():
     assert "data-num" not in text and "<dd" not in text
     assert text.count("not run") == len(R.CHECK_NAMES)
     # nothing has run: "passed: 0 of 8" would read as eight failures
-    assert f"Checks run: 0 of {len(R.CHECK_NAMES)}" in text and "Checks passed" not in text
+    assert (
+        f"Checks run: 0 of {len(R.CHECK_NAMES)}" in text and "Checks passed" not in text
+    )
 
 
 def test_results_demo_is_off_without_the_flag(monkeypatch):
@@ -280,9 +291,17 @@ def test_verifier_messages_are_said_in_plain_words():
     assert claims.plain_reason("payload hash mismatch: episodes.csv") == (
         "The fingerprint of episodes.csv does not match the one recorded with the run."
     )
-    assert "summary" in claims.plain_reason("summary.json does not match recomputed summary").lower()
-    assert claims.plain_reason("2 runs found under results/tier1-v1/test").startswith("More than one")
+    assert (
+        "summary"
+        in claims.plain_reason("summary.json does not match recomputed summary").lower()
+    )
+    assert claims.plain_reason("2 runs found under results/tier1-v1/test").startswith(
+        "More than one"
+    )
     assert claims.plain_reason("") == ""
     # a message with no plain form is not printed: it would put the core's own terms on the screen
     assert claims.plain_reason("split is 'dev'") == "The check failed."
-    assert claims.plain_reason("split is 'dev'", "Test used the unseen data") == "Failed check: Test used the unseen data."
+    assert (
+        claims.plain_reason("split is 'dev'", "Test used the unseen data")
+        == "Failed check: Test used the unseen data."
+    )
