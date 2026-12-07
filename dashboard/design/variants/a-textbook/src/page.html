@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FusionMind, direction A: Figure 1 (design mockup)</title>
+<style>
+/*@fonts*/
+/* tokens:begin */
+:root {
+  --paper: #FBFBF9;
+  --ink: #1A1F2B;
+  --ink-2: #4B5263;
+  --rule: #C9CDD6;
+  --blue: #1F5FAD;
+  --ochre: #9A5A00;
+  --sel: #D3E0F2;
+  --on-ink: #FBFBF9;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+  --f12: 12px; --f14: 14px; --f16: 16px; --f18: 18px; --f20: 20px; --f24: 24px; --f28: 28px; --f40: 40px; --f56: 56px;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --target: 44px;
+  --page: 1200px;
+  --margin-col: 312px;
+  --sim-margin: 384px;
+  --cap: 20px;
+  color-scheme: light;
+}
+/* dark is a lecture-hall blackboard: a green board and chalk colours, on purpose */
+[data-theme="dark"] {
+  --paper: #1F3B30;
+  --ink: #ECEAE3;
+  --ink-2: #B4BBB2;
+  --rule: #55705F;
+  --blue: #9CC3F0;
+  --ochre: #EBC86E;
+  --sel: #2F5F7A;
+  --on-ink: #1F3B30;
+  color-scheme: dark;
+}
+/* tokens:end */
+
+/* type roles: one step up on a large screen, so the page is not a small column in a big window */
+:root {
+  --t-xs: var(--f12); --t-sm: var(--f14); --t-cap: var(--f16); --t-body: var(--f18); --t-lede: var(--f20);
+  --t-num: var(--f20); --t-sent: var(--f28); --t-h1s: var(--f40); --t-h1: var(--f56);
+}
+@media (min-width: 1800px) and (min-height: 1000px) {
+  :root {
+    --page: 1536px; --margin-col: 400px; --sim-margin: 448px;
+    --t-xs: var(--f14); --t-sm: var(--f16); --t-cap: var(--f18); --t-body: var(--f20); --t-lede: var(--f24); --t-num: var(--f24);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--paper); color: var(--ink);
+  font-family: var(--serif); font-size: var(--t-body); line-height: 1.6;
+  font-variant-numeric: lining-nums;
+}
+::selection { background: var(--sel); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+a { color: inherit; }
+p, h1, h2, ul, figure { margin: 0; }
+h1, h2 { text-wrap: balance; }
+p, li, figcaption, caption { text-wrap: pretty; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip {
+  position: absolute; left: var(--s4); top: var(--s4); z-index: 2; display: inline-flex; align-items: center;
+  min-height: var(--target); padding: 0 var(--s4); background: var(--ink); color: var(--on-ink);
+  font-family: var(--sans); font-size: var(--f16); text-decoration: none; transform: translateY(-200%);
+}
+.skip:focus { transform: none; }
+
+/* one frame: the running head, the page and the colophon share the same two edges.
+   The 12 px gutter holds the part of a slider handle's 44 px target that reaches past its track. */
+.frame { width: min(var(--page) + 2 * var(--s3), 100% - 2 * var(--s5)); margin-left: auto; margin-right: auto; padding-left: var(--s3); padding-right: var(--s3); }
+
+/* running head: the short title, like a book's running head; the full banner is the colophon */
+.head { border-bottom: 1px solid var(--rule); }
+.head .frame {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "rh toc theme"; align-items: center;
+  gap: var(--s2) var(--s5); padding-top: var(--s2); padding-bottom: var(--s2);
+}
+.rh { grid-area: rh; font-style: italic; font-size: var(--t-sm); line-height: 1.4; color: var(--ink-2); }
+.toc { grid-area: toc; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s1); font-family: var(--sans); }
+.toc a {
+  display: inline-flex; align-items: center; min-height: var(--target); padding: 0 var(--s2);
+  font-size: var(--t-cap); color: var(--ink-2); text-decoration: none;
+}
+.toc a:hover { color: var(--ink); }
+.toc a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; }
+
+/* theme: two named options; the one that is on is filled */
+.theme { grid-area: theme; display: inline-flex; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ink-2); }
+.theme button {
+  min-width: var(--s8); min-height: var(--target); padding: var(--s3); background: transparent; color: var(--ink-2); border: 0; border-radius: 4px;
+  font-family: var(--sans); font-size: var(--t-cap); cursor: pointer;
+}
+.theme button:hover { color: var(--ink); }
+.theme button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); font-weight: 600; }
+
+/* the page: one text column and a margin column, like a textbook spread */
+main { flex: 1; display: flex; flex-direction: column; }
+.page {
+  flex: 1; padding-top: var(--s6); padding-bottom: var(--s5);
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--margin-col); column-gap: var(--s7);
+  grid-template-areas: "text margin" "fig fig"; grid-template-rows: auto 1fr;
+  align-items: start;
+}
+.sim {
+  grid-template-columns: minmax(0, 1fr) var(--sim-margin);
+  grid-template-areas: "text inputs" "fig margin" "ctl ctl"; grid-template-rows: auto 1fr auto;
+}
+.stub { display: block; }
+.bench { display: contents; }
+.text { grid-area: text; }
+.margin { grid-area: margin; }
+.inputs-box { grid-area: inputs; align-self: end; }
+.fig { grid-area: fig; align-self: stretch; display: flex; flex-direction: column; min-width: 0; margin-top: var(--s6); }
+.sim .fig, .sim .margin { margin-top: var(--s5); }
+
+h1 { font-size: var(--t-h1); line-height: 1.08; font-weight: 600; letter-spacing: -0.01em; max-width: 13em; }
+.sim h1, .stub h1 { font-size: var(--t-h1s); line-height: 1.15; }
+.lede { font-size: var(--t-lede); line-height: 1.5; margin-top: var(--s4); max-width: 36em; }
+.honest { font-size: var(--t-cap); line-height: 1.5; margin-top: var(--s3); color: var(--ink-2); font-style: italic; max-width: 40em; }
+
+/* booktabs tables (three rules) */
+.bt { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: var(--t-cap); line-height: 1.4; font-variant-numeric: tabular-nums; }
+.bt caption { caption-side: top; text-align: left; padding: 0 0 var(--s2); color: var(--ink-2); }
+.bt caption b, .fig figcaption b { color: var(--ink); font-weight: 600; }
+.bt thead th { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.bt tbody tr:last-child > * { border-bottom: 2px solid var(--ink); }
+.bt th, .bt td { padding: var(--s2) var(--s3) var(--s2) 0; text-align: left; font-weight: 400; vertical-align: top; }
+.bt th:last-child, .bt td:last-child { padding-right: 0; }
+.bt .num { text-align: right; }
+.state-pending { font-style: italic; }
+.state-notrun { font-weight: 600; }
+.note { font-family: var(--sans); font-size: var(--t-cap); line-height: 1.5; color: var(--ink-2); margin-top: var(--s3); }
+
+/* the figure */
+.fig figcaption { font-family: var(--sans); font-size: var(--t-cap); line-height: 1.5; color: var(--ink-2); margin-top: var(--s2); }
+.fig-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s4); font-family: var(--sans); font-size: var(--t-sm); line-height: 1.5; color: var(--ink-2); margin-bottom: var(--s2); }
+.fig-top .mock-tag { margin-left: auto; }
+.ghost-key .gk { display: inline-block; width: 24px; height: 0; border-top: 1px solid var(--ink-2); vertical-align: middle; margin-right: var(--s2); }
+.mock-tag {
+  display: inline-flex; align-items: center; padding: 0 var(--s2); border: 1px solid var(--ink-2); border-radius: 4px;
+  font-family: var(--sans); font-size: var(--t-xs); font-weight: 600; letter-spacing: 0.08em; line-height: 1.6; color: var(--ink-2); font-style: normal;
+}
+.chart, .loopbox { width: 100%; }
+.chart svg, .loopbox svg { display: block; overflow: visible; }
+
+/* chart grammar: thin axes, direct labels, colour plus dash */
+.ch-axis { stroke: var(--ink-2); stroke-width: 1; }
+.ch-tick { font-family: var(--sans); font-size: var(--t-sm); fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ch-label { font-family: var(--sans); font-size: var(--t-sm); fill: var(--ink-2); }
+.ch-mark { stroke: var(--rule); stroke-width: 1; stroke-dasharray: 3 4; }
+.ch-mark-label { font-family: var(--serif); font-style: italic; font-size: var(--t-sm); fill: var(--ink-2); }
+.ch-line { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.s-sp { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.s-a { stroke: var(--blue); stroke-width: 2.5; }
+.s-b { stroke: var(--ochre); stroke-width: 2.5; stroke-dasharray: 9 5; }
+.ch-end { font-family: var(--sans); font-size: var(--t-cap); font-weight: 600; }
+.ch-end.s-a { fill: var(--blue); stroke: none; }
+.ch-end.s-b { fill: var(--ochre); stroke: none; }
+.ch-end.s-sp { fill: var(--ink-2); stroke: none; font-weight: 400; }
+.s-ghost { stroke: var(--ink-2); stroke-width: 1; }
+.s-ghost-b { stroke-dasharray: 9 5; }
+.ch-exit.x-a { fill: var(--blue); }
+.ch-exit.x-b { fill: var(--ochre); }
+.lp-note { font-family: var(--serif); font-style: italic; font-size: var(--t-cap); fill: var(--ink-2); }
+.lp-leader { stroke: var(--ink-2); stroke-width: 1; }
+
+/* the loop, as a textbook block diagram */
+.lp-block { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+.lp-title { font-family: var(--sans); font-size: var(--t-cap); font-weight: 600; fill: var(--ink); }
+.lp-sub { font-family: var(--serif); font-style: italic; font-size: var(--t-sm); fill: var(--ink-2); }
+.lp-wire { stroke: var(--ink); stroke-width: 1.5; }
+.lp-head { fill: var(--ink); }
+.lp-sum { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+.lp-sumx { stroke: var(--ink); stroke-width: 1; }
+.lp-sign { font-family: var(--sans); font-size: var(--t-cap); fill: var(--ink); }
+.lp-sig { font-family: var(--serif); font-style: italic; font-size: var(--t-body); fill: var(--ink); }
+.lp-fb { font-size: var(--t-cap); fill: var(--ink-2); }
+.lp-dot { fill: var(--ink); }
+
+/* the sentence is the legend */
+.sentence { font-size: var(--t-sent); line-height: 1.5; margin-top: var(--s3); }
+.sentence .w { white-space: nowrap; }
+.pick { position: relative; display: inline-block; }
+.pick select {
+  -webkit-appearance: none; appearance: none; field-sizing: content; max-width: 100%;
+  min-height: var(--target); padding: 0 var(--s5) 0 0; margin: 0;
+  font: inherit; line-height: 1.3; background: transparent; border: 0; border-radius: 0; cursor: pointer;
+}
+.pick-a select { color: var(--blue); border-bottom: 3px solid var(--blue); }
+.pick-b select { color: var(--ochre); border-bottom: 3px dashed var(--ochre); }
+.pick::after {
+  content: ""; position: absolute; right: var(--s1); top: 50%; width: 12px; height: 12px; pointer-events: none;
+  border-right: 3px solid currentColor; border-bottom: 3px solid currentColor; transform: translateY(-75%) rotate(45deg);
+}
+.pick-a::after { color: var(--blue); }
+.pick-b::after { color: var(--ochre); }
+.pick select option { color: var(--ink); background: var(--paper); font-family: var(--sans); font-size: var(--f16); }
+
+/* stress settings: one row under the figure; the handle is a 44 px target with a small bead */
+.sliders {
+  grid-area: ctl; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto auto; align-items: end; gap: var(--s2) var(--s5);
+  margin: var(--s4) calc(-1 * var(--s3)) 0; padding: 0 var(--s3); font-family: var(--sans);
+}
+.runcell { display: flex; align-items: end; justify-content: flex-end; gap: var(--s4); }
+.sl { display: grid; grid-template-columns: 1fr auto; align-items: end; column-gap: var(--s2); margin: 0 calc(-1 * var(--s3)); padding: 0 var(--s3); }
+.sl label { font-size: var(--t-cap); color: var(--ink); line-height: 1.3; }
+.sl output { font-size: var(--t-cap); color: var(--ink-2); font-variant-numeric: tabular-nums; line-height: 1.3; }
+.sl input { grid-column: 1 / -1; }
+input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: calc(100% + 2 * var(--s3)); height: var(--target); margin: 0 calc(-1 * var(--s3)); cursor: pointer;
+  background: linear-gradient(var(--ink-2), var(--ink-2)) no-repeat center / calc(100% - var(--target)) 2px;
+}
+input[type="range"]::-webkit-slider-runnable-track { height: var(--target); background: transparent; }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; box-sizing: border-box; width: var(--target); height: var(--target);
+  border: calc((var(--target) - var(--cap)) / 2) solid transparent; border-radius: 50%; background: var(--ink) padding-box;
+}
+input[type="range"]::-moz-range-track { height: var(--target); background: transparent; }
+input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box; width: var(--target); height: var(--target);
+  border: calc((var(--target) - var(--cap)) / 2) solid transparent; border-radius: 50%; background: var(--ink) padding-box;
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 var(--s5);
+  background: var(--ink); color: var(--on-ink); border: 0; border-radius: 4px; cursor: pointer;
+  font-family: var(--sans); font-size: var(--t-body); font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.btn:hover { background: var(--blue); color: var(--on-ink); }
+.btn:active { transform: translateY(1px); }
+.btn-run { min-height: var(--target); font-size: var(--t-cap); }
+.btn-quiet { min-height: var(--target); background: transparent; color: var(--ink); border: 1px solid var(--ink-2); font-size: var(--t-cap); font-weight: 400; }
+.btn-quiet:hover { background: var(--ink); color: var(--on-ink); }
+.cta { margin-top: var(--s5); }
+.inputs { font-family: var(--sans); font-size: var(--t-cap); line-height: 1.5; color: var(--ink-2); }
+.inputs-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin-top: var(--s2); }
+.hash { font-family: var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); }
+.key { display: inline-block; width: 28px; height: 4px; vertical-align: middle; }
+.key line { stroke-width: 2.5; }
+.key-a line { stroke: var(--blue); }
+.key-b line { stroke: var(--ochre); stroke-dasharray: 6 4; }
+.offscale { color: var(--ink); }
+.scores thead th { font-size: var(--t-sm); line-height: 1.3; vertical-align: bottom; color: var(--ink); font-weight: 600; width: 34%; }
+.scores thead th.lib { color: var(--ink-2); font-style: italic; font-weight: 400; width: auto; }
+.scores thead .key { display: block; margin: 0 0 var(--s2) auto; }
+.scores .nm { display: inline-block; white-space: nowrap; }
+.scores tbody th { color: var(--ink); white-space: nowrap; }
+.scores tbody td { font-size: var(--t-num); line-height: 1.3; white-space: nowrap; }
+.scores td.lower-a { color: var(--blue); font-weight: 600; }
+.scores td.lower-b { color: var(--ochre); font-weight: 600; }
+
+.stub p { margin-top: var(--s4); font-size: var(--t-lede); line-height: 1.5; max-width: 36em; }
+
+/* colophon: the banner (R-07): registered title, subtitle and status line together */
+.colophon { border-top: 1px solid var(--rule); }
+.colophon .frame { padding-top: var(--s3); padding-bottom: var(--s3); }
+.colophon p, .colophon li { font-family: var(--sans); font-size: var(--t-sm); line-height: 1.5; color: var(--ink-2); }
+.colophon .reg { font-family: var(--serif); font-style: italic; font-size: var(--t-cap); color: var(--ink); }
+.status-row { overflow: hidden; margin-top: var(--s1); }
+.status { list-style: none; padding: 0; margin: 0 0 0 calc(-1 * var(--s5)); display: flex; flex-wrap: wrap; }
+.status li { margin-left: var(--s3); padding-left: var(--s3); background: linear-gradient(var(--rule), var(--rule)) no-repeat left center / 1px 1em; }
+.pending { font-style: italic; border-bottom: 1px dotted var(--ink-2); }
+
+/* a desktop screen is one viewport: the figure takes the height that is left */
+@media (min-width: 1200px) and (min-height: 700px) {
+  .loopbox, .chart { position: relative; flex: 1 1 0; min-height: 200px; }
+  .loopbox svg { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
+  .chart svg { position: absolute; left: 0; top: 0; }
+}
+@media (min-width: 1200px) and (min-height: 700px) and (max-height: 820px) {
+  .page { padding-top: var(--s5); padding-bottom: var(--s4); }
+  .fig { margin-top: var(--s5); }
+  .bt th, .bt td { padding-top: var(--s1); padding-bottom: var(--s1); }
+  .colophon .frame { padding-top: var(--s2); padding-bottom: var(--s2); }
+}
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .page { padding-top: var(--s7); padding-bottom: var(--s6); }
+  .fig { margin-top: var(--s7); }
+  .sim .fig, .sim .margin { margin-top: var(--s6); }
+  .sliders { gap: var(--s2) var(--s6); margin-top: var(--s5); }
+  .colophon .frame { padding-top: var(--s4); padding-bottom: var(--s4); }
+}
+@media (max-width: 1199px) {
+  :root { --margin-col: 280px; }
+  .sliders { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  .runcell { display: contents; }
+}
+@media (max-width: 899px) {
+  .frame { width: calc(100% - 2 * var(--s3)); }
+  .page { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "margin" "fig"; grid-template-rows: none; }
+  .sim { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "fig" "ctl" "margin" "inputs"; grid-template-rows: none; }
+  .margin { margin-top: var(--s6); }
+  .sim .margin { margin-top: var(--s6); }
+  .inputs-box { margin-top: var(--s5); }
+  .head .frame { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "rh theme" "toc toc"; gap: var(--s1) var(--s4); }
+  .toc { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0 var(--s5); }
+  .toc a { padding: 0; }
+  .sliders { grid-template-columns: minmax(0, 1fr); }
+  .runcell { grid-column: 1 / -1; justify-content: flex-start; margin-top: var(--s2); }
+}
+@media (max-width: 599px) {
+  h1 { font-size: var(--f40); }
+  .sim h1, .stub h1 { font-size: var(--f28); }
+  .sentence { font-size: var(--f18); }
+  .sentence .w { display: block; }
+  .lede, .stub p { font-size: var(--f18); }
+  .colophon .reg { font-family: var(--sans); font-style: normal; font-size: var(--f12); }
+  .status-row { overflow: visible; }
+  .status { display: block; margin: 0; }
+  .status li { background: none; margin-left: 0; padding-left: 0; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="head">
+  <div class="frame">
+    <p class="rh">FusionMind</p>
+    <nav class="toc" aria-label="Screens">
+      <a href="#overview" data-nav="overview">Overview</a>
+      <a href="#simulation" data-nav="simulation">Simulation</a>
+      <a href="#results" data-nav="results">Results + Tamper check</a>
+      <a href="#method" data-nav="method">Method</a>
+    </nav>
+    <div class="theme" role="group" aria-label="Theme">
+      <button type="button" data-set-theme="light" aria-pressed="true">Light</button>
+      <button type="button" data-set-theme="dark" aria-pressed="false">Dark</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- Overview -->
+  <section class="frame page" data-screen-panel="overview" aria-labelledby="ov-title">
+      <div class="text">
+        <h1 id="ov-title" data-screen-title>Can automatic controller tuning be trusted?</h1>
+        <p class="lede">We compare four ways to tune one controller on an abstract plant.</p>
+        <p class="honest">No plasma or engine is simulated. Every number on these screens is MOCK.</p>
+        <p class="cta"><a class="btn" href="#simulation" data-nav="simulation">Try to break the controller</a></p>
+      </div>
+      <div class="margin">
+        <table class="bt" data-gates>
+          <caption><b data-nonum>Table 1.</b> Where the study stands</caption>
+          <thead><tr><th scope="col">Stage</th><th scope="col">State</th></tr></thead>
+          <tbody>
+            <tr><td>Core</td><td>merged</td></tr>
+            <tr><td>Protocol freeze (<span data-nonum>G2</span>)</td><td class="state-pending">pending</td></tr>
+            <tr><td>Gains freeze (<span data-nonum>G2b</span>)</td><td class="state-pending">pending</td></tr>
+            <tr><td>Held-out evaluation</td><td class="state-notrun">not run</td></tr>
+          </tbody>
+        </table>
+        <p class="note">No result is shown until the held-out run passes verification.</p>
+      </div>
+      <figure class="fig">
+        <div class="loopbox"><svg data-loop></svg></div>
+        <figcaption><b data-nonum>Figure 1.</b> The loop under test. Only the controller's gains differ between the four methods.</figcaption>
+      </figure>
+  </section>
+
+  <!-- Simulation -->
+  <section class="frame page sim" data-screen-panel="simulation" aria-labelledby="sim-title" hidden>
+      <div class="text">
+        <h1 id="sim-title" data-screen-title>Break the controller</h1>
+        <p class="sentence"><span class="w">Compare
+          <span class="pick pick-a"><select data-ctrl="a" aria-label="Controller drawn with a solid line">
+            <option value="legacy">Legacy FFP</option><option value="yours">Your gains</option>
+            <option value="grid">Grid search (dev, in-sample)</option><option value="cem">CEM (dev, in-sample)</option>
+          </select></span></span>
+          <span class="w">with
+          <span class="pick pick-b"><select data-ctrl="b" aria-label="Controller drawn with a dashed line">
+            <option value="legacy">Legacy FFP</option><option value="yours">Your gains</option>
+            <option value="grid">Grid search (dev, in-sample)</option><option value="cem">CEM (dev, in-sample)</option>
+          </select></span></span>
+        </p>
+      </div>
+      <div class="bench" data-mock>
+      <figure class="fig" data-mock>
+        <div class="fig-top"><span>output <i>y</i>, dimensionless</span><span class="ghost-key" data-ghost hidden><span class="gk"></span>episode <span data-prev-episode></span></span><span class="offscale" data-offscale hidden></span><span class="mock-tag">MOCK</span></div>
+        <div class="chart"><svg data-chart="response"></svg></div>
+        <figcaption><b data-nonum>Figure 2 (MOCK data).</b> The setpoint steps at step 5; a disturbance pushes at step <span data-dist-at></span>.</figcaption>
+      </figure>
+      <div class="sliders" role="group" aria-label="Stress settings">
+        <div class="sl"><label for="p-delay">Delay</label><output for="p-delay" data-out="delay"></output><input id="p-delay" type="range" data-param="delay"></div>
+        <div class="sl"><label for="p-mismatch">Gain mismatch</label><output for="p-mismatch" data-out="mismatch"></output><input id="p-mismatch" type="range" data-param="mismatch"></div>
+        <div class="sl"><label for="p-dist">Disturbance</label><output for="p-dist" data-out="disturbance"></output><input id="p-dist" type="range" data-param="disturbance"></div>
+        <div class="sl"><label for="p-noise">Sensor noise</label><output for="p-noise" data-out="noise"></output><input id="p-noise" type="range" data-param="noise"></div>
+        <div class="sl"><label for="p-limit">Actuator limit</label><output for="p-limit" data-out="limit"></output><input id="p-limit" type="range" data-param="limit"></div>
+        <div class="runcell"><button class="btn btn-quiet" type="button" data-reset>Reset</button><button class="btn btn-run" type="button" data-run>Run new episode</button></div>
+      </div>
+      </div>
+      <div class="margin" data-mock>
+        <table class="bt scores">
+          <caption><b data-nonum>Table 2.</b> Scores on episode <span data-episode></span> <span class="mock-tag">MOCK</span></caption>
+          <thead><tr><th scope="col" class="lib">lower is better</th>
+            <th scope="col" class="num"><svg class="key key-a" viewBox="0 0 28 4" aria-hidden="true"><line x1="0" y1="2" x2="28" y2="2"/></svg><span data-names="a"></span></th>
+            <th scope="col" class="num"><svg class="key key-b" viewBox="0 0 28 4" aria-hidden="true"><line x1="0" y1="2" x2="28" y2="2"/></svg><span data-names="b"></span></th></tr></thead>
+          <tbody>
+            <tr><th scope="row">IAE</th><td class="num" data-cell="iae-a"><span data-metric="iae-a"></span><span class="sr-only" data-low hidden> (lower)</span></td><td class="num" data-cell="iae-b"><span data-metric="iae-b"></span><span class="sr-only" data-low hidden> (lower)</span></td></tr>
+            <tr><th scope="row">Overshoot</th><td class="num" data-cell="os-a"><span data-metric="os-a"></span><span class="sr-only" data-low hidden> (lower)</span></td><td class="num" data-cell="os-b"><span data-metric="os-b"></span><span class="sr-only" data-low hidden> (lower)</span></td></tr>
+            <tr><th scope="row">Saturated steps</th><td class="num" data-cell="sat-a"><span data-metric="sat-a"></span><span class="sr-only" data-low hidden> (lower)</span></td><td class="num" data-cell="sat-b"><span data-metric="sat-b"></span><span class="sr-only" data-low hidden> (lower)</span></td></tr>
+          </tbody>
+        </table>
+        <p class="note">One episode proves nothing. The held-out test decides.</p>
+        <p class="sr-only" data-announce aria-live="polite"></p>
+      </div>
+      <div class="inputs-box">
+        <p class="inputs">Identical inputs for both: same plant, setpoint, disturbance and noise draw.</p>
+        <p class="inputs inputs-row" data-mock><span>Inputs <span class="hash" data-hash></span></span><span class="mock-tag">MOCK</span></p>
+      </div>
+  </section>
+
+  <!-- stubs -->
+  <section class="frame page stub" data-screen-panel="results" aria-labelledby="res-title" hidden>
+    <h1 id="res-title" data-screen-title>Results + Tamper check</h1>
+    <p>Nothing to show until the held-out run passes verification.</p>
+  </section>
+  <section class="frame page stub" data-screen-panel="method" aria-labelledby="met-title" hidden>
+    <h1 id="met-title" data-screen-title>Method</h1>
+    <p>Plant, protocol, metrics and sources on one page. Not built in this mockup.</p>
+  </section>
+</main>
+
+<footer class="colophon">
+  <div class="frame">
+    <p class="reg"><!--@title--></p>
+    <p><!--@subtitle--></p>
+    <div class="status-row"><ul class="status" aria-label="Project status"><!--@status--></ul></div>
+  </div>
+</footer>
+
+<!--@engine-->
+<script>
+(function () {
+  "use strict";
+  var FM = window.FM, CTRL = FM.CTRL;
+  var FIT = window.matchMedia("(min-width: 1200px) and (min-height: 700px)");
+  var BIG = window.matchMedia("(min-width: 1800px) and (min-height: 1000px)");
+  function q(s) { return document.querySelector(s); }
+  function visible(node) { return node && !node.closest("[hidden]"); }
+
+  function drawLoop() {
+    var svg = q("[data-loop]");
+    if (!visible(svg)) return;
+    var box = svg.parentNode, fit = FIT.matches ? box.clientHeight : 0;
+    FM.loop(svg, {
+      width: FM.boxWidth(box), wideMin: 760, sum: true, fitH: fit, maxExtra: 120, maxBox: BIG.matches ? 240 : 200,
+      notes: !fit || fit >= 264 ? [{ at: "ctrl", text: "the gains under test" }] : null,
+      names: { ctrl: "Controller", ctrlSub: "PID or legacy law", act: "Actuator", actSub: "limit + delay", plant: "Plant", plantSub: "first-order lag" },
+      sig: { r: "r(k)", u: "u(k)", y: "y(k)", d: "d(k)", n: "n(k)", fb: "measured y(k) + n(k)", fbShort: "fed back: y(k) + sensor noise n(k)" },
+      ariaLabel: "Figure 1: the setpoint r enters a summing junction, then the controller, the actuator with limit and delay, and the plant with disturbance d. The output y, plus sensor noise n, is fed back and subtracted."
+    });
+  }
+
+  function drawChart() {
+    var svg = q('[data-chart="response"]');
+    if (!visible(svg) || !FM.last) return;
+    var L = FM.last, st = L.p, box = svg.parentNode, w = FM.boxWidth(box), small = w < 640;
+    var h = FIT.matches ? Math.max(200, box.clientHeight) : Math.round(Math.max(240, Math.min(360, w * 0.5)));
+    var G = FM.prev, series = G ? [{ data: G.a.y, cls: "s-ghost" }, { data: G.b.y, cls: "s-ghost s-ghost-b" }] : [];
+    series = series.concat([
+      { data: L.a.sp, cls: "s-sp", lines: small ? null : ["setpoint"] },
+      { data: L.a.y, cls: "s-a", lines: small ? null : CTRL[st.a].lines },
+      { data: L.b.y, cls: "s-b", lines: small ? null : CTRL[st.b].lines }
+    ]);
+    FM.plot(svg, {
+      width: w, height: h, margin: { t: 8, r: small ? 12 : (BIG.matches ? 168 : 152), b: 48, l: 44 },
+      xmax: 79, ymin: -0.25, ymax: 1.75, grid: "axes", yTicks: 4, xTicks: small ? 4 : 8,
+      xLabel: "time (step)", series: series, endLabels: !small,
+      marks: [{ x: 5, label: small ? "" : "setpoint step" }, { x: L.distAt, label: "disturbance" }],
+      ariaLabel: "Figure 2, MOCK data: output over 80 steps for " + CTRL[st.a].name + " (solid) and " + CTRL[st.b].name + " (dashed), with the setpoint (dotted)."
+    });
+    var o = FM.offInfo(L), note = q("[data-offscale]");
+    note.hidden = !o; note.textContent = FM.offText(L, o);
+    q("[data-ghost]").hidden = !G;
+    if (G) q("[data-prev-episode]").textContent = String(G.p.episode);
+  }
+
+  /* a controller name in a table head breaks after its short name, never inside the bracket */
+  function names() {
+    ["a", "b"].forEach(function (k) {
+      var cell = q('[data-names="' + k + '"]');
+      cell.textContent = "";
+      CTRL[FM.last.p[k]].lines.forEach(function (line, i) {
+        if (i) cell.appendChild(document.createTextNode(" "));
+        var s = document.createElement("span");
+        s.className = "nm"; s.textContent = line;
+        cell.appendChild(s);
+      });
+    });
+  }
+
+  function scores() {
+    var L = FM.last;
+    ["a", "b"].forEach(function (k) {
+      var r = L[k];
+      FM.setNum(q('[data-metric="iae-' + k + '"]'), FM.fmt(r.iae, 2));
+      FM.setNum(q('[data-metric="os-' + k + '"]'), FM.fmt(r.overshoot, 1) + " %");
+      FM.setNum(q('[data-metric="sat-' + k + '"]'), r.sat + " of 80");
+    });
+    /* the lower value in each row, in its line's colour */
+    [["iae", "iae"], ["os", "overshoot"], ["sat", "sat"]].forEach(function (m) {
+      var va = L.a[m[1]], vb = L.b[m[1]], low = !(isFinite(va) && isFinite(vb)) || Math.abs(va - vb) < 1e-9 ? "" : va < vb ? "a" : "b";
+      ["a", "b"].forEach(function (k) {
+        var cell = q('[data-cell="' + m[0] + "-" + k + '"]');
+        cell.classList.toggle("lower-" + k, low === k);
+        cell.querySelector("[data-low]").hidden = low !== k;
+      });
+    });
+  }
+
+  /* the figure fills the height the screen leaves, so redraw when that height changes */
+  var drawn = "", pending = 0;
+  function sizes() {
+    return ["[data-loop]", '[data-chart="response"]'].map(function (s) {
+      var b = q(s).parentNode; return b.clientWidth + "x" + (FIT.matches ? b.clientHeight : 0);
+    }).join(" ");
+  }
+  function draw() { drawLoop(); drawChart(); drawn = sizes(); }
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function () {
+      if (pending || sizes() === drawn) return;
+      pending = requestAnimationFrame(function () { pending = 0; if (sizes() !== drawn) draw(); });
+    });
+    ro.observe(q("[data-loop]").parentNode); ro.observe(q('[data-chart="response"]').parentNode);
+  }
+
+  FM.on("update", function () { names(); scores(); drawChart(); drawn = sizes(); });
+  FM.on("screen", draw);
+  FM.on("resize", draw);
+})();
+</script>
+</body>
+</html>
