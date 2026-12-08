@@ -1,0 +1,43 @@
+# Team data of kit v4. make_kit.ps1 reads this file: the slides, the handout, the speeches, the answers
+# and the QR site take the team from here. Edit a value, then run make_kit.ps1 once:
+#   powershell -NoProfile -ExecutionPolicy Bypass -File C:\Projects\FusionMind-presentation\v4\_tools\make_kit.ps1
+# A value in square brackets is a visible placeholder: it is printed as it is until you replace it.
+
+team_name = "FusionMind"
+team_id = "KAZ-WISPO-2026-0001"
+country = "Kazakhstan"
+event = "WISPO 2026"
+
+# Names and affiliations: Sanzhar's package of 8 December, version b (sanzhar-2026-12-08b),
+# small\Publication-v3\TEAM-ROSTER.md lines 13-15. Roles: the same file, line 17, and his answer Q29
+# (big\FusionMind-Final-Team-Review\Jury-Q29-Q30-EN-RU.md line 7). Supervisor: none (TEAM-ROSTER.md line 9).
+# A personal example per member and Yelzhan's dashboard line wait for each person's confirmation.
+[[member]]
+name = "Sanzhar Kuralbay"
+school = "National School of Physics and Mathematics"
+city = "Almaty"
+role = "scientific decisions"
+
+[[member]]
+name = "Turatbek Yelzhan"
+school = "National School of Physics and Mathematics"
+city = "Almaty"
+role = "scientific decisions"
+
+[[member]]
+name = "Mukhametkaliev Akhmad"
+school = "Innoverse"
+city = "Taldykorgan"
+role = "presentation, poster, pitch and exhibition materials"
+
+[links]
+# The address the QR code opens (the one-page site in v4\qr-site, deployed to Vercel on 8 December).
+# make_kit.ps1 draws the QR code from it and puts it on slide 11 and the handout.
+qr = "https://fusionmind-wispo.vercel.app"
+
+[disclosure]
+# One sentence on the use of AI tools, printed small on slide 11 and on the handout.
+# Empty = the line is left out. The team decides the wording (see STATUS.md, questions to people).
+# The jury answer on AI tools is Sanzhar's Q30, word for word (Jury-Q29-Q30-EN-RU.md). His disclosure draft
+# (AI-use-disclosure.md) is released only after each participant confirms his own use, so it stays empty here.
+ai_tools = ""

@@ -1,0 +1,50 @@
+# FusionMind, WISPO kit v3: the result of the final test. FILL IN BY HAND.
+#
+# While `done = false` the kit says "experiments pending" everywhere.
+# After the final test:
+#   1. fill in the three blocks below;
+#   2. run   C:\Projects\FusionMind-presentation\v3\result-slots\INSERT-RESULT.cmd
+#   3. the filled kit appears in  C:\Projects\FusionMind-presentation\v3\with-result\
+#
+# Where the numbers come from: the run's summary.json, the entry of "comparisons" with
+#   block = "E-P", variant = "0", contrast = ["C", "B2"], then "metrics" -> "iae".
+# In that entry "left" is cross-entropy search (C) and "right" is the grid search (B2).
+# The difference is cross-entropy minus grid: below zero favours cross-entropy search.
+# Source of these names: package file 05-G2-team-only/Recovered-approval-and-C20-attestation.txt, line 32.
+
+[final_test]
+done = false                       # true only after the final test has been run AND verified
+date = ""                          # as it should be shown, for example "9 December 2026"
+run_id = ""                        # the name of the run folder
+rules_signed_before_test = false   # true only if the rules were signed before tuning and testing
+verified_by = ""                   # the person who ran "verify --ancestry" and "verify --summary"
+
+[numbers]
+n_cases = 0          # n
+omitted_na = 0       # omitted_na
+iae_diff = ""        # median_delta, as it should be shown, for example "-0.83"
+ci_low = ""          # ci95, first value: a number, or "-unbounded"
+ci_high = ""         # ci95, second value: a number, or "+unbounded"
+only_c_failed = 0    # failures.left_only_failed   (only cross-entropy search failed)
+only_b_failed = 0    # failures.right_only_failed  (only the grid search failed)
+both_failed = 0      # failures.both_failed
+
+[rule]
+# The rule proposal of 2 December 2026 (same package file, lines 21-32).
+# If the signed rules use other values, change them here.
+margin = 0.5
+failure_cap_fraction = 0.05
+# What the team concluded, in one of these words:
+#   "ce-better"      cross-entropy search gave lower tracking error
+#   "grid-better"    the grid search gave lower tracking error
+#   "no-difference"  no practical difference
+#   "unclear"        the test does not settle the question
+outcome = ""
+
+# The dashboard does not read this file. Its screen "Results" appears by itself when the checkout
+# it is started from holds exactly one final-test run (results\tier1-v1\test\<run_id>\ and
+# results\tier1-v1\test\ATTEMPTS.jsonl) that passes its eight file checks.
+# Before the result is shown: the outcome printed by INSERT-RESULT.cmd must be the sentence on that
+# screen, and the numbers above must be its numbers (it shows three decimals; type them the same way).
+# If the signed rules change margin or failure_cap_fraction, change them in the dashboard too:
+# dashboard\backend\results.py, MARGIN and FAILURE_CAP. Details: RESULT-SLOTS.md, "The dashboard".
