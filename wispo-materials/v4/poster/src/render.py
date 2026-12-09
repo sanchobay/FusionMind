@@ -44,6 +44,14 @@ def png(name, out, scale=1.0):
     out = pathlib.Path(out).resolve()
     subprocess.run(_base() + [f"--force-device-scale-factor={scale}", f"--screenshot={out}", url(name)],
                    capture_output=True, timeout=300, check=True)
+    try:  # record the print resolution (96 dpi x scale; 1.5625 -> 150 dpi) without touching the pixels
+        from PIL import Image
+        Image.MAX_IMAGE_PIXELS = None
+        with Image.open(out) as im:
+            im.load()
+            im.save(out, dpi=(96 * scale, 96 * scale), optimize=True)
+    except ImportError:
+        pass
     return out
 
 

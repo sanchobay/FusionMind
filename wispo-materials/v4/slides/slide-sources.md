@@ -5,7 +5,7 @@ The canon since 8 December, 23:45 is the science owner's package b (`sanzhar-202
 - `Proposed-offline-wording.md`, `Verification-report.md`, `Jury-Q29-Q30-EN-RU.md` and `Live-demo-review-checklist.md` in `big/FusionMind-Final-Team-Review`;
 - `TEAM-ROSTER.md` in `small/Publication-v3`.
 
-Where package b says nothing, the old package `sanzhar-2026-12-08` stays the source. That covers one fact: the 39 local packages, from `Engineering-evidence.md` in `04-Team-only/December-07-Team-review`. Package b names that file as the record of the rebuild: `Verification-report.md:22`.
+The number 39 (local packages) from the old package is no longer used: it is not in package b. Slide 8, the handout and the poster show the same four numbers: 331, 3, 1, 1.
 
 Each row gives the file, the line and words from that line. `_tools/check_sources_v4.py` opens the line and looks for the words.
 
@@ -13,14 +13,16 @@ Each row gives the file, the line and words from that line. `_tools/check_source
 
 | Number | Where | Source | Words on that line |
 |---|---|---|---|
-| 39 | slide 8, handout | `Engineering-evidence.md:5` (old package) | “installed from 39 local wheels” |
-| byte for byte | slide 8, handout | `Engineering-evidence.md:5` (old package) | “byte-identical” |
-| byte for byte | slide 8, handout | `Manuscript.html:104` | “reproduced the environment fingerprint” |
+| 331 | slide 8, handout | `Manuscript.html:220` | “331 local pytest tests passing at revision 6de9fde” |
+| 7 December | slide 8, handout | `Manuscript.html:220` | “The 7 December engineering record reports all 331” |
+| byte for byte | slide 8, handout | `Manuscript.html:104` | “the candidate logs and summaries were byte-identical” |
 | 3 | slide 8, handout | `Manuscript.html:104` | “Across three synthetic run pairs from two test fixtures, ordered input hashes matched” |
+| 42 | slide 8 | `Manuscript.html:220` | “matched all 42 legacy golden cases exactly” |
+| 2 | slide 8 (test setups) | `Manuscript.html:235` | “Three synthetic run pairs from two test fixtures.” |
 | 3 | slide 8, handout | `Manuscript.html:235` | “Three synthetic run pairs from two test fixtures.” |
 | 1 | slide 8, handout | `Manuscript.html:104` | “after one newline was added” |
 | rejected, accepted | slide 8, slide 9, handout | `Manuscript.html:236` | “Accepted unchanged. Rejected after one newline was added to the episode CSV.” |
-| one Mac, one macOS build | slide 8, slide 10, handout | `Manuscript.html:241` | “on the same Mac and macOS build” |
+| 1 (Mac and macOS build) | slide 8, slide 10, handout | `Manuscript.html:241` | “The exact repeats cover the exercised synthetic fixtures on the same Mac and macOS build.” |
 | 3 settings | slide 4, handout | `Manuscript.html:160` | “uses current error, accumulated error and a filtered derivative of the measurement” |
 | 16 tries | slide 5 | drawing only | labelled “schematic · not data”; no budget number is claimed |
 
@@ -37,8 +39,7 @@ Not counted as facts:
 | Slide | Fact | Source | Words on that line |
 |---|---|---|---|
 | 1 | title | `Manuscript.html:91` | “AI-Driven Optimization and Intelligent Control of Fusion Propulsion Systems for Deep Space Exploration” |
-| 1 | subtitle | `Manuscript.html:92` | “A reduced-order, fusion-propulsion-inspired control and optimization study.” |
-| 1 | status lamps | `Manuscript.html:93` | “Research prototype · no fusion or plasma simulation · controller tuners implemented · experiments pending” |
+| 1 | status line | `Manuscript.html:93` | “Research prototype · no fusion or plasma simulation · controller tuners implemented · experiments pending” |
 | 1 | main line | `Manuscript.html:108` | “A fair, checkable way to compare two methods of tuning a controller, shown on a one-equation model.” |
 | 1 | names | `TEAM-ROSTER.md:13` | “Sanzhar Kuralbay” |
 | 1 | names | `TEAM-ROSTER.md:14` | “Turatbek Yelzhan” |
@@ -67,11 +68,12 @@ Not counted as facts:
 | 7 | true state, lower is less error | `Manuscript.html:203` | “Lower IAE means less total tracking error.” |
 | 7 | cross-entropy minus grid, median, interval | `Manuscript.html:204` | “subtracts grid-search IAE from cross-entropy-search IAE” |
 | 7 | rule fixed before the test | `Manuscript.html:204` | “will fix the decision rule before the comparison” |
-| 8 | the three checks | see the numbers table | |
+| 8 | the four numbers | see the numbers table | |
 | 9 | the fingerprint check and its wording | `Live-demo-review-checklist.md:9` | “This checker compares the file’s SHA-256 fingerprint with a value in a trusted manifest.” |
 | 9 | Try to cheat on our dashboard | jury mode, `v4/reports/dashboard.md` and `v4/reports/live-demo-checklist.md` | a demo copy of a saved practice run; the saved files are only read |
 | 10 | built | `Manuscript.html:211` | “Implemented and exercised in engineering checks” |
-| 10 | rules not frozen, comparison not run | `Manuscript.html:214` | “Research protocol approval, controller-settings freeze approval and held-out comparison” |
+| 10 | rules not frozen, comparison pending | `Manuscript.html:214` | “Research protocol approval, controller-settings freeze approval and held-out comparison” |
+| 10 | “pending”, not “not run”: no claim about attempts before the operator's Form 04 | `Jury-Q29-Q30-EN-RU.md:21` | “The held-out comparison is pending, and we are presenting no comparative results.” |
 | 10 | no hardware data, future work | `Manuscript.html:252` | “Physical modeling and hardware evidence are future work.” |
 | 10 | exact repeats on one computer | `Manuscript.html:241` | “on the same Mac and macOS build” |
 | 10 | unseen cases kept apart by a procedure, not a lock | `Manuscript.html:253` | “The safeguards help prevent accidental early sampling.” |

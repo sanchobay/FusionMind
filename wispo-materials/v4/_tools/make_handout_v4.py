@@ -59,7 +59,7 @@ STEPS = (
     (
         "Paired cases, one score",
         "Both tuned controllers run the same unseen cases. The score is the total gap between target and true "
-        "state; lower means less tracking error. The report gives the median difference, its interval and "
+        "state; lower means less tracking error. The report gives the median difference, its bootstrap interval and "
         "every failure, whatever the outcome.",
     ),
 )
@@ -70,15 +70,15 @@ DIAGRAM = ("target", "controller", "limit + delay", "model", "output", "disturba
 
 # (number, rest of the sentence)
 CHECKS = (
-    ("39", "local packages rebuilt the Python environment offline. Its record matched byte for byte."),
-    ("3", "synthetic run pairs matched exactly: the same inputs, candidate files and summaries."),
+    ("331", "automated tests passed in the 7 December engineering record."),
+    ("3", "synthetic run pairs matched byte for byte: the same inputs, candidate files and summaries."),
     ("1", "added newline in a copy of a saved run: rejected. The unchanged copy: accepted."),
 )
-CHECKS_NOTE = "Shown on one Mac and one macOS build only."
+CHECKS_NOTE = "All exact repeats ran on 1 Mac and macOS build; other computers are not shown."
 # (lamp, lead, rest)
 STANDS = (
     ("on", "Built:", "simulator, PID controller, both searches, paired test harness."),
-    ("off", "Not yet:", "the rules are drafted, not frozen; the final comparison has not been run."),
+    ("off", "Not yet:", "the rules are drafted, not frozen; the final comparison is pending."),
 )
 LIMITS = (
     "One state, no units",
@@ -105,10 +105,10 @@ SOURCES = (
     ("Step 2", f"{MH}:103, {MH}:161"),
     ("Step 3", f"{MH}:171, {MH}:200, {MH}:253"),
     ("Step 4 and the score", f"{MH}:171, {MH}:203, {MH}:204"),
-    ("Checks: 39 packages, byte-identical record", f"{EV}:5 (named as the record in {VR}:22); {MH}:104, {MH}:234"),
+    ("Checks: 331 tests", f"{MH}:220"),
     ("Checks: 3 synthetic run pairs", f"{MH}:104, {MH}:235"),
     ("Checks: 1 added newline, unchanged copy", f"{MH}:104, {MH}:236"),
-    ("Checks: one Mac, one macOS build", f"{MH}:104, {MH}:241"),
+    ("Checks: 1 Mac and macOS build", f"{MH}:234, {MH}:241"),
     ("Where it stands", f"{MH}:93, {MH}:211, {MH}:214, {MH}:263"),
     ("Limits", f"{MH}:108, {MH}:252, {MH}:253"),
 )
@@ -248,7 +248,7 @@ h3 { font-weight: 600; font-size: 10.8pt; line-height: 1.2; margin: 0.8mm 0 0.4m
 .right section { margin-bottom: 3.4mm; }
 .right section:last-child { margin-bottom: 0; }
 ul.checks { list-style: none; margin: 0; padding: 0; }
-.checks li { display: grid; grid-template-columns: 11mm 1fr; column-gap: 2mm; padding: 1.2mm 0; border-top: 0.4pt solid #C9C9C4;
+.checks li { display: grid; grid-template-columns: 14mm 1fr; column-gap: 2mm; padding: 1.2mm 0; border-top: 0.4pt solid #C9C9C4;
              line-height: 1.26; align-items: start; }
 .checks li:first-child { border-top: none; padding-top: 0; }
 .big { font-family: "Martian Mono SemiCond Medium", Consolas, monospace; font-size: 17pt; line-height: 1; text-align: right;

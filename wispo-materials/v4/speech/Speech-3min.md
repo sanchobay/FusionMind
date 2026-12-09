@@ -1,31 +1,31 @@
 # FusionMind: 3-minute speech with slides (v4)
 
-**Words: 380 · Time at 130 words per minute: 2:55**
+**Words: 347 · Time at 130 words per minute: 2:40**
 
 Only the lines that start with `>` are spoken. "Cue" lines say what to point at. The slide builder copies each section into the speaker notes of its slide.
-Who speaks which slides is a proposal in each heading; the team decides. State of this text: the final comparison has not been run, and the speech says so.
+Who speaks which slides is a proposal in each heading; the team decides. State of this text: the final comparison is pending, and the speech says so.
 
 ## Slide 1 · Mukhametkaliev Akhmad (proposal)
 
-> Hello. We are team FusionMind, from Kazakhstan. Our title names a long-term direction. This is one early step: a fair, checkable way to compare two methods of tuning a controller, shown on a one-equation model.
+> Hello. We are team FusionMind, from Kazakhstan. If someone says their tuning method beats yours, how would you check? We built a fair, checkable way to compare two methods of tuning a controller, shown on a one-equation model. Our title names the long-term direction; this is one early step.
 
-Cue: the panel "what we built", then the status line under it. Pause after "long-term direction".
+Cue: pause after the question, then the panel "what we built" and the status line under it.
 
 ## Slide 2 · Sanzhar Kuralbay (proposal)
 
-> Four unfair ways make a tuning claim look good: more tries, a test seen before, the best of many runs, an edited file. Our answers: the same budget, separate unseen cases, one logged run each, and file fingerprints.
+> Four shortcuts make a tuning claim look good. Our answers: the same budget, separate unseen cases, every attempt logged, and file fingerprints.
 
-Cue: the left column, then the right column, row by row.
+Cue: the left column while you say the first sentence, then the right column, row by row.
 
 ## Slide 3 · Sanzhar Kuralbay (proposal)
 
-> Can cross-entropy search find PID settings with lower tracking error than a grid search with the same budget, when both are judged on simulated cases they have not seen? Our hypothesis: a practically important reduction. It is untested, and the final comparison can reject it.
+> Can cross-entropy search find PID settings with lower tracking error than a grid search with the same budget, when both are judged on simulated cases they have not seen? The decision rule is fixed before tuning. The comparison is pending.
 
-Cue: question, hypothesis, status, from top to bottom. Pause after the question.
+Cue: pause after the question. The sentence on the planned test stays on the slide word for word; do not read it aloud.
 
 ## Slide 4 · Sanzhar Kuralbay (proposal)
 
-> A PID controller with three settings adjusts its command from the measurement; the command is limited and delayed. A disturbance changes the state, and noise affects the measurement. No plasma, reactor or engine is simulated.
+> A PID controller with three settings adjusts its command from the measurement; the command is limited and delayed. No plasma, reactor or engine is simulated.
 
 Cue: trace the loop with a finger: target, controller, limit and delay, model, output, and back through measurement.
 
@@ -37,7 +37,7 @@ Cue: left panel, right panel, then the four "same" labels and the budget line un
 
 ## Slide 6 · Sanzhar Kuralbay (proposal)
 
-> The order: freeze the rules, tune both searches, freeze the settings, then test once on unseen cases. Every attempt is recorded. Today the rules are drafted, not yet frozen.
+> The order: freeze the rules, tune both searches, freeze the settings, then test once on unseen cases. Today the rules are drafted, not yet frozen.
 
 Cue: the four steps from left to right, then the label "today: rules drafted, not yet frozen".
 
@@ -49,19 +49,19 @@ Cue: Pair, Score, Compare in turn. Do not read the formula aloud.
 
 ## Slide 8 · Turatbek Yelzhan (proposal)
 
-> From 39 local packages, the Python environment was rebuilt offline; its record matched byte for byte. Three paired synthetic runs repeated exactly. The file check rejected a copy of a saved run with one added newline. All on one Mac.
+> 331 automated tests passed. 3 test runs, each repeated, matched to the byte. The file check rejected a copy of a saved run with one added newline. All on one Mac.
 
-Cue: the numbers 39, 3 and 1 in turn.
+Cue: the numbers 331, 3, 1 and 1 in turn.
 
 ## Slide 9 · Turatbek Yelzhan (proposal)
 
-> You can try it yourself: change one saved number in a demo copy of a practice run. The file check rejects it: the fingerprint no longer matches. The real files are only read.
+> On a demo copy of a practice run, the unchanged file matches. Add one newline, and the file check rejects it: the fingerprint no longer matches. The real files are only read.
 
 Cue: if the jury agrees, show it now with `demo/TRY-TO-CHEAT-30s.md`. Otherwise offer it after the talk.
 
 ## Slide 10 · Mukhametkaliev Akhmad (proposal)
 
-> Everything is built; the final comparison has not been run. Limits: one state, no units, no hardware data; unseen cases are kept apart by a procedure, not a lock.
+> Everything is built; the final comparison is pending. Limits: one state, no units, no hardware data; unseen cases are kept apart by a procedure, not a lock.
 
 Cue: the status list, then the limits.
 
@@ -73,20 +73,20 @@ Cue: stop after the question and wait for the answer.
 
 ## If time is short
 
-Two cuts that keep the meaning, because both facts stay on the slides: the second sentence of slide 4 (disturbance and noise, 10 words) and "Every attempt is recorded." on slide 6 (4 words). Together about 6 seconds.
+The text is already cut to leave a margin at a calm pace (about 120 words a minute). If it still runs long: on slide 11, drop "A possible use: teaching fair comparison, still to be evaluated." (10 words); it stays on the slide. Time the talk with a stopwatch and write the real time here.
 
 ## Sources
 
-Package of 8 December, folder `WISPO-December-08-baseline\`. Slide wording: kit v4, `_tools\build\text\slide-text.md`.
+Sanzhar's package of 8 December, version b, folder `sanzhar-2026-12-08b\big\FusionMind-Final-Team-Review\`: Manuscript.html (`03-Manuscript\source\`), Abstract.md (`04-Abstract-250-words\source\`), Proposed-offline-wording.md, Verification-report.md. "Old package": the earlier package of 8 December, folder `WISPO-December-08-baseline\`. Slide wording: kit v4, `_tools\build\text\slide-text.md`.
 
-- Slide 1: the title names a direction; the main line: `01-Jury-materials\Manuscript.md` line 19.
-- Slide 2: more calls and seen cases make a search look stronger: Manuscript.md line 21; attempts recorded: `01-Jury-materials\Jury-Q-and-A.md` line 61; files checked by fingerprint: Jury-Q-and-A.md line 59.
-- Slide 3: question and hypothesis: Manuscript.md lines 25 and 27.
-- Slide 4: the loop: `01-Jury-materials\Speaker-notes.md` line 33 and Manuscript.md line 35; three settings: Jury-Q-and-A.md line 31; nothing physical simulated: Manuscript.md line 19.
-- Slide 5: the two searches and what they share: Jury-Q-and-A.md lines 25 and 27, Speaker-notes.md line 37.
-- Slide 6: the order, and the rules still a draft: Manuscript.md lines 47 and 51, Speaker-notes.md line 37.
-- Slide 7: paired cases, the score, what is reported: Jury-Q-and-A.md lines 37 to 43, Manuscript.md lines 53 and 55.
-- Slide 8: 39 packages, byte-identical record, one Mac: `04-Team-only\December-07-Team-review\Engineering-evidence.md` line 5; three paired synthetic runs: same file, line 7; one added newline rejected: same file, lines 11 to 14.
-- Slide 9: the demo steps: kit v4, slide 9; the recorded file check behind it: Engineering-evidence.md lines 11 to 16.
-- Slide 10: what is built: Manuscript.md line 61; comparison not run: `01-Jury-materials\Abstract.md` line 15; limits: Manuscript.md lines 86 and 88, Jury-Q-and-A.md lines 55 and 61.
-- Slide 11: next steps: Jury-Q-and-A.md line 71; possible use and the question to the judge: Speaker-notes.md line 45, Jury-Q-and-A.md line 17.
+- Slide 1: the title names a direction; the main line: Manuscript.html line 108; Abstract.md line 14.
+- Slide 2: more calls and reused cases make a search look stronger: Manuscript.html line 109; attempts recorded: Manuscript.html line 253; files checked by fingerprint: Manuscript.html line 241.
+- Slide 3: the question: Manuscript.html line 119; what the planned comparison asks, word for word: Proposed-offline-wording.md line 19 (the manuscript's own wording: Manuscript.html line 120).
+- Slide 4: the loop: Manuscript.html lines 125 and 157; three settings: old package, `01-Jury-materials\Jury-Q-and-A.md` line 31; nothing physical simulated: Manuscript.html line 108.
+- Slide 5: the two searches and what they share: Manuscript.html line 161; Abstract.md line 14.
+- Slide 6: the order: Manuscript.html lines 171 and 200; the rules still a draft: Manuscript.html line 214.
+- Slide 7: paired cases, the score, what is reported: Manuscript.html lines 171, 203 and 204.
+- Slide 8: 331 tests: Manuscript.html line 220; one Mac and macOS build: Manuscript.html lines 234 and 241; 3 synthetic run pairs: Manuscript.html lines 104 and 235; one added newline rejected: Manuscript.html line 236.
+- Slide 9: the demo steps: kit v4, slide 9; the recorded file check behind it: Manuscript.html line 236; old package, Engineering-evidence.md lines 11 to 16.
+- Slide 10: what is built: Manuscript.html line 263; comparison pending: Manuscript.html line 104, Abstract.md line 18; limits: Manuscript.html lines 252 and 253.
+- Slide 11: next steps: Manuscript.html line 200; possible use: Manuscript.html line 109; the question to the judge: old package, `01-Jury-materials\Speaker-notes.md` line 45.

@@ -1,4 +1,4 @@
-file: FusionMind-WISPO2026-poster-A0.pdf  (254695 bytes)
+file: FusionMind-WISPO2026-poster-A0.pdf  (256490 bytes)
 pages: 1
 MediaBox: ['0 0 2383.9199 3370.0798']   expected A0 = 0 0 2383.94 3370.39 pt
 font descriptors: 7; embedded font programs: {'/FontFile': 0, '/FontFile2': 7, '/FontFile3': 0}; Type3 fonts: 0

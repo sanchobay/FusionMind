@@ -1,90 +1,65 @@
-# Dashboard jury mode against the M6-I delivery review (WIS-14, item 5)
+# Dashboard jury mode: M6-I delivery review and the live-demo checklist (WIS-14, item 5)
 
-8 December 2026. Worktree `C:\Projects\FusionMind-wt\feature\jury-mode` (branch `feature/jury-mode`, HEAD `eb1f04e`,
-nothing committed). Only `dashboard/` was changed. Brief: `v4\_tools\briefs\dashboard.md`.
+8 and 9 December 2026. Worktree `C:\Projects\FusionMind-wt\feature\jury-mode` (branch `feature/jury-mode`, HEAD `eb1f04e`, nothing committed). Only `dashboard/` was changed. Brief: `v4\_tools\briefs\dashboard.md`, revised by the lead's canon of 8 December, 23:55 (base package `sanzhar-2026-12-08b`).
 
 ## Summary
 
-- The jury view now has no result screen at any time, its status line always ends with "experiments pending", it shows
-  no Mars picture, the Overview opens with the team's main line word for word, and a small "Assumptions and claims"
-  panel states the assumptions, what is and is not claimed, and the two limits (one computer; procedure).
-- The bench axis reads "output, dimensionless"; the key after a run reads "play again" instead of "replay".
-- The developer view (`FM_DASHBOARD_MODE=developer`) is unchanged: Mars example, result screen, status switch.
-- Dashboard tests 284 passed; ruff clean; CHECKAPP_SHORT. Both films re-recorded into `v4\demo\` (FILMS_SHORT).
-- `v4\COMMITS.md` and `v4\FOR-SANZHAR-offline-demo-fixes.md` are written.
+- Round 1 (8 December, M6-I review): the jury view has no result screen at any time, its status line always ends "experiments pending", no Mars picture, the Overview opens with the team's main line and a small "Assumptions and claims" panel; the bench axis reads "output, dimensionless" and "replay" is now "play again" (D-066 to D-069).
+- Round 2 (9 December, canon): "Try to cheat" now follows Sanzhar's `Live-demo-review-checklist.md` step by step (D-070). Row-by-row check: `v4\reports\live-demo-checklist.md` (items 1 to 5 done; 6 and 7 for people).
+- The practice label is now "development practice run · illustrative · not evidence" everywhere (was "DEV · …"), per `Proposed-offline-wording.md`.
+- Dashboard tests 268 passed; ruff clean; browser check 34 of 34. Both films re-recorded into `v4\demo\`; `Fallback-try-to-cheat.png` shows the mismatch.
+- For Sanzhar: `v4\dashboard-for-sanzhar\RUN.md` (Mac launch) and `REHEARSAL.md` (rehearsal record); `v4\FOR-SANZHAR-offline-demo-fixes.md` cut to the two points his wording sheet does not cover.
 
-## 1. What changed
+## 1. Try to cheat after the canon (D-070)
 
-| File (in `dashboard/`) | What | Why | Checklist line |
+One orange key; on screen the key labels are lowercase (CSS). Each press does the next step; the list "the check, step by step" beside the display shows each answer.
+
+| # | Key | Screen answer | Lamp |
 |---|---|---|---|
-| `ui/page.py` | `available()`: the jury view offers no result screen; `evaluated()` is false in the jury view | A visitor never sees a result screen or the "evaluated" status, even with a verified final run | Form 03: "no Results tab and no comparative numbers"; integration, public mode: "Suppress the Results tab"; plan §7 M6-I |
-| `app.py` | Navigation and the status line use `available()` and `evaluated()`; `?screen=results` (or any unknown address) opens the Overview | Same | Form 03: "Keep the comparison planned and 'experiments pending' visible"; G4-I: "experiments are marked pending" |
-| `views/break_it.py` | The bench's own caveat keeps "Experiments pending." in the jury view | Same | Same |
-| `views/overview.py`, `backend/claims.py` | The Overview's opening sentence is the main line, word for word: "A fair, checkable way to compare two methods of tuning a controller, shown on a one-equation model."; new panel "Assumptions and claims" (four short lines, text in `claims.LIMITS`); with a verified run the jury Overview says "Its result is not shown in this view." | The brief's canon line; the review asks where assumptions, claims, same-host scope and procedural limits are stated | Brief step 2 (main line); form 03: "[S] assumptions, [F] extensions, same-host scope and procedural limits on held-out access"; "Check banner, Run, Assumptions, Claims and Legacy coverage" |
-| `ui/assets/screens.css` | Layout of the panel: under the loop schematic, beside it from 1340 px wide; text 14 px (16 px on large screens) | Each screen still fits one window at 1366x768 and larger (D-063) | Form 03: title, subtitle and status together (the nameplate stays in view) |
-| `ui/assets/bench.html` | The Mars pane and the two display keys are only in the developer markup; the replay key reads "play again" | Generic imagery only; no "replay" | Form 03: "generic imagery and lack of implied device simulation"; G4-I: "Imagery is a generic feedback loop"; brief: no "replay" |
-| `ui/assets/bench.js` | Axis label "output, dimensionless" (was "output, model units"); a display is offered only if its pane exists; "play again" | Axes dimensionless; no broken key in the jury view | T-UI-02 and integration: "Axes are dimensionless"; T-INT-07 |
-| `backend/mode.py`, `views/results.py` | Docstrings only | Say what each view holds now | - |
-| `design/final/check_app.py` | Follows the jury view (no Mars states there, Mars row only for the developer view, an axis check, keyboard and reduced-motion checks skip a display key that is absent); 500 ms waits between the Try-to-cheat clicks (see section 2) | The checker must test what the jury sees | Form 03 (offline launch, labels) |
-| `tests/test_app_smoke.py`, `tests/test_jury_mode.py`, `tests/test_result_slot.py`, `tests/test_guards.py` | New tests: the result screen never reaches a visitor (address, keys, status, bench caveat), no Mars in the jury bench, main line word for word, the panel's text, no "replay", "winner" or a team of two; the developer view keeps its result screen and Mars caption. `test_results_evidence_from_a_verified_run` now runs in the developer view, where the result screen is, with the same assertions. Two tests of WIS-13's new files that expected the result screen and the "evaluated" status for a visitor are replaced by the opposite expectation, and their old checks moved to the developer view. `test_guards.py`: one comment | Rule 5: no test skipped or weakened; expectations change only where the jury view changes | T-UI-01, T-UI-03, T-UI-04 |
-| `README.md`, `EXPLAIN-RU.md`, `design/DECISIONS.md`, `design/GAPS_FOR_SANZHAR.md` | D-066 to D-069; EXPLAIN-RU items 3, 5, 7; GAPS items 7 and 22 updated | The docs say what the screens do | - |
+| 1 | check an unchanged copy | "Unchanged practice copy: matches the reference." | Unchanged copy · matches |
+| 2 | add one newline to the episode file | heading "Change detected in a practice file"; "Edited practice copy: episode file fingerprint mismatch."; then the checklist's sentence: "This checker compares the file’s SHA-256 fingerprint with a value in a trusted manifest. The edited copy has a different fingerprint."; row "Episode file: in practice copy 2, one newline added at the end. Fingerprint recorded 3c58…96a4, found 3b19…111b." | One newline added · mismatch |
+| 3 | make the episode file unreadable | "Verification could not finish: the episode file cannot be read." / "The check stops with this error. It does not report a match." | Episode file unreadable · could not finish |
+| 4 | remove the episode file | "Verification could not finish: the episode file is missing." (same second line) | Episode file missing · could not finish |
+| 5 | restore the copy from the original | "Restored practice copy: matches the reference." / "Saved files: only read, unchanged. The temporary folder is deleted." | Copy restored · matches |
+| - | start again | back to the start screen | |
 
-Unchanged on purpose: the "Try to cheat" screen (no rule required a change there); telemetry and offline launch were already
-in place (`.streamlit/config.toml` has `gatherUsageStats = false`; `dashboard/run.py` passes
-`--browser.gatherUsageStats false` and `--server.address localhost`; tests forbid any outside address in the assets and in
-the bench document; the app check records every request that leaves localhost).
+Start screen: "Copies of the practice run are checked against this reference, one step at a time." with the reference `manifest.json 38de…6f35`, "the same as in the project's history". Every step shows the reference "kept apart, unchanged". Under the screen at every step: "Scope: the listed files and the chosen manifest. The check cannot establish who changed the file, authenticate an untrusted manifest or prevent edits. The example is practice data and provides no comparison result." The terminal gets one "[try to cheat]" line per step with full fingerprints (the rehearsal record). On Windows the unreadable file is a folder put in its place; on a Mac its read permission is removed; the screen names which.
 
-## 2. Checks and numbers
+Removed: the WIS-13 number-editing step (case keys, text field, "change it for me", "run the file check", the SEALED/REJECTED stamp). The canon allowed keeping it on top of the checklist path; I removed it to keep one key and a plain screen.
 
-All under the shared lock (`v4\_tools\lock.ps1`, owner `dash-19092`), one at a time, interpreter
-`C:\Projects\FusionMind\.venv\Scripts\python.exe`, `PYTHONDONTWRITEBYTECODE=1`.
+"Legacy demo · illustrative · not evidence" does not apply: it labels the V0.1 legacy demo charts, which the dashboard does not show.
 
-- Dashboard tests, `python -m pytest dashboard/tests -p no:cacheprovider -q`, started 23:18:45: **284 passed in 11.84s**
-  (WIS-13: 271). After this run one string in `backend/claims.py` was put in parentheses for ruff (ISC004); the value is
-  the same (printed and compared). No other code changed after the test run except `check_app.py` (below).
-- `python -m ruff check --no-cache dashboard`: **All checks passed!**; `python -m ruff format --check --no-cache dashboard`:
-  **44 files already formatted**. After the `check_app.py` fix, the same two commands on that file: clean.
-- App check, `dashboard/design/final/check_app.py --out v4\_tools\build\dashboard\check-app.json --shots ...shots`
-  (all sizes 390 to 1920, light and dark, the jury screens, keyboard and reduced motion):
-  - run 1, 23:19:37, 447 s: **stopped** at 1366x768, light, Try to cheat, state "accepted": the checker clicked "run the
-    file check" while the page was still redrawing after "put the sealed copy back", the click was lost, and the wait for
-    the answer timed out after 20 s. No row was reported (the checker reports at the end). Log:
-    `v4\_tools\build\dashboard\check-app-run1-crashed.log`. The screen itself was not changed in this task and passed
-    the same steps at 390, 1024 and 1280 px in that run.
-  - fix in the checker only: a 500 ms wait after each redraw before the next click (two places in `enter()`, one in
-    `keyboard()`).
-  - run 2, CHECKAPP_RUN2.
-- Screenshots looked at (light theme): Overview, bench and Try to cheat at 1920x1080 and 1366x768 (from `--shots`) and at
-  1366x650 (`v4\_tools\build\dashboard\laptop-1366x650-*.png`). SHOTS_NOTE
+## 2. Files changed (all in `dashboard/`)
 
-## 3. What could not be satisfied, or was read in a particular way
+Round 2: `backend/tamper.py` (`Demonstration`, `check_files`, terminal record), `backend/claims.py` (checklist and wording-sheet sentences, new label), `views/tamper_check.py` (rewritten), `ui/art.py` (drawing of the copy and the reference, wide and stacked), `ui/assets/kit.css`, `screens.css`, `streamlit.css`, `bench.html` (label), `design/final/check_app.py` (five steps per state), tests (`test_tamper.py`, `test_app_smoke.py`, `test_jury_mode.py`, `test_result_slot.py` comment), docs (`README.md`, `EXPLAIN-RU.md` item 6, `DECISIONS.md` D-070, `GAPS_FOR_SANZHAR.md` item 20). Round 1 files: see `v4\COMMITS.md` section 3. In all: 37 files (34 changed, 3 new), `34 files changed, 3032 insertions(+), 855 deletions(-)`.
 
-1. **Tabs.** Plan §7 names "Assumptions/Claims/Legacy tabs". The brief asks for the smallest plain-text panel and no big new
-   screens, so assumptions and claims are one panel on the Overview, and the legacy controller is the bench's default.
-2. **"dev split · illustrative · not evidence" beside every plot.** Every chart of practice data carries it (bench, Try to
-   cheat). The loop drawing on the Overview is a schematic, not data, and is labelled "the control loop under test,
-   schematic"; it has no tag.
-3. **After a final test.** If one verified final run is ever loaded, the jury Overview will say "Final comparison run, once,
-   on unseen cases" and "Its result is not shown in this view.", while the status line keeps "experiments pending". This is
-   what the brief asks ("experiments pending" on every jury screen), but the two lines would then read oddly together;
-   see decision 1.
-4. **Core suite and the check on main's core** were not re-run: this task changed only `dashboard/`, and the brief allows
-   one test run. WIS-13's numbers (296 passed; dashboard 271 passed on main's core) are for the earlier state.
+Tests replaced (rule 5, for review): the WIS-13 tests of the number-editing step are replaced by tests of the five steps: order and answers with the terminal record, copies and reference apart, a half-done demonstration deleted, a vanished folder is an error not an answer, agreement with the core's `verify_payloads`, an unusable reference stops the check, speed, no result words and the scope on the screen.
+
+## 3. Checks
+
+All under the shared lock (owners `dash-20980`, then `film4-<PID>` for the films), interpreter `C:\Projects\FusionMind\.venv\Scripts\python.exe`, `PYTHONDONTWRITEBYTECODE=1`.
+
+- `python -m pytest dashboard/tests -p no:cacheprovider -q`, once after all code changes: **268 passed in 11.31s** (8 December: 284; the number-editing tests were replaced by fewer, broader ones).
+- `python -m ruff check --no-cache dashboard`: **All checks passed!**; `python -m ruff format --check --no-cache dashboard`: **44 files already formatted**.
+- `check_app.py`, full run (390 to 1920 px, light and dark, keyboard, reduced motion): **34 of 34 passed**; Try to cheat in 72 states; 0 requests to another host; lowest contrast 4.69:1; smallest text 12 px. Report `v4\_tools\build\dashboard\check-app-run3.json`, shots `shots-run3\`. Earlier partial runs on Try to cheat: `check-app-tamper-1.json`, `check-app-tamper-2.json` (16 of 16 each).
+- Screenshots looked at: Try to cheat at 390, 1366 and 1920 px in every step. Fixes from them: fingerprints no longer break mid-hash; on a phone the reference is drawn under the copy so labels stay 12 px or more; the long label wraps instead of overflowing.
+- No `fusionmind-try-to-cheat-*` folder left in `%TEMP%` after the tests, the checks and the films; the saved run under `results/` unchanged (git status of the worktree identical before and after each film).
 
 ## 4. Films
 
-FILMS_SECTION
+Recorded with `v4\_tools\build\dashboard\film\record.ps1` and `record_cheat.py` (a wrapper over `v4\_tools\record_jury.py`, which is not changed; new Try to cheat take). Jury view, 1920x1080, light, no audio, headless Chromium, other hosts blocked.
 
-## 5. For Elzhan and Sanzhar to decide
+- `v4\demo\Fallback-try-to-cheat.mp4`: 30.0 s, 0.91 MB. Presses at 3.4, 8.5, 17.5, 21.4 and 25.4 s; ends on "start again". Still `Fallback-try-to-cheat.png` at 12.3 s: "Change detected in a practice file", episode file mismatch, summary matches.
+- `v4\demo\Fallback-bench.mp4`: 26.0 s, 0.75 MB, legacy controller alone, no run; 0 blocked requests. Still `Fallback-bench.png`: the bench as it opens, with the new label.
+- Word check (`film\*-wordcheck.txt`): no "DEV", "sealed", "rejected", "accepted", "replay", "better", "winner" or "thrust" on the cheat film. "experiments pending" (nameplate) is expected. On the bench film the Overview's method text names grid search and cross-entropy search and the bench seal reads "not sealed"; both were there before and are not results.
+- `v4\demo\README.md` (Russian) lists the times and screen lines. `v4\demo\TRY-TO-CHEAT-30s.md` (the lead's) was not touched and still describes the old number-editing flow.
 
-1. **What a jury sees after the final test** (Elzhan, Sanzhar): keep "experiments pending" and no result (as now), or open
-   the result screen to visitors once the result is signed off. The code change would be small (`page.available()`), but
-   it is a claims decision.
-2. **The panel's wording** (Sanzhar): it paraphrases the scope section in plain words. Please confirm especially "anyone
-   with the files could get round the safeguards on the unseen cases"; it is the honest procedural limit, but it is blunt.
-   Text: `dashboard/backend/claims.py`, `LIMITS`.
-3. **Sanzhar's offline demo:** seven text fixes in `v4\FOR-SANZHAR-offline-demo-fixes.md` ("Both teammates", G2 and G4-I
-   on screen, "trusted manifest", "replay"); his file was not changed.
-4. **Commit** (Elzhan): `v4\COMMITS.md`, section 3, commits WIS-13 and WIS-14 together (37 files, all in `dashboard/`).
-   Whether to commit during the protected period is the team's decision; for WISPO the dashboard runs from the worktree
-   either way.
+## 5. Open points
+
+For people (checklist items 6 and 7): rehearsal on the show machine offline, naming the reviewer and how the reviewer trusts the reference manifest, the Form 06 timed dry run, playing the HTML, PDF and MP4 backups offline. Sheet: `v4\dashboard-for-sanzhar\REHEARSAL.md`.
+
+For decision:
+1. **The 30-second script** (lead): five steps in 30 s is tight. Steps 1 and 2 carry the message; steps 3 to 5 can be shown quickly or left to a question.
+2. **One explanation sentence** (Sanzhar): the screen uses the checklist's "Say:" sentence; his wording sheet proposes a slightly different one for the HTML card.
+3. **What a jury sees after the final test** and **the panel's wording**: unchanged from round 1 (Elzhan, Sanzhar).
+4. **Commit** (Elzhan): `v4\COMMITS.md` section 3 (37 files, all in `dashboard/`), then Sanzhar follows `RUN.md`.

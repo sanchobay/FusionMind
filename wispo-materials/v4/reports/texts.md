@@ -98,3 +98,38 @@ Result: 0 hits.
 Hits that are left on purpose:
 - Words from the brief's limited list ("better", "outperformed", "won") and "pre-registered" appear only inside quoted jury questions: Q26 and Q37, and the same in the drill files and the mock-judge bank. "better" also appears in two sentences that say no such claim is made: `qa\Jury-QA.md` line 3 and the mock judge's forbidden-claims list.
 - The project's banned wording ("AI-powered", "machine learning" and so on) appears only in the do-not-say lists: crib line 137 and the mock judge's forbidden-claims line 91.
+
+## 8. Canon b (lead's message of 8 December, 23:55)
+
+Base: `sanzhar-2026-12-08b`, read only; the patch and the team-only ZIP were not opened. The earlier package is cited only where version b says nothing, marked "old package". I changed only the templates, restored `@BANK@`, regenerated the bank and rendered twice (the second render fixed two self-check hits in my own notes). TEAM.toml, slides and the `*.py` files are untouched.
+
+- **Q44 and Q45.** These are Sanzhar's Q29 and Q30 word for word, in English in Jury-QA and in Russian in Jury-QA-RU, under his question wording. "Is the AI doing the science? Did you use AI tools?" is under "Also asked as".
+  - His optional personal sentence is a note to the speakers, with his condition on Yelzhan's dashboard line. His bracket slots became "naming a confirmed task", because of the bracket rule.
+  - Two notes are my own. "If asked about a supervisor: we have none." In Q45: "begin with the last sentence" when the question is "Is the AI doing the science?". Otherwise that answer starts with "Yes".
+  - Q44 is proposed for {{m1}}, because the text is his; it works for any speaker.
+- **Q25.** The question is now "Has anyone already run the final test?" and the old question is under "Also asked as". The answer is his safe wording, with "held-out" changed to "unseen cases" (in Russian, «отложенных» to «новых»).
+  - His operator sentence is a note without the slot. It is used only after Form 04, and then it replaces the second sentence.
+  - "TRD §7.6" became "the disclosure our project rules require", because of the code rule.
+- **The prediction.** The wording from Proposed-offline-wording.md line 19 is used word for word in:
+  - slide 3, Q6 (with a Russian translation in Jury-QA-RU) and the 1-minute speech;
+  - the crib and the rubric;
+  - the mock-judge fact sheet and its scoring.
+  The words "hypothesis", "untested" and "can reject it" are gone.
+- **Approvals.** The three terms are used in Q26, Q36 (30 seconds), Q38, Q39 and Q41, in "How to use" (English and Russian) and in the fact sheet.
+  - Q38 now says "no comparative evaluation before this competition" (Verification-report.md line 30). This closes the Q38 point in section 6.
+- **Checks.** "Three synthetic run pairs from two test fixtures" is used in Q29, the fact sheet and the crib, and slide 8 says "3 synthetic run pairs". "39 local packages" stays, sourced to "old package, Engineering-evidence.md line 5".
+- **Names.** English names follow the roster through the tokens. Russian names are written as in his Q29 directly into the four Russian templates, because TEAM.toml has no Russian names. If a name changes, those four files must be edited. The fact sheet has "no supervisor" and the affiliations through `{{mN_place}}`.
+- **Sources.** Every file:line now points to package b. The few remaining old-package sources are marked "old package".
+- **My own change: "has not been run" became "is pending"** in the status lines, slide 10, Q1, Q21, Q46, the fallback phrase and the drills. The reason is that while Form 04 is open, Sanzhar's safe wording does not say that no attempt happened. The crib and the forbidden-claims list now warn against saying that nobody has run the test.
+- **Not changed (point 8):** `demo\TRY-TO-CHEAT-30s.md` and the slide 9 text. The Sources in TRY-TO-CHEAT still name the old package.
+- **Word counts.**
+  - 3-minute speech: 388 words, 2:59 (range 360 to 390; it was 380).
+  - 1-minute speech: 128 words, 0:59. To make room for the 26-word sentence, it lost "budget" in the fairness line (the question already says it) and the "possible use" sentence. Its closing question is now "Would you like to see the paired test, or the file check?".
+- **Self-check.** 0 strict hits.
+  - The name rule is now "canon spelling and order; Russian in Russian templates, English in English ones". The old rule, names only through tokens, no longer applies.
+  - Left on purpose:
+    - "preregistered" in the canon sentence, and Q26 explains it;
+    - "protected runs" (Q45);
+    - «двумя участниками, которые отвечают за научную часть» (Russian Q45), which is word for word and qualified.
+- **Check:** Q45 has six short sentences (64 words, under 30 seconds); word for word wins over the "two to four sentences" rule. The slide 3 cue now says only "from top to bottom", because I do not know the new layout of slide 3.
+- **Section 5, items 1 and 2, are settled by canon b.** The roles are in TEAM.toml, and the answer on AI tools is his Q30. The texts no longer use `{{ai_tools}}`.

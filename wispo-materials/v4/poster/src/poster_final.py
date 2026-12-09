@@ -32,7 +32,8 @@ QR_FILE = "assets/fusionmind-qr.svg"         # copied unchanged from v4\qr\; Non
 # Team decisions (both off as instructed; see STATUS-poster.md, open questions)
 LOGOS_FROM_PACKAGE = False   # True: WISPO and ISS logo files from Sanzhar's package go into the two slots
 EVENT_LOGO = "assets/wispo-2026-event-logo.png"   # copied unchanged from sanzhar-2026-12-08b\..\_shared-assets
-ORG_LOGO = "assets/iss-organizer-logo.png"        # same source; only 340 x 145 px, about 120 dpi at this size
+ORG_LOGO = "assets/iss-organizer-logo.png"        # same source; only 340 x 145 px, about 100 dpi at 84 mm
+LOGO_DIR = "assets/logos"    # put event-logo.svg|png and organizer-logo.svg|png here; they win over the switch
 AI_NOTE = False              # True: adds the canon footer line below; the brief allows "AI" only in the title
 AI_NOTE_TEXT = "AI-tool use is disclosed in the manuscript."
 
@@ -280,7 +281,22 @@ def qr_svg(size):
 # Blocks
 # ----------------------------------------------------------------------------
 
-def logo_cell(slot_id, label, extra, path):
+# Recommendation as four protocol steps (Concept B / brief recommendation text, split into steps, wording kept)
+REC_STEPS = ["Freeze the rules before tuning.", "Lock the gains before the reserved test.", "Record every attempt.",
+             "Report the paired tracking difference, uncertainty and failure counts under the frozen decision rule."]
+
+
+def _user_logo(stem):
+    for ext in ("svg", "png"):
+        if (SRC / LOGO_DIR / f"{stem}.{ext}").exists():
+            return f"{LOGO_DIR}/{stem}.{ext}"
+    return None
+
+
+def logo_cell(slot_id, label, extra, path, stem=""):
+    user = _user_logo(stem) if stem else None
+    if user:
+        return f'<div class="logo-img" id="{slot_id}"><img src="{user}" alt="{label}"></div>'
     if LOGOS_FROM_PACKAGE:
         return f'<div class="logo-img" id="{slot_id}"><img src="{path}" alt="{label}"></div>'
     return f'<div class="logo-slot" id="{slot_id}"><b>{label}</b>{extra}</div>'
@@ -373,6 +389,7 @@ h1.title span {{ display: block; white-space: nowrap; }}
 .status {{ font-size: 24pt; margin-top: 2.6mm; }}
 .team {{ font-size: 24pt; margin-top: 1mm; }}
 .team .aff {{ color: var(--ink2); font-size: 21pt; }}
+.team sup {{ font-size: 18pt; line-height: 0; vertical-align: .42em; }}
 .team .sep, .status .sep {{ color: var(--mute); }}
 /* ---- main grid ---- */
 main {{ flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, {COL:.3f}mm); column-gap: {G}mm;
@@ -453,7 +470,12 @@ figure {{ margin: 0; }}
 .band3 > .sec-h {{ margin: 0; }}
 .rec p {{ font-size: 24pt; }}
 .band3 p + p {{ margin-top: 0; }}
-.rec .r1 {{ font-size: 25pt; }}
+.rec .sec-h {{ margin-bottom: 3mm; }}
+.steps {{ list-style: none; font-size: 25pt; line-height: 1.25; }}
+.steps li {{ display: grid; grid-template-columns: 11mm 1fr; margin-top: 2.2mm; }}
+.steps li:first-child {{ margin-top: 0; }}
+.steps .sn {{ font-size: 30pt; font-weight: 700; line-height: 1.05; color: var(--accent); }}
+.apph {{ margin-bottom: 1.5mm; }}
 .refs-band .sec-h {{ font-size: 44pt; }}
 .refs {{ grid-column: 2 / 4; list-style: none; font-size: 18pt; line-height: 1.3; color: var(--ink); }}
 .refs li + li {{ margin-top: 2mm; }}
@@ -484,12 +506,13 @@ def body():
     held = "".join(f"<li>{h}</li>" for h in B.HELD)
     ask = "".join(f"<li>{a}</li>" for a in ASK)
     refs = "".join(f'<li><span class="rn">[{n}]</span> {t}</li>' for n, t in B.REFS)
+    steps = lambda a, b: "".join(f'<li><span class="sn">{k + 1}</span><span>{REC_STEPS[k]}</span></li>' for k in range(a, b))
     ai_note = f'<p class="ainote">{AI_NOTE_TEXT}</p>' if AI_NOTE else ""
     S = COL
     return f"""
 <div class="page">
 <header class="top" data-m="header">
-  <div class="logo-cell">{logo_cell("SLOT-EVENT-LOGO", "Event logo", "WISPO 2026", EVENT_LOGO)}</div>
+  <div class="logo-cell">{logo_cell("SLOT-EVENT-LOGO", "Event logo", "WISPO 2026", EVENT_LOGO, "event-logo")}</div>
   <div class="vbar"></div>
   <div class="centre">
     <div class="flag" id="SLOT-FLAG">{flag_svg(60)}</div>
@@ -498,7 +521,7 @@ def body():
     <p class="subtitle">{B.SUBTITLE}</p>
   </div>
   <div class="vbar"></div>
-  <div class="logo-cell">{logo_cell("SLOT-ORGANIZER-LOGO", "Organizer logo", "", ORG_LOGO)}</div>
+  <div class="logo-cell">{logo_cell("SLOT-ORGANIZER-LOGO", "Organizer logo", "", ORG_LOGO, "organizer-logo")}</div>
 </header>
 <div class="strip" data-m="strip">
   <p class="lead">{B.LEAD}</p>
@@ -561,9 +584,9 @@ def body():
   </section>
   <div class="hbar"></div>
   <section class="band3 rec" data-m="rec" style="grid-row:6">
-    {sec_h(5, "Recommendation")}
-    <p class="r1">{B.REC}</p>
-    <p class="r2">{B.APPS}</p>
+    <div>{sec_h(5, "Recommendation")}<ol class="steps">{steps(0, 2)}</ol></div>
+    <div><ol class="steps">{steps(2, 4)}</ol></div>
+    <div><h3 class="apph">Potential applications</h3><p class="r2">{B.APPS}</p></div>
   </section>
   <aside class="qrblock vb" data-m="qr">{qr_block()}</aside>
   <div class="hbar c13" style="grid-row:7"></div>

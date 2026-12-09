@@ -1,6 +1,6 @@
 # FusionMind: answers to the jury (v4)
 
-State of this file: the final comparison has not been run. No answer says which search does better, because nobody knows yet.
+State of this file: the final comparison is pending, and we present no comparative results. No answer says which search does better.
 
 ## How to use
 
@@ -8,15 +8,18 @@ State of this file: the final comparison has not been run. No answer says which 
 - "Answers:" is a proposal by topic; the team decides. Science and method: {{m1}}. Engineering checks and the dashboard: {{m2}}. Opening, status, next steps, context and possible use: {{m3}}. If the named person is busy, anyone answers with the same words.
 - If you do not know: "We have not tested that. What we can show today is the method and its checks."
 - Plain terms used in every answer: "practice runs" use our practice data (the screens call it "dev split"); "unseen cases" are the cases of the final test, kept out of tuning; the "budget" is the number of simulator calls each search may use.
+- The approvals, in Sanzhar's plain terms: research protocol approval (it freezes the rules), controller-settings freeze approval (it freezes the settings) and infrastructure exhibition acceptance. All three are pending.
+- Answers 44 and 45 are Sanzhar's answers word for word, and so is the answer to 25, except that it names the cases in our plain words, "unseen cases". Do not reword them.
 - "Also asked as" gives other wordings of the same question.
-- The six hardest: 36 (no result), 37 (which method), 9 (a real engine), 45 (AI and the science), 4 (the title), 33 (rewriting the fingerprints).
+- The six hardest: 36 (no result), 37 (which method), 9 (a real engine), 45 (AI tools), 4 (the title), 33 (rewriting the fingerprints).
+- Part 9 (47 to 49) uses practice (dev) data. Start with the label, and never compare the two searches there.
 - The same questions in Russian, with the same numbers: `qa/Jury-QA-RU.md`.
 
 ## Part 1. The problem and the question
 
 ### 1. What is your research question?
 
-> Can cross-entropy search find PID settings with lower tracking error than a grid search with the same budget, when both are judged on simulated cases they have not seen? The comparison that answers it has not been run yet.
+> Can cross-entropy search find PID settings with lower tracking error than a grid search with the same budget, when both are judged on simulated cases they have not seen? The comparison that answers it is pending.
 
 Answers: {{m1}}
 
@@ -52,7 +55,11 @@ Answers: {{m1}}
 
 ### 6. What are you predicting?
 
-> Our hypothesis is that cross-entropy search will reduce tracking error by a practically important amount, while meeting the failure conditions in the decision rule. It is untested, and the final comparison can reject it.
+Also asked as: "What is your hypothesis?"
+
+> The planned comparison asks whether cross-entropy search reduces tracking error enough to meet the preregistered decision rule, which also accounts for failures. The comparison is pending.
+
+Say it as written: it is the question the comparison will test, not a forecast.
 
 Answers: {{m1}}
 
@@ -154,7 +161,7 @@ Answers: {{m1}}
 
 Also asked as: "How big is the difference?", "Why the median?"
 
-> Nothing yet: the test has not been run. For each unseen case we will subtract the grid controller's error from the cross-entropy controller's error, summarize those differences with the median, and give a paired interval for the uncertainty. Failure counts are reported next to it, and the rule for reading the outcome is fixed before the test.
+> Nothing yet: the test is pending. For each unseen case we will subtract the grid controller's error from the cross-entropy controller's error, summarize those differences with the median, and give a bootstrap interval for the uncertainty. The median is not pulled by a few extreme cases, such as a failure. Failure counts are reported next to it, and the rule for reading the outcome is fixed before the test.
 
 Answers: {{m1}}
 
@@ -182,15 +189,19 @@ Also asked as: "How is the hidden test set protected?"
 
 Answers: {{m1}}
 
-### 25. Was the test really run only once? How would we know?
+### 25. Has anyone already run the final test?
 
-> It has not been run at all yet. When it is, the outcome is reported together with every recorded attempt, and teammates review the record. It is a procedure with review, not a lock.
+Also asked as: "Was the test really run only once? How would we know?"
+
+> The final comparison on unseen cases is pending, and we are presenting no comparative results. Our operator is confirming the attempt history separately.
+
+Only after the operator confirms it in Form 04, with the confirmed date and time, this sentence takes the place of the second one: "As of", then the confirmed date and time, then "our operator confirms that no evaluation attempt on unseen cases had started." If an attempt did occur, use the operator's recorded facts and the disclosure our project rules require.
 
 Answers: {{m1}}
 
 ### 26. Your benchmark is pre-registered, right?
 
-> Not yet. The rules are drafted; they will be reviewed and frozen before tuning. Until then we do not use that word.
+> Not yet. The rules are drafted; research protocol approval, which freezes them before tuning, is pending. When we speak of the preregistered decision rule, we mean the rule as it will be frozen then.
 
 Answers: {{m1}}
 
@@ -204,13 +215,13 @@ Answers: {{m2}}
 
 ### 28. What did the offline rebuild show?
 
-> On the same Mac and macOS build, a fresh Python environment was built offline from 39 local packages. Its environment record was byte-identical to the original. Other computers are not shown.
+> On the same Mac and macOS build, a fresh Python environment was rebuilt offline from the retained interpreter and wheels. Its environment record matched the original. Other computers are not shown.
 
 Answers: {{m2}}
 
 ### 29. What repeated exactly? How many runs matched?
 
-> There were three paired synthetic runs, from two test fixtures, on the same Mac. Within each pair, the ordered inputs, the logs of tried settings and the summaries matched byte for byte. Two of the pairs came from the same fixture.
+> There were three synthetic run pairs from two test fixtures, on the same Mac. Within each pair, the ordered inputs, the logs of tried settings and the summaries matched byte for byte. Two of the pairs came from the same fixture.
 
 Answers: {{m2}}
 
@@ -240,7 +251,7 @@ Answers: {{m2}}
 
 ### 34. Did I just change your real results?
 
-> No. You changed a demo copy of a saved practice run; the real files are only read. Afterwards we put the sealed copy back.
+> No. You changed a demo copy of a saved practice run; the real files are only read. Afterwards we restore the copy from the original, and it matches again.
 
 Answers: {{m2}}
 
@@ -258,11 +269,11 @@ Also asked as: "Why are there no comparative results today?", "Why should we bel
 
 10 seconds:
 
-> Not yet, and on purpose. The rules are fixed before the test, so the answer cannot be chosen afterwards.
+> Not yet, and on purpose. The rules are fixed before the test, so the answer is not chosen after seeing it.
 
 30 seconds:
 
-> Not yet, and that is the point. The rules and the settings are frozen before the test, so nobody, including us, can choose the answer afterwards. Today the simulator, the controller, both searches and the paired test harness are built, and the engineering checks are recorded. The test will report the median difference, its interval and every failure, whatever it shows.
+> Not yet, and that is the point. The rules and the settings are frozen before the test, so we cannot quietly choose the answer afterwards: the rules are fixed before tuning and every attempt is recorded. The bench is built and its engineering checks are recorded; research protocol approval, controller-settings freeze approval and infrastructure exhibition acceptance are pending. The test will report the median difference, its interval and every failure, whatever it shows.
 
 Answers: {{m3}}
 
@@ -272,23 +283,23 @@ Also asked as: "Has cross-entropy search outperformed grid search?", "Which one 
 
 10 seconds:
 
-> We do not know yet. That is the point: the rules are fixed before the test, so the answer cannot be chosen afterwards.
+> We do not know yet. That is the point: the rules are fixed before the test, so the answer is not chosen after seeing it.
 
 30 seconds:
 
-> We do not know yet. That is the point: the rules are fixed before the test, so the answer cannot be chosen afterwards. Today the bench is built and its checks are recorded; practice runs only exercise the tools and are not evidence. The test will report the median difference, its interval and every failure, whatever it shows.
+> We do not know yet. That is the point: the rules are fixed before the test, so the answer is not chosen after seeing it. Today the bench is built and its checks are recorded; practice runs only exercise the tools and are not evidence. The test will report the median difference, its interval and every failure, whatever it shows.
 
 Answers: {{m3}}
 
 ### 38. Why wait to run the final test? The test is quick; why not run it now?
 
-> Because the order matters: the rules and the settings are frozen before the test, or seeing the results could influence the rules. For this competition we present the bench and its checks without the final experiment. Our project rules also allow no final experiments in the days just before the competition.
+> Because the order matters: the rules and then the settings are frozen before the test, or seeing results could influence the rules. Research protocol approval and controller-settings freeze approval are pending. Our project rules also allow no comparative evaluation before this competition, so here we present the bench and its checks.
 
 Answers: {{m3}}
 
 ### 39. When exactly will you run the final test?
 
-> After the rules and then the settings are frozen. We do not give a date today.
+> After research protocol approval and then controller-settings freeze approval. We do not give a date today.
 
 Answers: {{m3}}
 
@@ -300,7 +311,7 @@ Answers: {{m3}}
 
 ### 41. What happens next? What would you do with more time?
 
-> The team reviews and freezes the rules, tunes both searches under the same budget, freezes the settings, runs the test on unseen cases, and reports the outcome and every recorded attempt. Physical modeling and hardware data are future work, and repeats on other computers are not shown yet.
+> Next come research protocol approval, tuning both searches under the same budget, controller-settings freeze approval, the test on unseen cases, and a report of the outcome with every recorded attempt. Physical modeling and hardware data are future work, and repeats on other computers are not shown yet.
 
 Answers: {{m3}}
 
@@ -320,17 +331,21 @@ Answers: {{m3}}
 
 ### 44. Who did what?
 
-> Each of us can explain our own part. {{m1}}: {{m1_role}}. {{m2}}: {{m2_role}}. {{m3}}: {{m3_role}}.
+> Our team is Sanzhar Kuralbay, Turatbek Yelzhan and Mukhametkaliev Akhmad. Sanzhar and Yelzhan are responsible for the scientific decisions. Akhmad helped develop the presentation, poster and pitch and prepare exhibition materials.
 
-Then each person adds one concrete contribution in their own words, one they can explain if the juror asks more.
+Optional personal sentence, only after confirmation: each speaker may add "I worked on", naming a confirmed task, then "One example is", naming a specific artifact or decision he can explain. Sanzhar and Yelzhan should each supply their own example. Say "Yelzhan worked on the dashboard with help from Claude Code" only after Yelzhan confirms that description.
 
-Answers: everyone, one line each; {{m3}} starts (proposal)
+If asked about a supervisor: "We have no supervisor."
 
-### 45. Is the AI doing the science? Did you use AI tools?
+Answers: {{m1}} (proposal); any of the three can say it
 
-Also asked as: "How were drafting tools used?"
+### 45. How were drafting tools used?
 
-> No. {{ai_tools}} Our project rules keep scientific decisions, the final test runs and every sign-off with the team members.
+Also asked as: "Is the AI doing the science? Did you use AI tools?"
+
+> Yes, we used AI assistants. We discussed and recorded project decisions in ChatGPT. ChatGPT Work helped check research sources and find a candidate reference. Claude and Codex helped with editing and layout. Codex and Claude Code also assisted with repository work and review. The two scientific teammates are responsible for scientific decisions and sign-off, and the designated human operator is responsible for protected runs.
+
+If the question is "Is the AI doing the science?", begin with the last sentence, then say the rest.
 
 Answers: {{m3}}
 
@@ -338,23 +353,94 @@ Answers: {{m3}}
 
 This one is personal: change the words until they are true for you.
 
-> That a fair comparison takes more work than the searches themselves: most of the effort goes into rules, tests and checks. And that "not yet" is an honest answer when the test has not been run.
+> That a fair comparison takes more work than the searches themselves: most of the effort goes into rules, tests and checks. And that "not yet" is an honest answer while the test is pending.
 
 Answers: anyone
 
+## Part 9. Practice (dev) data: the seed, the margin, the tuning cases
+
+These three answers use numbers from practice data only (WIS-19, 9 December). Always start with the label. They are not the test and say nothing about which search does better: do not compare the two searches here.
+
+### 47. Cross-entropy search is random. How do you know the outcome is not the luck of one seed?
+
+Also asked as: "Did you try other seeds?", "How much does the seed change things?"
+
+> Practice (dev) data, preliminary, not the preregistered test. We ran cross-entropy search with 20 different seeds on practice data. Its median error on the practice evaluation cases stayed between 4.97 and 4.99: a spread of about 0.02, far below the 0.5 margin of the draft rule. Grid search has no seed: on the same cases it always gives the same settings.
+
+Not to say yet: what we will fix before the test (one seed or several). Sanzhar decides; see `STATUS.md`.
+
+Answers: {{m1}}
+
+### 48. Why a margin of 0.5?
+
+Also asked as: "Where does the threshold come from?", "Is 0.5 a big difference?"
+
+> Practice (dev) data, preliminary, not the preregistered test. The 0.5 is in the draft decision rule, which is not frozen yet. On practice data the typical error of a run is about 5.02, so 0.5 is about a tenth of it. There were no failures in the practice runs, so practice data cannot tell us whether the failure limit is right.
+
+Answers: {{m1}}
+
+### 49. What if the tuning cases were different?
+
+Also asked as: "What if the batch is different?", "Does the choice of tuning cases matter?"
+
+> Practice (dev) data, preliminary, not the preregistered test. It matters more than the seed. On practice data, tuning the same search on a different set of 32 cases moved the error by up to 0.58, about the size of the margin. We report this as it is.
+
+Not to say yet: what we will fix before the test (which tuning cases, how many). Sanzhar decides.
+
+Answers: {{m1}}
+
 ## Sources
 
-Package of 8 December, folder `WISPO-December-08-baseline\`. Short names: JQA = `01-Jury-materials\Jury-Q-and-A.md`; MS = `01-Jury-materials\Manuscript.md`; SN = `01-Jury-materials\Speaker-notes.md`; AB = `01-Jury-materials\Abstract.md`; PT = `01-Jury-materials\Poster-text.md`; EE = `04-Team-only\December-07-Team-review\Engineering-evidence.md`; INT = `04-Team-only\Dashboard-handoff\Integration.md`; SH = `START-HERE.md`. Kit = slide wording of kit v4, `_tools\build\text\slide-text.md`. Format: file:line.
+Sanzhar's package of 8 December, version b, folder `sanzhar-2026-12-08b\`. In `big\FusionMind-Final-Team-Review\`: Manuscript.html (`03-Manuscript\source\`), Abstract.md (`04-Abstract-250-words\source\`), Jury-Q29-Q30-EN-RU.md, Proposed-offline-wording.md, Verification-report.md, AI-use-disclosure.md. In `small\Publication-v3\`: TEAM-ROSTER.md. Where version b says nothing, the source is the earlier package of 8 December, folder `WISPO-December-08-baseline\`, marked "old package": Jury-Q-and-A.md and Speaker-notes.md in `01-Jury-materials\`, Engineering-evidence.md in `04-Team-only\December-07-Team-review\`, Integration.md in `04-Team-only\Dashboard-handoff\`. Kit = slide wording of kit v4, `_tools\build\text\slide-text.md`.
 
-- 1: MS:25, AB:15. 2: JQA:9, MS:19. 3: JQA:11, MS:19, MS:21. 4: JQA:13, MS:5, MS:19. 5: JQA:13, JQA:80, JQA:11. 6: MS:27, JQA:83. 7: MS:21, JQA:59, JQA:61, Kit slide 2.
-- 8: JQA:15. 9: JQA:15, JQA:17, MS:86. 10: JQA:21, JQA:31. 11: JQA:23. 12: JQA:63, MS:80, PT:35 to 37.
-- 13: JQA:27, MS:43, MS:108. 14: JQA:25, JQA:43, Kit slide 5. 15: JQA:31. 16: MS:25, JQA:11. 17: JQA:33, MS:41, MS:106.
-- 18: JQA:35. 19: JQA:37. 20: JQA:39, MS:53. 21: JQA:41, JQA:43, MS:55. 22: JQA:43, MS:43. 23: JQA:45.
-- 24: JQA:61. 25: JQA:71, JQA:61. 26: MS:47, MS:55, SH:3.
-- 27: MS:68, MS:69. 28: EE:5, EE:7. 29: EE:7, JQA:51, MS:75. 30: JQA:55. 31: EE:11 to 16, JQA:57. 32: JQA:59, MS:78, EE:16. 33: JQA:59, MS:78, SN:41. 34: Kit slide 9. 35: INT:7, JQA:35.
-- 36: MS:47, MS:55, MS:61, JQA:43, JQA:69. 37: JQA:67, MS:47, MS:88, INT:7, MS:55. 38: JQA:69, JQA:78. 39: JQA:71. 40: MS:86, MS:88, JQA:55, JQA:61. 41: JQA:71, MS:86, JQA:55. 42: JQA:17. 43: MS:25.
-- 44: JQA:73; names and roles from the kit's team file. 45: MS:100 to 102, JQA:75; the sentence about tools is the team's own. 46: personal, no facts.
+- 1: Manuscript.html lines 119 and 120; Abstract.md lines 14 and 18.
+- 2: Manuscript.html lines 108, 241 and 263; Abstract.md line 16.
+- 3: Manuscript.html lines 108 and 109; old package, Jury-Q-and-A.md line 11.
+- 4: Manuscript.html lines 91, 93 and 108; Abstract.md line 5.
+- 5: Manuscript.html lines 161 and 263; Abstract.md line 14; old package, Jury-Q-and-A.md line 80.
+- 6: Proposed-offline-wording.md line 19; Manuscript.html line 120; Verification-report.md line 14.
+- 7: Manuscript.html lines 109, 241 and 253; Kit slide 2; old package, Jury-Q-and-A.md lines 59 and 61.
+- 8: Manuscript.html line 108; Abstract.md line 14; old package, Jury-Q-and-A.md line 15.
+- 9: Manuscript.html line 252; old package, Jury-Q-and-A.md lines 15 and 17.
+- 10: Manuscript.html line 160; Abstract.md line 14; three settings: old package, Jury-Q-and-A.md line 31.
+- 11: Manuscript.html line 125; Abstract.md line 14.
+- 12: Manuscript.html lines 245 and 247; old package, Jury-Q-and-A.md line 63.
+- 13: Manuscript.html lines 161 and 275; Abstract.md line 14.
+- 14: Manuscript.html lines 103 and 161; Abstract.md line 14; Kit slide 5.
+- 15: old package, Jury-Q-and-A.md line 31.
+- 16: Manuscript.html line 119; old package, Jury-Q-and-A.md line 11.
+- 17: Manuscript.html lines 160 and 274; old package, Jury-Q-and-A.md line 33.
+- 18: Manuscript.html lines 103 and 171.
+- 19: Manuscript.html lines 171 and 204.
+- 20: Manuscript.html line 203.
+- 21: Manuscript.html line 204; Abstract.md line 18.
+- 22: Manuscript.html lines 161 and 204.
+- 23: Manuscript.html line 204; old package, Jury-Q-and-A.md line 45.
+- 24: Manuscript.html line 253.
+- 25: Jury-Q29-Q30-EN-RU.md lines 21 and 23.
+- 26: Manuscript.html lines 204 and 214; Proposed-offline-wording.md line 19.
+- 27: Manuscript.html line 220.
+- 28: Manuscript.html lines 104 and 234; Abstract.md line 16.
+- 29: Manuscript.html lines 104, 235 and 241; Abstract.md line 16; Verification-report.md line 22; two pairs from one fixture: old package, Engineering-evidence.md line 7.
+- 30: Manuscript.html lines 241 and 252; Abstract.md line 18.
+- 31: Manuscript.html line 236; Abstract.md line 16; exit codes 0 and 2: old package, Engineering-evidence.md lines 11 to 16.
+- 32: Manuscript.html line 241; Proposed-offline-wording.md line 9.
+- 33: Manuscript.html lines 241 and 253; old package, Speaker-notes.md line 41.
+- 34: Kit slide 9.
+- 35: Manuscript.html line 171; Proposed-offline-wording.md line 8; the screen label: old package, Integration.md line 7.
+- 36: Manuscript.html lines 104, 204, 213, 214 and 263; Abstract.md line 18; Proposed-offline-wording.md line 11.
+- 37: Manuscript.html lines 171, 204 and 253; the screen label: old package, Integration.md line 7.
+- 38: Manuscript.html lines 171 and 200; Proposed-offline-wording.md lines 11 and 19; Verification-report.md line 30.
+- 39: Manuscript.html lines 200 and 214; Proposed-offline-wording.md line 19.
+- 40: Manuscript.html lines 252 and 253.
+- 41: Manuscript.html lines 200 and 252; Proposed-offline-wording.md line 19.
+- 42: Manuscript.html line 109; Abstract.md line 18; old package, Jury-Q-and-A.md line 17.
+- 43: Manuscript.html line 119.
+- 44: Jury-Q29-Q30-EN-RU.md lines 7 and 11 (Russian: line 9); TEAM-ROSTER.md lines 9 and 13 to 17; Manuscript.html lines 96 to 98.
+- 45: Jury-Q29-Q30-EN-RU.md line 15 (Russian: line 17); AI-use-disclosure.md lines 12 and 16.
+- 46: personal, no facts.
+- 47 to 49: kit v4, `reports\dev-analysis.md` (WIS-19, dev split, 9 December): typical error 5.021, line 16; 0.5 is 9.96% of it, line 17; no failures, line 18; seed spread 4.9747 to 4.9940 over 20 seeds, line 20; grid search has no seed, line 21; tuning batch shift +0.5835, line 22; the 0.5 margin and 32-case batches, lines 8 and 9 (draft rule from Sanzhar's proposal, not frozen).
 
-Numbers: three settings (JQA:31); 39 local packages and the byte-identical record (EE:5); three paired synthetic runs from two test fixtures (EE:7, JQA:51); one added newline, exit codes 0 and 2 (EE:11 to 14); 331 tests and 42 reference cases (MS:68); 2005 (MS:108); 1986 (MS:106).
+Numbers: three settings (old package, Jury-Q-and-A.md line 31); 331 tests (Manuscript.html line 220); the matching environment record on one Mac (Manuscript.html lines 104 and 234); three synthetic run pairs from two test fixtures (Manuscript.html lines 104 and 235); one added newline (Manuscript.html line 236); exit codes 0 and 2 (old package, Engineering-evidence.md lines 11 to 14); 331 tests and 42 reference cases (Manuscript.html line 220); 2005 (Manuscript.html line 275); 1986 (Manuscript.html line 274).
 
-Where the package's 33 questions are in this file (package number, then ours): 1 to 1, 2 to 2, 3 to 3, 4 to 4, 5 to 8, 6 to 42, 7 to 10, 8 to 11, 9 to 14, 10 to 13, 11 to 15, 12 to 17, 13 to 18, 14 to 19, 15 to 20, 16 to 21, 17 to 22, 18 to 23, 19 to 28, 20 to 29, 21 to 30, 22 to 31, 23 to 32, 24 to 24, 25 to 12, 26 to 37, 27 to 38, 28 to 41, 29 to 44, 30 to 45, 31 to 36, 32 to 5, 33 to 6. The questions of kit v3 are merged in; its answers about exploratory work are replaced by question 43 and the end of question 16, because that work is not part of this study.
+Where the old package's 33 questions are in this file (its number, then ours): 1 to 1, 2 to 2, 3 to 3, 4 to 4, 5 to 8, 6 to 42, 7 to 10, 8 to 11, 9 to 14, 10 to 13, 11 to 15, 12 to 17, 13 to 18, 14 to 19, 15 to 20, 16 to 21, 17 to 22, 18 to 23, 19 to 28, 20 to 29, 21 to 30, 22 to 31, 23 to 32, 24 to 24, 25 to 12, 26 to 37, 27 to 38, 28 to 41, 29 to 44, 30 to 45, 31 to 36, 32 to 5, 33 to 6. Version b replaces the answers to its 29 and 30 with Jury-Q29-Q30-EN-RU.md (here 44 and 45, word for word) and adds the safe wording on attempts (here 25). The questions of kit v3 are merged in; its answers about exploratory work are replaced by question 43 and the end of question 16, because that work is not part of this study.

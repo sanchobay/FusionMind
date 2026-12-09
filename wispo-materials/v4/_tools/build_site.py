@@ -40,8 +40,9 @@ STATUS = ("Research prototype", "no fusion or plasma simulation", "controller tu
 STANDS = (
     "Built: the simulator, the PID controller, both searches and the paired test harness. "
     "The engineering checks are recorded.",
-    "Not yet: the rules are drafted, not frozen, and the final comparison has not been run. "
-    "There is no result yet, and none is claimed. The outcome will be reported whatever it shows.",
+    # canon b (Jury-Q29-Q30-EN-RU.md line 21): no claim about attempts until the operator's Form 04
+    "Not yet: the rules are drafted, not frozen, and the final comparison is pending. "
+    "We present no comparative result. The outcome will be reported whatever it shows.",
 )
 GENERATED = ("index.html", HANDOUT_NAME, "fonts", "media")
 # words and marks that must not appear in the visible text of the page
@@ -176,8 +177,8 @@ def build_html(team: tm.Team, cheat_seconds: int | None, offline_seconds: int | 
         "disturbance, the file check and the exact repeats. Practice data only; no comparison result.</figcaption></figure>"
         '<figure><video controls muted playsinline preload="metadata" poster="media/try-to-cheat.jpg">'
         '<source src="media/try-to-cheat.mp4" type="video/mp4"></video>'
-        f"<figcaption><b>Try to cheat{cheat}</b>One saved number is changed in a demo copy of a practice run. "
-        "The file check rejects the copy: the fingerprint does not match.</figcaption></figure>"
+        f"<figcaption><b>Try to cheat{cheat}</b>An unchanged demo copy of a practice run matches its reference. "
+        "After one newline is added, the file check rejects it: the fingerprint does not match.</figcaption></figure>"
         "</div></section>"
     )
     stands = "".join(

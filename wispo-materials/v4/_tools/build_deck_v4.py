@@ -51,23 +51,17 @@ def slide_1(prs, team: t.Team):
         prs, 1, None, "\n".join(d.TITLE_LINES), title_size=40,
         title_box=(X0, 130, X1 - X0, 284), title_line=0.96, footer=False,
     )
-    txt(s, X0, 78, 1500, 40, f"{team.event} · team {team.name} · {team.team_id}", MONO_M, 15, INK2, anchor="m", name="event and team", role="label")
-    txt(s, X0, 416, X1 - X0, 56, t.SUBTITLE, SANS, 24, INK, anchor="m", name="subtitle")
-    py, ph = 494, 446
-    lcd(s, X0, py, X1 - X0, ph, "main line and status panel")
+    # Elzhan, 9 Dec: only the title, the main line, the team and the status in one line
+    py, ph = 470, 320
+    lcd(s, X0, py, X1 - X0, ph, "main line panel")
     txt(s, X0 + 44, py + 20, 600, 36, "what we built", MONO, 15, LCD_DIM, anchor="m", role="label")
-    txt(s, X0 + 44, py + 64, X1 - X0 - 88, 232, MAIN_LINE_BROKEN, SANS_SB, 32, LCD_INK, line=0.98, name="main line")
-    seg(s, X0 + 44, py + 304, X1 - 44, py + 304, LCD_GRAT, 2)
-    cells = ((0, 0, d.STATUS[0], "on"), (1, 0, d.STATUS[1], "on"), (0, 1, d.STATUS[2], "on"), (1, 1, d.STATUS[3], "pending"))
-    for col, row, label, mark in cells:
-        cx = X0 + 58 + col * 810
-        cy = py + 344 + row * 54
-        if mark == "on":
-            lamp(s, cx, cy, 11, "on", LCD_INK)
-        else:  # the single orange mark: what is not done yet
-            lamp(s, cx, cy, 11, "on", RUN, RUN_EDGE)
-        txt(s, cx + 32, cy - 25, 740, 50, label, SANS_M, 24, LCD_INK, anchor="m")
-    txt(s, X0, 958, X1 - X0, 40, f"{team.names} · {team.country}", MONO, 15, INK2, anchor="m", name="team names", role="label")
+    txt(s, X0 + 44, py + 64, X1 - X0 - 88, 244, MAIN_LINE_BROKEN, SANS_SB, 36, LCD_INK, line=0.98, name="main line")
+    lamp(s, X0 + 12, 836, 11, "on", RUN, RUN_EDGE)  # the single orange mark: experiments pending
+    txt(s, X0 + 40, 814, X1 - X0 - 40, 44, "Research prototype · no fusion or plasma simulation · experiments pending",  # Manuscript.html:93, one line
+        SANS_M, 22, INK, anchor="m", name="status")
+    txt(s, X0, 884, X1 - X0, 50, team.names, SANS_M, 26, INK, anchor="m", name="team names")
+    txt(s, X0, 940, X1 - X0, 40, f"{team.event} · team {team.name} · {team.team_id} · {team.country}", MONO, 15, INK2,
+        anchor="m", name="event and team", role="label")
     return s
 
 
@@ -79,7 +73,7 @@ def slide_2(prs):
     items = (
         ("More tries", "Same budget\nfor both"),
         ("A test seen\nbefore", "Separate\nunseen cases"),
-        ("The best of\nmany runs", "One run each,\nattempts logged"),
+        ("The best of\nmany runs", "Every attempt\nlogged"),
         ("An edited\nresult file", "Files checked\nby fingerprint"),
     )
     col_w = (X1 - X0 - 88) / 4
@@ -119,8 +113,9 @@ def slide_4(prs):
     oval(s, 190, y, 9, BODY, INK, 3)
     txt(s, 110, y - 88, 160, 54, "target", SANS_M, 24, INK, align="c", anchor="m")
     oval(s, 330, y, 28, BODY, INK, 3, "compare")
-    seg(s, 310, y - 20, 350, y + 20, INK, 3)
-    seg(s, 310, y + 20, 350, y - 20, INK, 3)
+    # summing junctions drawn as a circle with "+" (critique R11: a cross in a circle reads as multiplication)
+    seg(s, 312, y, 348, y, INK, 3)
+    seg(s, 330, y - 18, 330, y + 18, INK, 3)
     txt(s, 280, y + 28, 36, 54, "−", SANS_M, 24, INK, align="c", anchor="m", record=False, role="label")
     for bx, label in ((430, "controller"), (850, "limit + delay"), (1270, "model")):
         box(s, bx, by, bw, bh, KEY, INK, 3, 0, label)
@@ -140,8 +135,8 @@ def slide_4(prs):
     oval(s, 1710, y, 7, INK)
     oval(s, 1020, fy, 28, BODY, INK, 3, "noise enters")
     path(s, [(1710, y), (1710, fy), (1050, fy)])
-    seg(s, 1000, fy - 20, 1040, fy + 20, INK, 3)
-    seg(s, 1000, fy + 20, 1040, fy - 20, INK, 3)
+    seg(s, 1002, fy, 1038, fy, INK, 3)
+    seg(s, 1020, fy - 18, 1020, fy + 18, INK, 3)
     path(s, [(992, fy), (330, fy), (330, y + 30)])
     seg(s, 1020, fy + 98, 1020, fy + 30, INK, 3, arrow=True)
     txt(s, 1044, fy + 60, 200, 54, "noise", SANS_M, 24, INK, anchor="m")
@@ -222,7 +217,7 @@ def slide_7(prs):
     cols = (
         ("Pair", "Both tuned controllers run the same unseen case: same model, disturbance and noise."),
         ("Score", "The total gap between target and true state over the whole run. Lower means less tracking error."),
-        ("Compare", "Cross-entropy minus grid, per case. Report the median difference, its interval and all failures."),
+        ("Compare", "Cross-entropy minus grid, per case. Report the median difference, its bootstrap interval and all failures."),
     )
     for i, (head, text) in enumerate(cols):
         x = X0 + i * col_w
@@ -243,20 +238,22 @@ def slide_8(prs):
     s = new_slide(prs, 8, "engineering checks", "What the checks show")
     py, ph = 290, 580
     lcd(s, X0, py, X1 - X0, ph, "readouts")
-    col_w = (X1 - X0) / 3
-    for i in (1, 2):
+    # the same four numbers as the poster and the handout (canon b: Manuscript.html lines 104, 220, 234-236, 241)
+    col_w = (X1 - X0) / 4
+    for i in (1, 2, 3):
         seg(s, X0 + i * col_w, py + 40, X0 + i * col_w, py + ph - 40, LCD_GRAT, 2)
     columns = (
-        ("offline rebuild", "39", "local packages rebuilt the Python environment offline. Its record matched the original byte for byte."),
-        ("exact repeat", "3", "synthetic run pairs matched exactly: the same inputs, candidate files and summaries."),
-        ("file check", "1", "added newline in a copy of a saved run: rejected. The unchanged copy: accepted."),
+        ("tests", "331", "automated tests passed; 42 earlier reference cases matched."),
+        ("exact repeat", "3", "synthetic run pairs from 2 test setups matched byte for byte."),
+        ("one computer", "1", "Mac and macOS build: the exact repeats ran on it."),
+        ("file check", "1", "added newline in a saved-run copy: rejected. The unchanged copy: accepted."),
     )
     for i, (label, readout, caption) in enumerate(columns):
-        c = X0 + i * col_w + 48
-        txt(s, c, py + 32, col_w - 96, 38, label, MONO, 15, LCD_DIM, anchor="m", role="label")
-        txt(s, c, py + 72, col_w - 96, 190, readout, MONO_M, 84, LCD_INK, anchor="m")
-        txt(s, c, py + 276, col_w - 96, 280, caption, SANS_M, 22, LCD_INK, line=1.02)
-    txt(s, X0, 900, X1 - X0, 56, "Checked on one Mac and one macOS build; other computers are not shown.", SANS, 24, INK2, anchor="m")
+        c = X0 + i * col_w + 40
+        txt(s, c, py + 32, col_w - 80, 38, label, MONO, 15, LCD_DIM, anchor="m", role="label")
+        txt(s, c, py + 72, col_w - 80, 190, readout, MONO_M, 84, LCD_INK, anchor="m")
+        txt(s, c, py + 276, col_w - 80, 280, caption, SANS_M, 24, LCD_INK, line=1.02)
+    txt(s, X0, 900, X1 - X0, 56, "Other computers are not shown. Tests check the code, not the comparison.", SANS, 24, INK2, anchor="m")
     return s
 
 
@@ -277,17 +274,17 @@ def slide_9(prs, screenshot: Path, crop: tuple[float, float, float, float], work
     s = new_slide(prs, 9, "try it yourself", "Try to cheat")
     picture = work / "try-to-cheat-crop.png"
     cw, ch = crop_screenshot(screenshot, picture, crop)
-    sw = 1000
+    sw = 640  # the crop is enlarged about 1.4 times: readable from the back of the room
     sh = round(sw * ch / cw)
     sx, sy = X0, 300
-    txt(s, sx, 254, sw, 36, "our dashboard · practice data · demo copy", MONO, 13, INK2, anchor="m", role="label")
+    txt(s, sx, 254, 1000, 36, "our dashboard · practice data · demo copy", MONO, 13, INK2, anchor="m", role="label")
     box(s, sx - 6, sy - 6, sw + 12, sh + 12, BEZEL, None, 0, 10, "screen frame")
     s.shapes.add_picture(str(picture), px(sx), px(sy), px(sw), px(sh))
     steps = (  # (text, lines it takes at this width): the gap after each step stays the same
-        ("Change one saved number", 2),
-        ("Run the file check", 1),
+        ("Check an unchanged copy: it matches", 2),
+        ("Add one newline to the episode file", 2),
         ("Rejected: the fingerprint does not match", 2),
-        ("Put the sealed copy back", 1),
+        ("Restore the copy: it matches again", 2),
     )
     rx = sx + sw + 56
     y = 300
@@ -296,7 +293,7 @@ def slide_9(prs, screenshot: Path, crop: tuple[float, float, float, float], work
         if i == 2:  # the single orange mark: the moment the change is caught
             box(s, rx + 80, y + 4, 12, 52, RUN, None, 0, 0, "caught mark")
         txt(s, rx + 104, y - 4, X1 - rx - 104, 112, label, SANS_M, 24, INK, line=1.0)
-        y += 96 if lines == 1 else 152
+        y += 96 if lines == 1 else 124
     txt(s, rx, 806, X1 - rx, 64, "Try it at our table.", SANS_SB, 28, INK, anchor="m")
     txt(s, X0, 918, X1 - X0, 50, "A demo copy of a saved practice run. The real files are only read.", SANS, 22, INK2, anchor="m")
     return s
@@ -314,7 +311,7 @@ def slide_10(prs):
         ("on", "Paired test harness built"),
         ("on", "Engineering checks recorded"),
         ("pending", "Rules not frozen yet"),
-        ("off", "Final comparison not run"),
+        ("off", "Final comparison pending"),  # canon b: no claim about attempts until the operator's Form 04
     )
     for i, (mark, label) in enumerate(status):
         y = py + 84 + i * 76
@@ -348,13 +345,13 @@ def slide_11(prs, team: t.Team):
     txt(s, X0, 286, 800, 36, "the comparison", MONO, 15, INK2, anchor="m", role="label")
     steps = (
         "Freeze the rules",
-        "Tune both searches once, same budget",
+        "Tune both searches, same budget",
         "Freeze the settings",
         "Run the unseen-case test once",
         "Report the outcome, whatever it shows",
     )
     for i, label in enumerate(steps):
-        y = 334 + i * 64
+        y = 334 + i * 58
         if i == 0:  # the single orange mark: the next step
             lamp(s, X0 + 16, y + 28, 13, "on", RUN, RUN_EDGE)
         else:
@@ -362,11 +359,11 @@ def slide_11(prs, team: t.Team):
         txt(s, X0 + 56, y, 850, 56, label, SANS_M, 24, INK, anchor="m")
     rx = 1040
     txt(s, rx, 286, X1 - rx, 36, "possible use", MONO, 15, INK2, anchor="m", role="label")
-    txt(s, rx, 328, X1 - rx, 150, "Teaching how to compare tuning methods fairly. Still to be evaluated.", SANS_M, 24, INK, line=1.0)
-    txt(s, rx, 486, X1 - rx, 36, "ask us about", MONO, 15, INK2, anchor="m", role="label")
-    txt(s, rx, 528, X1 - rx, 110, "The feedback loop, the paired test or the file check.", SANS_M, 24, INK, line=1.0)
+    txt(s, rx, 328, X1 - rx, 140, "Teaching how to compare tuning methods fairly. Still to be evaluated.", SANS_M, 24, INK, line=1.0)
+    txt(s, rx, 470, X1 - rx, 36, "ask us about", MONO, 15, INK2, anchor="m", role="label")
+    txt(s, rx, 512, X1 - rx, 110, "The feedback loop, the paired test or the file check.", SANS_M, 24, INK, line=1.0)
 
-    by, bh = 664, 322
+    by, bh = 636, 352
     lcd(s, X0, by, X1 - X0, bh, "team panel")
     txt(s, X0 + 40, by + 14, 1300, 36, f"team {team.name} · {team.team_id} · {team.country}", MONO, 15, LCD_DIM, anchor="m", role="label")
     qr = 204
@@ -381,10 +378,11 @@ def slide_11(prs, team: t.Team):
             groups.append(([m.name], m.place, m.role))
     gap = 48
     col_w = (qx - X0 - 80 - gap * (len(groups) - 1)) / len(groups)
-    gh = bh - 72 - (40 if team.ai_tools else 0)
+    gh = bh - 64 - (40 if team.ai_tools else 0)
     for i, (names, place, role) in enumerate(groups):
-        paragraphs = [[(name, SANS_SB, 22, LCD_INK, 0)] for name in names]
-        paragraphs += [[(place, SANS, 20, LCD_INK, 0)], [(role, SANS, 20, LCD_INK, 0)]]
+        # Elzhan, 9 Dec: readable from 5 m, so nothing in the panel below 24 pt
+        paragraphs = [[(name, SANS_SB, 26, LCD_INK, 0)] for name in names]
+        paragraphs += [[(place, SANS, 24, LCD_INK, 0)], [(role, SANS, 24, LCD_INK, 0)]]
         rich(s, X0 + 40 + i * (col_w + gap), by + 58, col_w, gh, paragraphs, line=1.0, name=f"team column {i + 1}")
     if team.ai_tools:
         txt(s, X0 + 40, by + bh - 50, qx - X0 - 80, 30, team.ai_tools, MONO, 12, LCD_DIM, anchor="m", name="AI tools", role="label")
@@ -419,7 +417,8 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--screenshot", required=True)
     parser.add_argument("--speech", default="")
     # the part of the 1920x1080 frame that holds the dashboard page (fractions: left, top, right, bottom)
-    parser.add_argument("--crop", default="0.115,0.03,0.884,0.845")
+    # the answer only: "Change detected", the mismatch line, the SHA-256 sentence and the Episode file / Reference rows
+    parser.add_argument("--crop", default="0.1396,0.2778,0.3854,0.6685")
     args = parser.parse_args(argv)
     crop = tuple(float(v) for v in args.crop.split(","))
 

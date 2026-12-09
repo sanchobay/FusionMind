@@ -201,10 +201,14 @@ At the booth, ask us
 →to run the offline legacy demo →how the budgets are matched →why failures stay in the score →what the file check can and cannot detect
 
 5 Recommendation
+1 Freeze the rules before tuning. 2 Lock the gains before the reserved test.
 References
 
-Freeze the rules before tuning and lock the gains before the reserved test. Record every attempt. Report the paired tracking difference, uncertainty and failure counts under the frozen decision rule.
+3 Record every attempt.
+4 Report the paired tracking difference,
+uncertainty and failure counts under the frozen decision rule.
 
+Potential applications
 Potential applications include teaching fair controller comparisons and screening tuning methods in simplified feedback models. These uses remain to be evaluated.
 
 [1] Rivera, D. E., Morari, M., and Skogestad, S. (1986). Internal Model Control. 4. PID Controller Design. Industrial & Engineering Chemistry Process Design and Development, 25(1), 252–265. DOI 10.1021/i200032a041.

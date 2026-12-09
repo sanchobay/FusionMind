@@ -1,14 +1,14 @@
-307 text runs; smallest 13 pt, largest 90 pt
+315 text runs; smallest 17 pt, largest 90 pt
 
     pt  section  element                    sample
-  13.0  strip    aff                        1 | 2
-  14.9  strip    team                       1 | 1
   17.0  header   logo-slot                  Event logo | WISPO 2026
   17.5  method   svg                        eff
   17.7  method   mrm                        eff
   18.0  data     tag                        Legacy demo · illustrative · not evidence
   18.0  refs     rn                         [1] | [2]
   18.0  refs     refs                       Rivera, D. E., Morari, M., and Skogestad, S. (19 | Industrial & Engineering Chemistry Process Desig
+  18.0  strip    team                       1 | 1
+  18.0  strip    aff                        1 | 2
   19.0  data     tbl                        Stage | Status
   19.0  intro    tbl                        A search could win by… | The benchmark’s answer
   19.0  method   svg                        gain 1 | gain 2
@@ -62,7 +62,7 @@
   25.0  concl    lead-c                     The simulator, PID controller, tuners and evalua
   25.0  data     u                          tests | run pairs
   25.0  method   svg                        r | [
-  25.0  rec      r1                         Freeze the rules before tuning and lock the gain
+  25.0  rec      steps                      Freeze the rules before tuning. | Lock the gains before the reserved test.
   25.3  method   mit                        x | u
   26.4  method   mit                        d | t
   27.0  concl    concl vb                   Limitations
@@ -72,6 +72,7 @@
   27.0  method   s12                        Simplified one-state model · state update at ste
   27.0  method   s3c                        Controller and tuning
   27.0  method   s3 m4                      Score | Planned contrast
+  27.0  rec      apph                       Potential applications
   28.0  method   mrm                        eff
   28.5  concl    no                         4
   28.5  data     no                         3
@@ -80,6 +81,7 @@
   28.5  rec      no                         5
   29.7  method   mit                        k
   30.0  header   subtitle                   A reduced-order, fusion-propulsion-inspired cont
+  30.0  rec      sn                         1 | 2
   34.0  method   mrm                        IAE | |
   34.0  method   mrel                       = | =
   34.0  method   mit                        d | t

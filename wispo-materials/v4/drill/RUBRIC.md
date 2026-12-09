@@ -22,14 +22,14 @@
 
 ## 2. Scientific Methodology
 
-Что проверяется: вопрос и гипотеза, что одинаково у двух поисков, порядок шагов, счёт ошибки, пары случаев, сбои, интервал, правило до проверки; и честные пределы.
+Что проверяется: вопрос и что проверит сравнение, что одинаково у двух поисков, порядок шагов, счёт ошибки, пары случаев, сбои, интервал, правило до проверки; и честные пределы.
 
 | Score | What it looks like |
 |---|---|
-| 9–10 | Gives the question and the hypothesis, and says the hypothesis is untested and can be rejected. Explains what is held equal and why, the order (rules, tuning, settings, one test on unseen cases), the score, paired cases, failures kept, the median difference with an interval. Names the limits: one state without units, exact repeats on one computer, a procedure, not a lock. |
+| 9–10 | Gives the question, then what the planned comparison asks, word for word: "The planned comparison asks whether cross-entropy search reduces tracking error enough to meet the preregistered decision rule, which also accounts for failures. The comparison is pending." Explains what is held equal and why, the order (rules, tuning, settings, one test on unseen cases), the score, paired cases, failures kept, the median difference with an interval. Names the limits: one state without units, exact repeats on one computer, a procedure, not a lock. |
 | 7–8 | Correct on the mechanisms, misses one reason or one limit. |
 | 5–6 | Lists the mechanisms without reasons, or mixes up tuning and testing. |
-| 3–4 | Wrong on a basic point, for example says the test has been run or that practice runs show something about the two searches. |
+| 3–4 | Wrong on a basic point, for example says the test has been run, forecasts its outcome, or says that practice runs show something about the two searches. |
 | 1–2 | Invents a result, a number or a date, or says that one search is ahead. |
 
 ## 3. Research Impact & Relevance
