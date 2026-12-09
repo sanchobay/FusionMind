@@ -1,0 +1,2 @@
+# Map: Kit states gallery (`mockup/states.html`, mockup only)
+Not an app page. It shows every kit part state for review: 8 badges, series legend (colour + dash), loading (`st.spinner` + skeleton), error (`st.error` + invalid input), empty (`empty_state`), hover/focus (forced classes `.is-hover`/`.is-focus`; real `:hover`/`:focus-visible` in CSS), disabled (`st.button(disabled=True)`, disabled `st.page_link`), callouts (info/warn/ok/bad). In A2 the same states are asserted by AppTest + Playwright computed-style checks.

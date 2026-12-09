@@ -1,0 +1,124 @@
+{
+ "scope": {
+  "sizes": [
+   "390",
+   "1024",
+   "1366",
+   "1440",
+   "1920"
+  ],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "screens": [
+   "overview",
+   "break",
+   "results",
+   "tamper"
+  ]
+ },
+ "failures": [],
+ "rows": [
+  {
+   "check": "console errors = 0",
+   "ok": true,
+   "evidence": "60 page states; none"
+  },
+  {
+   "check": "requests to another host = 0",
+   "ok": true,
+   "evidence": "none in 60 page states"
+  },
+  {
+   "check": "no horizontal overflow (390..1920)",
+   "ok": true,
+   "evidence": "none in 60 page states"
+  },
+  {
+   "check": "one viewport at 1366x768, 1440x900, 1920x1080",
+   "ok": true,
+   "evidence": "no vertical scroll on any screen, both themes"
+  },
+  {
+   "check": "targets >= 44 px",
+   "ok": true,
+   "evidence": "every button, select and input"
+  },
+  {
+   "check": "exactly one h1 per screen",
+   "ok": true,
+   "evidence": "ok"
+  },
+  {
+   "check": "nameplate: title + subtitle + status + pending mark",
+   "ok": true,
+   "evidence": "on every screen"
+  },
+  {
+   "check": "banned wording (R-08) absent",
+   "ok": true,
+   "evidence": "none found in visible text"
+  },
+  {
+   "check": "MOCK on every number",
+   "ok": true,
+   "evidence": "every number sits in a block that carries a MOCK tag"
+  },
+  {
+   "check": "text contrast (WCAG AA)",
+   "ok": true,
+   "evidence": "lowest ratio 4.69:1 over 3572 text runs"
+  },
+  {
+   "check": "smallest text >= 12 px",
+   "ok": true,
+   "evidence": "12 px: MOCK · dev, in-sample (break-390-light/start)"
+  },
+  {
+   "check": "bench: browser simulator = Python backend (self-check on load)",
+   "ok": true,
+   "evidence": "28 of 28 reference runs and 7 of 7 input hashes identical on every load"
+  },
+  {
+   "check": "console warnings (not errors)",
+   "ok": true,
+   "evidence": "An iframe which has both allow-scripts and allow-same-origin; Unrecognized feature: 'ambient-light-sensor'.; Unrecognized feature: 'battery'.; Unrecognized feature: 'document-domain'.; Unrecognized feature: 'layout-animations'.; Unrecognized feature: 'legacy-image-formats'.; Unrecognized feature: 'oversized-images'.; Unrecognized feature: 'vr'."
+  },
+  {
+   "check": "keyboard: focus ring on every stop",
+   "ok": true,
+   "evidence": "23 stops, 12 inside the bench; weak: none"
+  },
+  {
+   "check": "keyboard: a fader moves with the arrow keys, Enter runs",
+   "ok": true,
+   "evidence": "delay 0 -> 2; phase running -> sealed"
+  },
+  {
+   "check": "keyboard: screen and theme keys",
+   "ok": true,
+   "evidence": "Enter opened Results, Space switched to the dark theme"
+  },
+  {
+   "check": "reduced motion: static final frame plus a play key",
+   "ok": true,
+   "evidence": "250 ms after the key: phase sealed, 48 trace points, play key shown True; play: running -> sealed"
+  },
+  {
+   "check": "parity sweep: random settings, browser vs Python",
+   "ok": true,
+   "evidence": "240 of 240 runs identical to the last bit, 60 of 60 input hashes equal; no mismatch"
+  },
+  {
+   "check": "mission.webm recorded (<= 20 s)",
+   "ok": true,
+   "evidence": "mission.webm, 0.58 MB, 11.2 s by ffprobe, the first 5.0 s (page loading) cut off: idle, one key press, sweep, seal"
+  },
+  {
+   "check": "mission.gif exported (<= 8 MB)",
+   "ok": true,
+   "evidence": "mission.gif, 0.89 MB"
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+/* The Streamlit layer: Streamlit's own parts take the form of the instrument.
+   Top level (not nested). Colours, spacing and type sizes are var(--...) only. */
+
+html, body, .stApp { background: var(--bench); }
+.stApp { color: var(--ink); font-family: var(--sans); }
+.stApp header, .stApp [data-testid="stHeader"], .stApp [data-testid="stToolbar"], .stApp [data-testid="stDecoration"],
+.stApp [data-testid="stStatusWidget"], .stApp [data-testid="stSidebar"], .stApp [data-testid="stSidebarCollapsedControl"],
+.stApp [data-testid="stExpandSidebarButton"] { display: none !important; }
+.stApp .stMain { background: var(--bench); }
+/* Streamlit's two own focus stops (skip link, main region) get the same ring as every key */
+.stApp [data-testid="stSkipToContent"]:focus {
+  display: inline-flex; align-items: center; min-height: var(--target); padding: 0 var(--s4); background: var(--key); color: var(--ink);
+  border: 1px solid var(--ink-2); border-radius: 6px; box-shadow: none; font: 500 var(--f16)/1.2 var(--sans); text-decoration: none;
+  outline: 3px solid var(--focus); outline-offset: 2px;
+}
+.stApp .stMain:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+
+/* the instrument body sits on the bench: capped width, centred */
+.stApp .stMainBlockContainer {
+  width: min(1480px, calc(100% - 2 * var(--s4))); max-width: none; min-width: 0; margin: var(--s4) auto; padding: var(--s4);
+  background: var(--body); border: 1px solid var(--edge); border-radius: 16px;
+}
+.stApp .stMainBlockContainer > .stVerticalBlock { gap: var(--s4); }
+/* Streamlit pulls each text block up by one line to hide a paragraph margin; the kit has no such margin */
+.stApp [data-testid="stMarkdownContainer"] { margin-bottom: 0; font: 400 var(--f16)/1.45 var(--sans); color: var(--ink); }
+.stApp .stElementContainer, .stApp .stMarkdown { min-width: 0; }
+
+/* keys: flat caps with a printed legend; in the top bar each has a lamp */
+.stApp .stButton button {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); width: 100%; min-height: var(--target); height: auto;
+  margin: 0; padding: 0 var(--s4); background: var(--key); color: var(--ink); border: 1px solid var(--edge); border-radius: 6px;
+  box-shadow: none; transition: none; font: 500 var(--f16)/1.2 var(--sans); text-transform: lowercase; cursor: pointer;
+}
+.stApp .stButton button :is(div, p, span) { margin: 0; font: inherit; color: inherit; }
+.stApp .stButton button:hover, .stApp .stButton button:focus, .stApp .stButton button:active {
+  background: var(--key); color: var(--ink); border-color: var(--ink-2); box-shadow: none;
+}
+.stApp .stButton button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; box-shadow: none; }
+.stApp .stButton button[kind="primary"], .stApp .stButton button[kind="primary"]:hover, .stApp .stButton button[kind="primary"]:focus {
+  background: var(--key-down); color: var(--ink); border-color: var(--ink-2);
+}
+.stApp .st-key-fm-topbar .stButton button::before {
+  content: ""; flex: none; width: 10px; height: 10px; border: 2px solid var(--ink-2); border-radius: 50%;
+}
+.stApp .st-key-fm-topbar .stButton button[kind="primary"]::before { background: var(--ink); border-color: var(--ink); }
+/* the run key: the one orange part */
+.stApp :is(.st-key-cta-break, .st-key-tamper-go) .stButton button,
+.stApp :is(.st-key-cta-break, .st-key-tamper-go) .stButton button:focus {
+  min-height: 56px; padding: 0 var(--s5); background: var(--run); color: var(--on-run); border-color: var(--run-edge); border-radius: 8px;
+  font: 600 var(--f18)/1.2 var(--sans);
+}
+.stApp :is(.st-key-cta-break, .st-key-tamper-go) .stButton button:hover { background: var(--run); color: var(--on-run); border-color: var(--ink); }
+.stApp :is(.st-key-cta-break, .st-key-tamper-go) .stButton button:active { background: var(--run); color: var(--on-run); transform: translateY(1px); }
+.stApp .stButton button:disabled, .stApp .stButton button:disabled:hover { background: var(--key-down); color: var(--ink-2); border-color: var(--edge); cursor: default; transform: none; }
+
+/* top bar: name, screen keys, theme keys */
+.stApp .st-key-fm-topbar { display: flex; flex-flow: row wrap; align-items: center; gap: var(--s3) var(--s4); }
+.stApp .st-key-fm-topbar > div { flex: 0 0 auto; width: auto; min-width: 0; }
+.stApp .st-key-fm-topbar > div:first-child { margin-right: auto; }
+.stApp .st-key-fm-modes, .stApp .st-key-fm-tools { display: flex; flex-flow: row wrap; align-items: stretch; gap: var(--s2); width: auto; }
+.stApp :is(.st-key-fm-modes, .st-key-fm-tools) > div { flex: 0 0 auto; width: auto; }
+.stApp .st-key-fm-tools { padding-left: var(--s4); border-left: 1px solid var(--edge); }
+
+/* screen on the left, controls on the right */
+.stApp .st-key-fm-main, .stApp [class*="st-key-fm-scr-"] { gap: var(--s4); }
+.stApp :is(.st-key-fm-ov-top, .st-key-fm-res-top, .st-key-fm-tam-top) {
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--ctl); align-items: stretch; gap: var(--s4) var(--s5);
+}
+.stApp :is(.st-key-fm-ov-top, .st-key-fm-res-top, .st-key-fm-tam-top) > div { width: auto; min-width: 0; }
+.stApp :is(.st-key-fm-ov-top, .st-key-fm-res-top, .st-key-fm-tam-top) div:has(.bezel) { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.stApp :is(.st-key-fm-ov-side, .st-key-fm-res-side, .st-key-fm-tam-side) { gap: var(--s3); }
+
+/* the bench frame */
+/* 6 px wider on each side: room for the focus ring of the parts at the frame's edge (bench.css pads .sim by the same) */
+.stApp .st-key-fm-scr-break iframe { display: block; width: calc(100% + 12px) !important; max-width: none; margin-inline: -6px; border: 0; background: var(--body); }
+
+@media (max-width: 1100px) {
+  :root { --ctl: 368px; }
+}
+/* a desktop screen is one viewport: the body is as tall as the window and the screen takes the height that is left */
+@media (min-width: 1200px) and (min-height: 700px) {
+  .stApp .stMainBlockContainer { display: flex; flex-direction: column; min-height: calc(100vh - 2 * var(--s4)); }
+  .stApp .stMainBlockContainer > .stVerticalBlock,
+  .stApp .stMainBlockContainer div:has(> .st-key-fm-main), .stApp .st-key-fm-main,
+  .stApp .st-key-fm-main > div:has(> [class*="st-key-fm-scr-"]), .stApp [class*="st-key-fm-scr-"] { display: flex; flex-direction: column; flex: 1 1 auto; }
+  .stApp .st-key-fm-scr-overview div:has(.flow) { display: flex; flex-direction: column; flex: 1 1 auto; }
+  .stApp :is(.st-key-fm-scr-results, .st-key-fm-scr-tamper) > div:has(> :is(.st-key-fm-res-top, .st-key-fm-tam-top)) { display: flex; flex-direction: column; flex: 1 1 auto; }
+  .stApp :is(.st-key-fm-res-top, .st-key-fm-tam-top) { flex: 1 1 auto; }
+  .stApp .st-key-fm-scr-break > div:has(iframe), .stApp .st-key-fm-scr-break > div:has(iframe) div:has(iframe) { display: flex; flex-direction: column; flex: 1 1 auto; }
+  .stApp .st-key-fm-scr-break iframe { flex: 1 1 auto; }
+}
+@media (min-width: 900px) and (max-height: 820px) {
+  .stApp .stMainBlockContainer { margin-top: var(--s2); margin-bottom: var(--s2); padding: var(--s3); }
+  .stApp .stMainBlockContainer > .stVerticalBlock, .stApp .st-key-fm-main, .stApp [class*="st-key-fm-scr-"] { gap: var(--s3); }
+}
+@media (min-width: 1200px) and (min-height: 700px) and (max-height: 820px) {
+  .stApp .stMainBlockContainer { min-height: calc(100vh - 2 * var(--s2)); }
+}
+@media (min-width: 1800px) and (min-height: 1000px) {
+  :root { --ctl: 448px; }
+}
+@media (max-width: 899px) {
+  .stApp :is(.st-key-fm-ov-top, .st-key-fm-res-top, .st-key-fm-tam-top) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 599px) {
+  .stApp .stMainBlockContainer { width: calc(100% - 2 * var(--s2)); margin: var(--s2) auto; padding: var(--s3) var(--s2); border-radius: 12px; }
+  .stApp .stMainBlockContainer > .stVerticalBlock, .stApp .st-key-fm-main, .stApp [class*="st-key-fm-scr-"] { gap: var(--s3); }
+  .stApp .st-key-fm-topbar { gap: var(--s2); }
+  .stApp .st-key-fm-topbar > div:has(.st-key-fm-modes) { order: 3; flex: 1 1 100%; width: 100%; }
+  .stApp .st-key-fm-modes { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; width: 100%; }
+  .stApp .st-key-fm-modes > div, .stApp .st-key-fm-modes .stButton { width: 100%; height: 100%; }
+  .stApp .st-key-fm-modes .stButton button { justify-content: flex-start; height: 100%; padding: var(--s2) var(--s3); text-align: left; }
+  .stApp .st-key-fm-modes .stButton button > div { flex: 0 1 auto; width: auto; text-align: left; }
+  .stApp .st-key-fm-tools { padding-left: 0; border-left: 0; }
+}

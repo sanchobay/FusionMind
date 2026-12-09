@@ -1,0 +1,46 @@
+{
+  "ok": true,
+  "report": [
+    "[PASS] hex_only_in_token_files",
+    "[PASS] no_px_outside_tokens",
+    "[PASS] inline_style_only_pos",
+    "[PASS] no_external_urls_in_files",
+    "[PASS] font_files_present",
+    "[PASS] contrast_tokens",
+    "[PASS] no external requests (all pages, 3 sizes) - 0 blocked",
+    "[PASS] claims banner: exact title + subtitle + status line on every page",
+    "[PASS] no forbidden words or emoji (title exempt with banner)",
+    "[PASS] every number sits in a MOCK-marked block",
+    "[PASS] every chart/KPI/table has a badge or MOCK tag in its header",
+    "[PASS] computed spacing, font sizes and colours on the token scale",
+    "[PASS] bundled fonts loaded (Inter 400/600, JetBrains Mono)",
+    "[PASS] no horizontal scroll at 1920, 1366 and 1024",
+    "[PASS] body text >= 16 px at 1920 and >= 15 px at 1366",
+    "      contrast: text-1 on bg-0: 16.90 (min 7.0) | text-1 on bg-1: 15.78 (min 7.0) | text-1 on surface: 14.75 (min 7.0) | text-1 on surface-2: 13.45 (min 7.0) | text-2 on bg-0: 9.63 (min 7.0) | text-2 on bg-1: 9.00 (min 7.0) | text-2 on surface: 8.41 (min 7.0) | text-2 on surface-2: 7.67 (min 7.0) | text-3 on bg-1: 5.70 (min 4.5) | text-3 on surface: 5.33 (min 4.5) | text-3 on surface-2: 4.86 (min 4.5) | accent on surface: 9.74 (min 4.5) | ok on surface: 9.86 (min 4.5) | warn on surface: 10.00 (min 4.5) | bad on surface: 6.19 (min 4.5) | pub on surface: 6.31 (min 4.5) | slate on surface: 8.41 (min 4.5) | mock on surface: 9.01 (min 4.5) | ok on surface-2: 8.99 (min 4.5) | warn on surface-2: 9.11 (min 4.5) | bad on surface-2: 5.65 (min 4.5) | pub on surface-2: 5.76 (min 4.5) | accent on surface-2: 8.88 (min 4.5) | ink on accent: 11.15 (min 4.5) | text-3 on bg-0: 6.11 (min 4.5) | mock on bg-0: 10.32 (min 4.5) | text-1 on bg-0: 16.90 (min 4.5) | border-strong on surface: 3.61 (min 3.0) | border-strong on bg-1: 3.86 (min 3.0) | border-strong on surface-2: 3.29 (min 3.0) | accent on bg-1: 10.41 (min 3.0) | setpoint on surface: 8.41 (min 3.0) | you on surface: 7.63 (min 3.0) | grid on surface: 7.45 (min 3.0) | cem on surface: 5.02 (min 3.0) | legacy on surface: 4.44 (min 3.0) | b1 on surface: 5.61 (min 3.0) | cnom on surface: 13.00 (min 3.0)"
+  ],
+  "pages_checked": [
+    "index",
+    "simulation",
+    "controller-settings",
+    "optimization",
+    "sensitivity",
+    "methodology",
+    "tamper-check",
+    "legacy",
+    "mission-to-mars",
+    "engine-control-room",
+    "states",
+    "results#no-results",
+    "results#infra-only",
+    "results#evidence",
+    "results#invalid"
+  ],
+  "fonts_loaded_example": [
+    "Inter 400",
+    "Inter 500",
+    "Inter 600",
+    "JetBrains Mono 400",
+    "JetBrains Mono 500",
+    "JetBrains Mono 600"
+  ]
+}

@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FusionMind, direction D: Ticket (design mockup)</title>
+<style>
+/*@fonts*/
+/* tokens:begin */
+:root {
+  /* the poster: one saturated field, ink only (no grey sits on the yellow) */
+  --field: #FFD234;
+  --ink: #000000;
+  /* the sheet under the chart: paper by day, a deeper blue by night */
+  --sheet: #FFFCF2;
+  --sheet-ink: #000000;
+  --sheet-ink-2: #4A4535;
+  --sheet-a: #000000;
+  --sheet-b: #1D3FC4;
+  /* the printed ticket: paper in both themes */
+  --paper: #FFFCF2;
+  --paper-ink: #000000;
+  --paper-ink-2: #4A4535;
+  --perf: #B9B2A0;
+  --stamp: #C8211B;
+  --paper-b: #1D3FC4;
+  --hi: #FFD234;
+  --pill: #000000;
+  --on-pill: #FFD234;
+  --pill-fill: #FFD234;
+  --shadow: #0000002E;
+  --shadow-soft: #0000001F;
+  --focus: #000000;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+  --f12: 12px; --f14: 14px; --f16: 16px; --f18: 18px; --f20: 20px; --f24: 24px; --f28: 28px; --f40: 40px; --f56: 56px;
+  --font: "Archivo", "Arial Narrow", Arial, sans-serif;
+  --target: 44px;
+  --cap: 28px;
+  --wrap: 1280px;
+  --side: 400px;
+  --ticket-w: 440px;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --field: #12204A;
+  --ink: #FFF6DC;
+  --sheet: #0A1330;
+  --sheet-ink: #FFF6DC;
+  --sheet-ink-2: #C5CCE0;
+  --sheet-a: #FFD234;
+  --sheet-b: #9DB8FF;
+  --paper: #F6F0E1;
+  --paper-ink: #000000;
+  --paper-ink-2: #4A4535;
+  --perf: #A79F8A;
+  --stamp: #C8211B;
+  --paper-b: #1D3FC4;
+  --hi: #FFD234;
+  --pill: #FFD234;
+  --on-pill: #000000;
+  --pill-fill: #000000;
+  --shadow: #00000059;
+  --shadow-soft: #00000040;
+  --focus: #FFD234;
+  color-scheme: dark;
+}
+/* tokens:end */
+
+/* type roles: one step up on a large screen */
+:root {
+  --t-sm: var(--f14); --t-ui: var(--f16); --t-body: var(--f18); --t-lede: var(--f20);
+  --t-find: var(--f24); --t-num: var(--f24); --t-h2: var(--f20); --t-tick: var(--f24);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+  background: var(--field); color: var(--ink); font-family: var(--font); font-size: var(--t-body); line-height: 1.5; font-variant-numeric: tabular-nums;
+}
+main { flex: 1 0 auto; display: grid; min-width: 0; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+p, h1, h2, ul, figure, table { margin: 0; }
+h1, h2, .finding { text-wrap: balance; }
+p, li, figcaption, caption { text-wrap: pretty; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip {
+  position: absolute; left: var(--s4); top: var(--s4); z-index: 3; display: inline-flex; align-items: center;
+  min-height: var(--target); padding: 0 var(--s4); background: var(--ink); color: var(--field); border-radius: 999px; text-decoration: none; transform: translateY(-200%);
+}
+.skip:focus { transform: none; }
+
+.wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding-inline: var(--s7); }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5); padding-block: var(--s3); }
+.mark { margin-right: auto; font-size: var(--f20); font-weight: 800; letter-spacing: -0.01em; }
+.nav { display: flex; flex-wrap: wrap; gap: 0 var(--s1); }
+.nav a { display: inline-flex; align-items: center; min-height: var(--target); padding: 0 var(--s3); color: var(--ink); text-decoration: none; font-size: var(--t-ui); font-weight: 500; border-radius: 999px; }
+.nav a:hover { text-decoration: underline; text-underline-offset: 6px; }
+.nav a[aria-current="page"] { background: var(--ink); color: var(--field); }
+/* theme: two named pills; the one that is on is filled */
+.theme { display: inline-flex; border-radius: 999px; box-shadow: inset 0 0 0 2px var(--ink); }
+.theme button {
+  min-width: 64px; min-height: var(--target); padding: 0 var(--s4); background: transparent; color: var(--ink);
+  border: 0; border-radius: 999px; font: 600 var(--t-ui)/1 var(--font); cursor: pointer;
+}
+.theme button[aria-pressed="true"] { background: var(--ink); color: var(--field); }
+
+/* the poster */
+h1 { font-size: var(--f56); line-height: 1.02; font-weight: 800; letter-spacing: -0.02em; max-width: 13em; }
+.ov { display: grid; grid-template-columns: minmax(0, 1fr) var(--ticket-w); gap: var(--s6) var(--s7); padding-block: var(--s5) var(--s6); align-items: start; }
+.intro { min-width: 0; }
+.ov .lede { font-size: var(--t-lede); margin-top: var(--s4); max-width: 34em; }
+.ov .honest { font-size: var(--t-ui); margin-top: var(--s2); }
+.ov .go { margin-top: var(--s5); }
+.loop { grid-column: 1 / -1; min-width: 0; }
+.loop h2 { font-size: var(--t-h2); font-weight: 800; }
+.loopbox { margin-top: var(--s2); }
+.loopbox svg { display: block; overflow: visible; }
+
+/* pill buttons */
+.pill {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 56px; padding: 0 var(--s6);
+  background: var(--pill); color: var(--on-pill); border: 0; border-radius: 999px; overflow: hidden; isolation: isolate;
+  font: 700 var(--t-body)/1.2 var(--font); text-decoration: none; cursor: pointer; -webkit-user-select: none; user-select: none;
+}
+.pill[data-hold] { touch-action: none; }
+/* hold progress: a bar along the bottom edge, in a colour that contrasts with the pill */
+.pill::before { content: ""; position: absolute; left: var(--s5); right: var(--s5); bottom: var(--s1); height: 4px; border-radius: 2px; z-index: -1; background: var(--pill-fill); transform: scaleX(var(--p, 0)); transform-origin: left center; }
+.pill-quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); padding: 0 var(--s5); }
+.pill:active { transform: translateY(2px); }
+.pill[data-done]::before { transform: scaleX(1); }
+
+/* tickets: paper with a perforated stub and a soft real shadow */
+.ticket {
+  position: relative; display: grid; grid-template-rows: 1fr auto; min-width: 0; background: var(--paper); color: var(--paper-ink); border-radius: 8px;
+  box-shadow: 0 2px 4px var(--shadow), 0 16px 32px var(--shadow-soft);
+}
+.t-main { display: flex; flex-direction: column; min-width: 0; padding: var(--s5) var(--s5) var(--s4); }
+.t-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); }
+.t-head h2 { font-size: var(--t-tick); font-weight: 800; line-height: 1.2; }
+.t-rows { list-style: none; padding: 0; margin-top: var(--s3); border-top: 2px solid var(--paper-ink); }
+.t-rows li { display: flex; justify-content: space-between; gap: var(--s4); padding: var(--s2) 0; border-bottom: 1px solid var(--perf); font-size: var(--t-ui); }
+.t-rows .v { font-weight: 700; font-stretch: 87.5%; }
+.t-stub { position: relative; padding: var(--s4) var(--s5) var(--s5); border-top: 2px dashed var(--perf); font-stretch: 87.5%; }
+.t-stub::before, .t-stub::after { content: ""; position: absolute; top: -12px; width: 12px; height: 24px; background: var(--field); }
+.t-stub::before { left: 0; border-radius: 0 12px 12px 0; }
+.t-stub::after { right: 0; border-radius: 12px 0 0 12px; }
+.t-line { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); }
+.t-line .k { font-size: var(--t-ui); }
+.t-line .big { font-size: var(--f20); font-weight: 800; line-height: 1.25; }
+.stamp {
+  flex: none; margin-right: var(--s1); transform: rotate(-8deg);
+  padding: 0 var(--s2); border: 3px solid var(--stamp); border-radius: 4px; color: var(--stamp);
+  font: 800 var(--f20)/1.4 var(--font); letter-spacing: 0.1em;
+}
+.scores { flex: 1 1 auto; width: 100%; border-collapse: collapse; margin-top: var(--s3); font-size: var(--t-ui); }
+.scores th, .scores td { padding: var(--s2) 0 var(--s2) var(--s3); text-align: right; font-weight: 400; }
+.scores th:first-child, .scores td:first-child { padding-left: 0; text-align: left; }
+/* the head row keeps its height; spare paper goes to the three score rows */
+.scores thead tr { height: 1px; }
+.scores thead th, .scores thead td { vertical-align: bottom; font-size: var(--t-sm); font-stretch: 87.5%; border-bottom: 2px solid var(--paper-ink); }
+.scores thead th { font-weight: 600; line-height: 1.3; padding-right: var(--s2); }
+.scores thead td { color: var(--paper-ink-2); }
+.scores tbody th { font-weight: 600; }
+.scores tbody td { font-size: var(--t-num); font-weight: 700; font-stretch: 87.5%; }
+.scores tbody tr + tr > * { border-top: 1px solid var(--perf); }
+.gloss { font-size: var(--t-sm); font-weight: 400; color: var(--paper-ink-2); }
+.ln { display: block; white-space: nowrap; }
+.tkey { display: block; width: 28px; height: 4px; margin: 0 0 var(--s1) auto; }
+.tkey line { stroke-width: 3; }
+.tkey-a line { stroke: var(--paper-ink); }
+.tkey-b line { stroke: var(--paper-b); stroke-dasharray: 6 4; }
+/* the lower value in a row: highlighter and a pen ring, so it never rests on colour alone */
+[data-metric] { display: inline-block; padding: 0 var(--s2); border-radius: 999px; }
+.scores td.lower [data-metric] { background: var(--hi); box-shadow: 0 0 0 2px var(--paper-ink); }
+.ep .note { margin-top: var(--s1); font-size: var(--t-sm); color: var(--paper-ink-2); }
+
+/* simulation */
+.sim { display: grid; grid-template-columns: minmax(0, 1fr) var(--side); gap: var(--s5) var(--s7); align-items: start; padding-block: var(--s5) var(--s6); }
+.sim h1 { font-size: var(--f40); }
+.head { grid-column: 1 / -1; min-width: 0; }
+.finding { margin-top: var(--s2); font-size: var(--t-find); line-height: 1.3; font-weight: 600; max-width: 40em; }
+.caveat { margin-top: var(--s1); font-size: var(--t-body); }
+.caveat .tag { margin-right: var(--s2); vertical-align: 2px; }
+.tag {
+  display: inline-flex; align-items: center; padding: 0 var(--s2); border: 2px solid currentColor; border-radius: 999px;
+  font: 800 var(--f12)/1.5 var(--font); letter-spacing: 0.08em;
+}
+/* the gutter keeps a 44 px slider handle inside its own column */
+.bench { min-width: 0; margin-inline: calc(-1 * var(--s2)); padding-inline: var(--s2); }
+.side { display: grid; gap: var(--s4); min-width: 0; }
+/* data lives on a sheet, the claims stay on the field */
+.sheet { min-width: 0; padding: var(--s4); background: var(--sheet); color: var(--sheet-ink); border-radius: 8px; }
+.keys { position: relative; display: flex; flex-wrap: wrap; align-items: start; gap: var(--s2) var(--s5); }
+.keys .mock-tag { margin-left: auto; }
+.picker { display: grid; gap: var(--s1); min-width: 0; }
+.picker label { display: flex; align-items: center; gap: var(--s2); font-size: var(--t-sm); font-weight: 600; white-space: nowrap; }
+.lkey { width: 28px; height: 4px; flex: none; }
+.lkey line { stroke-width: 3; }
+.lkey-a line { stroke: var(--sheet-a); }
+.lkey-b line { stroke: var(--sheet-b); stroke-dasharray: 6 4; }
+.sel { position: relative; min-width: 0; }
+.sel select {
+  -webkit-appearance: none; appearance: none; max-width: 100%; min-height: var(--target); padding: 0 var(--s7) 0 var(--s4); margin: 0;
+  background: transparent; color: var(--sheet-ink); border: 2px solid var(--sheet-ink); border-radius: 999px; font: 600 var(--t-ui)/1.2 var(--font); cursor: pointer;
+}
+.sel::after {
+  content: ""; position: absolute; right: var(--s4); top: 50%; width: 8px; height: 8px; pointer-events: none;
+  border-right: 2px solid var(--sheet-ink); border-bottom: 2px solid var(--sheet-ink); transform: translateY(-75%) rotate(45deg);
+}
+.sel select option { background: var(--paper); color: var(--paper-ink); }
+.chart { margin-top: var(--s2); }
+.chart svg { display: block; overflow: visible; }
+.sliders { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s4) var(--s5); margin: var(--s4) calc(-1 * var(--s2)) 0; padding-inline: var(--s2); }
+.sl { display: grid; min-width: 0; margin-inline: calc(-1 * var(--s2)); padding-inline: var(--s2); }
+.sl label { font-size: var(--t-sm); font-weight: 600; }
+.sl output { font-size: var(--t-num); font-weight: 800; line-height: 1.2; font-stretch: 87.5%; }
+/* a 44 px handle with a 28 px ink cap; the 4 px track runs between the cap's two end positions */
+input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: calc(100% + 2 * var(--s2)); height: var(--target); margin: 0 calc(-1 * var(--s2)); border-radius: 999px; cursor: pointer;
+  background: linear-gradient(var(--ink), var(--ink)) no-repeat center / calc(100% - var(--target)) 4px;
+}
+input[type="range"]::-webkit-slider-runnable-track { height: var(--target); background: transparent; }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; box-sizing: border-box; width: var(--target); height: var(--target);
+  border: calc((var(--target) - var(--cap)) / 2) solid transparent; border-radius: 50%; background: var(--ink) padding-box;
+}
+input[type="range"]::-moz-range-track { height: var(--target); background: transparent; }
+input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box; width: var(--target); height: var(--target);
+  border: calc((var(--target) - var(--cap)) / 2) solid transparent; border-radius: 50%; background: var(--ink) padding-box;
+}
+.runrow { min-width: 0; }
+.run-btns { display: flex; gap: var(--s3); }
+.run-btns [data-run] { flex: 1 1 auto; padding: 0 var(--s4); }
+.hint { min-height: 24px; margin-top: var(--s2); font-size: var(--t-ui); line-height: 1.5; }
+
+/* the chart, drawn on the sheet */
+.ch-axis { stroke: var(--sheet-ink); stroke-width: 1.5; }
+.ch-tick { font: 500 var(--t-sm) var(--font); fill: var(--sheet-ink); }
+.ch-label { font: 500 var(--t-sm) var(--font); fill: var(--sheet-ink-2); }
+.ch-cap { font: 700 var(--t-sm) var(--font); fill: var(--sheet-ink); }
+.ch-mark { stroke: var(--sheet-ink-2); stroke-width: 1; stroke-dasharray: 2 4; }
+.ch-mark-label, .an-text { font: 600 var(--t-ui) var(--font); fill: var(--sheet-ink); paint-order: stroke; stroke: var(--sheet); stroke-width: 4px; stroke-linejoin: round; }
+.ch-line { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.s-sp { stroke: var(--sheet-ink-2); stroke-width: 1.5; stroke-dasharray: 1 5; }
+.s-a { stroke: var(--sheet-a); stroke-width: 3; }
+.s-b { stroke: var(--sheet-b); stroke-width: 3; stroke-dasharray: 10 6; }
+.ch-end { font: 700 var(--t-ui) var(--font); }
+.ch-end.s-a { fill: var(--sheet-a); stroke: none; }
+.ch-end.s-b { fill: var(--sheet-b); stroke: none; }
+.ch-end.s-sp { fill: var(--sheet-ink-2); stroke: none; font-weight: 500; }
+.ch-exit.x-a { fill: var(--sheet-a); }
+.ch-exit.x-b { fill: var(--sheet-b); }
+.an-line { stroke: var(--sheet-ink); stroke-width: 1.5; fill: none; }
+.an-dot { fill: var(--sheet-ink); }
+/* the loop, drawn in ink on the field */
+.lp-block { fill: var(--field); stroke: var(--ink); stroke-width: 2.5; }
+.lp-title { font: 800 var(--t-body) var(--font); fill: var(--ink); }
+.lp-sub { font: 500 var(--t-sm) var(--font); fill: var(--ink); }
+.lp-wire { stroke: var(--ink); stroke-width: 2; }
+.lp-head { fill: var(--ink); }
+.lp-sum { fill: var(--field); stroke: var(--ink); stroke-width: 2; }
+.lp-sumx { stroke: var(--ink); stroke-width: 1.5; }
+.lp-sign { font: 700 var(--t-ui) var(--font); fill: var(--ink); }
+.lp-sig { font: 600 var(--t-ui) var(--font); fill: var(--ink); }
+.lp-fb { font-weight: 500; }
+.lp-dot { fill: var(--ink); }
+.lp-leader { stroke: var(--ink); stroke-width: 1; }
+.lp-note { font: 600 var(--t-ui) var(--font); fill: var(--ink); }
+
+/* colophon: registered title, subtitle and status, together on every screen */
+.colophon { border-top: 2px solid var(--ink); }
+.colophon .wrap { padding-block: var(--s4); font-size: var(--t-sm); line-height: 1.5; }
+.colophon .reg { font-weight: 700; }
+.status-row { overflow: hidden; }
+.status { display: flex; flex-wrap: wrap; list-style: none; padding: 0; margin: 0 0 0 calc(-1 * var(--s5)); }
+.status li { padding-left: var(--s5); background: linear-gradient(var(--ink), var(--ink)) no-repeat var(--s3) center / 1px 1em; }
+.pending { white-space: nowrap; border-bottom: 2px dotted currentColor; }
+
+/* stubs */
+.stub { padding-block: var(--s6) var(--s7); }
+.stub p { margin-top: var(--s4); font-size: var(--t-lede); max-width: 34em; }
+
+/* motion answers a press only: print, then stamp */
+@keyframes print-down { from { transform: translateY(-24px); clip-path: inset(0 0 100% 0); } to { transform: none; clip-path: inset(0 0 0 0); } }
+@keyframes print-up { from { transform: translateY(24px); clip-path: inset(100% 0 0 0); } to { transform: none; clip-path: inset(0 0 0 0); } }
+@keyframes stamp { 0% { opacity: 0; transform: rotate(-8deg) scale(1.6); } 100% { opacity: 1; transform: rotate(-8deg) scale(1); } }
+/* backwards, not both: once printed the ticket keeps no clip, so its shadow returns */
+.ticket.printing { animation: print-down 300ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.ticket.printing .stamp { animation: stamp 180ms 300ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@media (max-width: 1199px) {
+  .ov { grid-template-columns: minmax(0, 1fr) 380px; }
+  .sim { grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s5) var(--s6); }
+  .keys { align-items: center; }
+  .picker { display: flex; align-items: center; gap: var(--s2); }
+  .sliders { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 899px) {
+  .wrap { padding-inline: var(--s5); }
+  .ov, .sim { grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: var(--f40); }
+  .sim h1 { font-size: var(--f28); }
+  .finding { font-size: var(--f20); }
+  .sliders { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 599px) {
+  .wrap { padding-inline: var(--s4); }
+  .top { gap: var(--s1) var(--s3); }
+  .nav { order: 3; width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .nav a { font-stretch: 87.5%; }
+  .ov { padding-block-start: var(--s4); }
+  .ov .lede { font-size: var(--f18); }
+  .pill { width: 100%; }
+  .run-btns .pill { font-size: var(--f16); }
+  .run-btns .pill-quiet { width: auto; flex: none; }
+  .sheet { padding: var(--s3); }
+  .keys { align-items: start; }
+  .keys .mock-tag { position: absolute; right: 0; top: 0; }
+  .picker { display: grid; gap: var(--s1); }
+  .sliders { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+  .sl { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .sl input { grid-column: 1 / -1; }
+  .sl output { font-size: var(--f20); }
+  .t-main, .t-stub { padding-left: var(--s4); padding-right: var(--s4); }
+  .status { display: block; margin-left: 0; }
+  .status li { padding-left: 0; background: none; }
+  .colophon .reg { font-size: var(--f12); font-stretch: 75%; }
+}
+
+/* a desktop window holds each screen whole: the loop and the chart take the height that is left */
+@media (min-width: 1200px) and (min-height: 700px) {
+  .ov { grid-template-rows: auto 1fr; padding-block: var(--s4) var(--s5); }
+  .loop { position: relative; display: flex; flex-direction: column; align-self: stretch; }
+  .loop figcaption { position: absolute; left: 0; top: 0; z-index: 1; }
+  .loopbox { position: relative; flex: 1 1 0; min-height: 200px; margin-top: 0; }
+  .loopbox svg { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
+
+  /* top band: what happened (finding, chart, ticket). bottom band: what to do (stress, then run) */
+  .sim { grid-template-rows: auto 1fr auto; gap: var(--s4) var(--s7); align-items: stretch; padding-block: var(--s4) var(--s5); }
+  .bench, .side { display: contents; }
+  .head { grid-row: 1; }
+  .sheet { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; }
+  .chart { position: relative; flex: 1 1 0; min-height: 200px; }
+  .chart svg { position: absolute; left: 0; top: 0; }
+  .sliders { grid-column: 1; grid-row: 3; margin-top: 0; }
+  .ep { grid-column: 2; grid-row: 2; }
+  .runrow { grid-column: 2; grid-row: 3; }
+  /* the ticket sits above the button here, so it prints upwards */
+  .ticket.printing { animation-name: print-up; }
+}
+@media (min-width: 1200px) and (min-height: 700px) and (max-height: 820px) {
+  .top { padding-block: var(--s2); }
+  .ov { gap: var(--s4) var(--s7); padding-block: var(--s2) var(--s4); }
+  .sim { gap: var(--s3) var(--s7); padding-block: var(--s2) var(--s3); }
+  .head { grid-column: 1; }
+  .ep { grid-row: 1 / 3; }
+  .sheet { padding: var(--s3) var(--s4); }
+  .colophon .wrap { padding-block: var(--s3); }
+}
+@media (min-width: 1800px) and (min-height: 1000px) {
+  :root {
+    --t-sm: var(--f16); --t-ui: var(--f18); --t-body: var(--f20); --t-lede: var(--f24);
+    --t-find: var(--f28); --t-num: var(--f28); --t-h2: var(--f24); --t-tick: var(--f28);
+    --wrap: 1600px; --side: 448px; --ticket-w: 496px;
+  }
+  .top { padding-block: var(--s4); }
+  .ov { gap: var(--s7) var(--s8); padding-block: var(--s5) var(--s6); }
+  .sim { gap: var(--s5) var(--s8); padding-block: var(--s5) var(--s6); }
+  .sim h1 { font-size: var(--f56); }
+  .sheet { padding: var(--s5); }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top">
+  <p class="mark">FusionMind</p>
+  <nav class="nav" aria-label="Screens">
+    <a href="#overview" data-nav="overview">Overview</a>
+    <a href="#simulation" data-nav="simulation">Simulation</a>
+    <a href="#results" data-nav="results">Results + Tamper check</a>
+    <a href="#method" data-nav="method">Method</a>
+  </nav>
+  <div class="theme" role="group" aria-label="Theme">
+    <button type="button" data-set-theme="light" aria-pressed="true">Light</button>
+    <button type="button" data-set-theme="dark" aria-pressed="false">Dark</button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- Overview -->
+  <section class="wrap ov" data-screen-panel="overview" aria-labelledby="ov-title">
+    <div class="intro">
+      <h1 id="ov-title" data-screen-title>Can automatic controller tuning be trusted?</h1>
+      <p class="lede">We compare four ways to tune one controller on an abstract plant.</p>
+      <p class="honest">No plasma or engine is simulated. Every number on these screens is MOCK.</p>
+      <p class="go"><a class="pill" href="#simulation" data-nav="simulation">Try to break the controller</a></p>
+    </div>
+    <article class="ticket st" data-gates aria-labelledby="st-title">
+      <div class="t-main">
+        <div class="t-head"><h2 id="st-title">Where it stands</h2></div>
+        <ul class="t-rows">
+          <li><span>Core</span><span class="v">merged</span></li>
+          <li><span>Protocol freeze (<span data-nonum>G2</span>)</span><span class="v">pending</span></li>
+          <li><span>Gains freeze (<span data-nonum>G2b</span>)</span><span class="v">pending</span></li>
+        </ul>
+      </div>
+      <div class="t-stub">
+        <p class="t-line"><span class="k">Held-out evaluation</span><span class="big">not run</span></p>
+      </div>
+    </article>
+    <figure class="loop">
+      <figcaption><h2>The loop under test</h2></figcaption>
+      <div class="loopbox"><svg data-loop></svg></div>
+    </figure>
+  </section>
+
+  <!-- Simulation -->
+  <section class="wrap sim" data-screen-panel="simulation" aria-labelledby="sim-title" hidden>
+    <div class="head" data-mock>
+      <h1 id="sim-title" data-screen-title>Break the controller</h1>
+      <p class="finding" data-finding aria-live="polite"></p>
+      <p class="caveat"><span class="tag mock-tag">MOCK</span> One episode proves nothing. The held-out test decides.</p>
+    </div>
+    <div class="bench" data-mock>
+      <figure class="sheet">
+        <div class="keys">
+          <div class="picker">
+            <label for="c-a"><svg class="lkey lkey-a" viewBox="0 0 28 4" aria-hidden="true"><line x1="0" y1="2" x2="28" y2="2"/></svg><span class="sr-only">Controller, </span>Solid line</label>
+            <div class="sel"><select id="c-a" data-ctrl="a">
+              <option value="legacy">Legacy FFP</option><option value="yours">Your gains</option>
+              <option value="grid">Grid search (dev, in-sample)</option><option value="cem">CEM (dev, in-sample)</option>
+            </select></div>
+          </div>
+          <div class="picker">
+            <label for="c-b"><svg class="lkey lkey-b" viewBox="0 0 28 4" aria-hidden="true"><line x1="0" y1="2" x2="28" y2="2"/></svg><span class="sr-only">Controller, </span>Dashed line</label>
+            <div class="sel"><select id="c-b" data-ctrl="b">
+              <option value="legacy">Legacy FFP</option><option value="yours">Your gains</option>
+              <option value="grid">Grid search (dev, in-sample)</option><option value="cem">CEM (dev, in-sample)</option>
+            </select></div>
+          </div>
+          <span class="tag mock-tag">MOCK</span>
+        </div>
+        <div class="chart"><svg data-chart="response"></svg></div>
+      </figure>
+      <div class="sliders" role="group" aria-label="Stress settings">
+        <div class="sl"><label for="p-delay">Delay</label><output for="p-delay" data-out="delay"></output><input id="p-delay" type="range" data-param="delay"></div>
+        <div class="sl"><label for="p-mismatch">Gain mismatch</label><output for="p-mismatch" data-out="mismatch"></output><input id="p-mismatch" type="range" data-param="mismatch"></div>
+        <div class="sl"><label for="p-dist">Disturbance</label><output for="p-dist" data-out="disturbance"></output><input id="p-dist" type="range" data-param="disturbance"></div>
+        <div class="sl"><label for="p-noise">Sensor noise</label><output for="p-noise" data-out="noise"></output><input id="p-noise" type="range" data-param="noise"></div>
+        <div class="sl"><label for="p-limit">Actuator limit</label><output for="p-limit" data-out="limit"></output><input id="p-limit" type="range" data-param="limit"></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="runrow">
+        <div class="run-btns">
+          <button class="pill" type="button" data-run data-hold="600">Hold to run a new episode</button>
+          <button class="pill pill-quiet" type="button" data-reset>Reset</button>
+        </div>
+        <p class="hint" data-hint aria-live="polite"></p>
+      </div>
+      <article class="ticket ep" data-ticket data-mock aria-labelledby="ep-title">
+        <div class="t-main">
+          <div class="t-head"><h2 id="ep-title">Episode <span data-episode></span></h2><span class="stamp mock-tag">MOCK</span></div>
+          <table class="scores">
+            <caption class="sr-only">Scores on this episode, lower is better</caption>
+            <thead><tr><td>lower is better</td>
+              <th scope="col"><svg class="tkey tkey-a" viewBox="0 0 28 4" aria-hidden="true"><line x1="0" y1="2" x2="28" y2="2"/></svg><span data-lines="a"></span></th>
+              <th scope="col"><svg class="tkey tkey-b" viewBox="0 0 28 4" aria-hidden="true"><line x1="0" y1="2" x2="28" y2="2"/></svg><span data-lines="b"></span></th></tr></thead>
+            <tbody>
+              <tr><th scope="row">IAE <span class="gloss">total error</span></th><td data-cell="iae-a"><span data-scramble data-metric="iae-a"></span><span class="sr-only" data-low hidden> (lower)</span></td><td data-cell="iae-b"><span data-scramble data-metric="iae-b"></span><span class="sr-only" data-low hidden> (lower)</span></td></tr>
+              <tr><th scope="row">Overshoot</th><td data-cell="os-a"><span data-scramble data-metric="os-a"></span><span class="sr-only" data-low hidden> (lower)</span></td><td data-cell="os-b"><span data-scramble data-metric="os-b"></span><span class="sr-only" data-low hidden> (lower)</span></td></tr>
+              <tr><th scope="row">Saturated steps</th><td data-cell="sat-a"><span data-scramble data-metric="sat-a"></span><span class="sr-only" data-low hidden> (lower)</span></td><td data-cell="sat-b"><span data-scramble data-metric="sat-b"></span><span class="sr-only" data-low hidden> (lower)</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="t-stub">
+          <p class="t-line"><span class="k">Inputs</span><span class="big" data-hash></span></p>
+          <p class="note">Identical inputs for both: same plant, setpoint, disturbance and noise draw.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- stubs -->
+  <section class="wrap stub" data-screen-panel="results" aria-labelledby="res-title" hidden>
+    <h1 id="res-title" data-screen-title>Results + Tamper check</h1>
+    <p>Nothing to show until the held-out run passes verification.</p>
+  </section>
+  <section class="wrap stub" data-screen-panel="method" aria-labelledby="met-title" hidden>
+    <h1 id="met-title" data-screen-title>Method</h1>
+    <p>Plant, protocol, metrics and sources on one page. Not built in this mockup.</p>
+  </section>
+</main>
+
+<footer class="colophon">
+  <div class="wrap">
+    <p class="reg"><!--@title--></p>
+    <p><!--@subtitle--></p>
+    <div class="status-row"><ul class="status" aria-label="Project status"><!--@status--></ul></div>
+  </div>
+</footer>
+
+<!--@engine-->
+<script>
+(function () {
+  "use strict";
+  var FM = window.FM, CTRL = FM.CTRL;
+  /* staged: sliders and pickers set up the next run; only a run redraws, rewrites the finding and prints */
+  FM.staged = true;
+  var FIT = window.matchMedia("(min-width: 1200px) and (min-height: 700px)");
+  var BIG = window.matchMedia("(min-width: 1800px) and (min-height: 1000px)");
+  function q(s) { return document.querySelector(s); }
+  function visible(node) { return node && !node.closest("[hidden]"); }
+
+  function drawLoop() {
+    var svg = q("[data-loop]");
+    if (!visible(svg)) return;
+    var box = svg.parentNode, w = FM.boxWidth(box), wide = w >= 760, big = BIG.matches;
+    FM.loop(svg, {
+      width: w, wideMin: 760, sum: true, maxBox: big ? 260 : 200, lin: big ? 120 : 96, boxH: 72,
+      fitH: FIT.matches ? box.clientHeight : 0, maxExtra: big ? 200 : 144,
+      names: { ctrl: "Controller", ctrlSub: "PID or legacy law", act: "Actuator", actSub: "limit + delay", plant: "Plant", plantSub: "first-order lag" },
+      sig: wide ? { r: "setpoint r", u: "command u", y: "output y", d: "d", n: "n", fb: "measured y + n" }
+                : { r: "setpoint r", u: "command u", y: "output y", d: "disturbance d", n: "noise n", fb: "measured y + n", fbShort: "fed back: y + noise n" },
+      notes: wide ? [{ at: "ctrl", text: "the part being tuned" }, { at: "dist", text: "a sudden push" }, { at: "noise", text: "a noisy sensor" }] : null,
+      ariaLabel: "The loop under test: the setpoint r enters a summing junction, then the controller, the actuator with limit and delay, and the plant with disturbance d. The output y, plus sensor noise n, is fed back and subtracted."
+    });
+  }
+
+  function annotate(svg, r, x, y, text, dx, dy, anchor) {
+    var px = r.X(x), py = r.Y(y);
+    /* flip to the left of the dot when the label would run past the chart's right edge */
+    if (!anchor && px + dx + text.length * 9 > r.W) { dx = -dx; anchor = "end"; }
+    /* the label stays inside the plot, below the axis title */
+    var tx = px + dx, ty = Math.max(r.m.t + 16, py + dy);
+    FM.el("circle", { cx: px, cy: py, r: 4, "class": "an-dot" }, svg);
+    FM.el("path", { d: "M" + px + " " + py + " L" + tx + " " + (ty + 6), "class": "an-line" }, svg);
+    FM.text(svg, tx, ty, text, "an-text", anchor || "start");
+  }
+
+  function drawChart() {
+    var svg = q('[data-chart="response"]');
+    if (!visible(svg) || !FM.last) return;
+    var L = FM.last, st = L.p, box = svg.parentNode, w = FM.boxWidth(box), small = w < 640, big = BIG.matches;
+    var h = FIT.matches ? Math.max(200, box.clientHeight) : Math.round(Math.max(280, Math.min(360, w * (small ? 0.8 : 0.46))));
+    var o = FM.offInfo(L);
+    var r = FM.plot(svg, {
+      width: w, height: h, margin: { t: 28, r: small ? 12 : (big ? 192 : 168), b: small ? 68 : 52, l: big ? 48 : 40 },
+      xmax: 79, ymin: -0.25, ymax: 1.75, grid: "axes", yTicks: 4, xTicks: small ? 4 : 8,
+      xLabel: small ? "" : "time (step)", yLabel: "output y, dimensionless", yLabelY: 14, endLineH: big ? 22 : 18,
+      series: [
+        { data: L.a.sp, cls: "s-sp", lines: small ? null : ["setpoint"] },
+        { data: L.a.y, cls: "s-a", lines: small ? null : CTRL[st.a].lines },
+        { data: L.b.y, cls: "s-b", lines: small ? null : CTRL[st.b].lines }
+      ],
+      endLabels: !small,
+      marks: [{ x: L.distAt, label: small ? "disturbance" : "", cls: "ch-mark" }],
+      ariaLabel: "Chart, MOCK data: output over 80 steps for " + CTRL[st.a].name + " (solid) and " + CTRL[st.b].name + " (dashed), with the setpoint (dotted)." + (o ? " " + FM.offText(L, o) : "")
+    });
+    if (small) FM.text(svg, r.m.l + r.pw, r.m.t + r.ph + 42, "time (step)", "ch-label", "end");
+    /* what this drawing is: the last run, even after the settings have moved on */
+    FM.text(svg, small ? 0 : r.m.l, r.H - 6, "Episode " + st.episode + ", as it ran." + (FM.armed ? " Settings changed since." : ""), "ch-cap", "start");
+    if (small) return;
+    /* no overshoot label on a line that left the chart: its exit triangle says more */
+    var top = L.a.overshoot >= L.b.overshoot ? L.a : L.b;
+    if (top.overshoot > 0.5 && FM.exitAt(top.y) < 0) {
+      var near = r.X(L.distAt) - r.X(top.peakIdx) < 150;
+      annotate(svg, r, top.peakIdx, top.peak, "overshoot", near ? -24 : 24, -22, near ? "end" : null);
+    }
+    var ya = Math.max(FM.YMIN, Math.min(FM.YMAX, L.a.y[L.distAt]));
+    annotate(svg, r, L.distAt, ya, "disturbance hits", 16, -30);
+  }
+
+  function scores(L) {
+    ["a", "b"].forEach(function (k) {
+      var r = L[k];
+      FM.setNum(q('[data-metric="iae-' + k + '"]'), FM.fmt(r.iae, 2));
+      FM.setNum(q('[data-metric="os-' + k + '"]'), FM.fmt(r.overshoot, 1) + "%");
+      FM.setNum(q('[data-metric="sat-' + k + '"]'), r.sat + " of 80");
+    });
+    /* lower value per row: a highlighter mark with a pen ring, and a hidden "lower" */
+    var won = { a: 0, b: 0 }, tied = 0;
+    [["iae", "iae", 0.005], ["os", "overshoot", 0.05], ["sat", "sat", 0.5]].forEach(function (m) {
+      var d = L.a[m[1]] - L.b[m[1]], low = !isFinite(d) || Math.abs(d) < m[2] ? "" : d < 0 ? "a" : "b";
+      if (low) won[low]++; else tied++;
+      ["a", "b"].forEach(function (k) {
+        var cell = q('[data-cell="' + m[0] + "-" + k + '"]');
+        cell.classList.toggle("lower", low === k);
+        cell.querySelector("[data-low]").hidden = low !== k;
+      });
+    });
+    q("[data-finding]").textContent = finding(L, won, tied);
+  }
+
+  /* one sentence from all three scores; a failure sentence when a line leaves the chart.
+     It always opens with "In this mock episode", so the claim cannot be quoted without it. */
+  function finding(L, won, tied) {
+    var o = FM.offInfo(L), pre = "In this mock episode, ";
+    if (o) return o.both ? pre + "both lost control." : pre + o.name + " lost control at step " + o.step + ".";
+    if (won.a && won.b) return pre + "the scores disagree. Check each row.";
+    if (!won.a && !won.b) return pre + "both scored the same.";
+    var name = CTRL[L.p[won.a ? "a" : "b"]].name;
+    return pre + name + (tied ? " never scored worse." : " scored lower on all three.");
+  }
+
+  function names() {
+    ["a", "b"].forEach(function (k) {
+      var host = q('[data-lines="' + k + '"]');
+      host.textContent = "";
+      CTRL[FM.last.p[k]].lines.forEach(function (line, i) {
+        var sp = document.createElement("span");
+        sp.className = "ln";
+        sp.textContent = (i ? " " : "") + line;
+        host.appendChild(sp);
+      });
+    });
+  }
+
+  function print() {
+    var t = q("[data-ticket]");
+    if (FM.reducedMotion()) return;
+    t.classList.remove("printing");
+    void t.offsetWidth;
+    t.classList.add("printing");
+  }
+
+  /* the run button says what a press does: a hold, or a plain click when motion is reduced */
+  var hold = q("[data-run][data-hold]"), hint = q("[data-hint]"), hintT = 0;
+  function runLabel() { hold.textContent = FM.reducedMotion() ? "Run a new episode" : "Hold to run a new episode"; }
+  runLabel();
+  FM.on("motion", runLabel);
+
+  /* the run row's one line of status: settings changed, printed, or keep holding */
+  function base() { return FM.armed ? "Settings changed. Run to see them." : ""; }
+  function setHint(msg, ms) {
+    clearTimeout(hintT);
+    if (hint.textContent !== msg) hint.textContent = msg;
+    if (ms) hintT = setTimeout(function () { var b = base(); if (hint.textContent !== b) hint.textContent = b; }, ms);
+  }
+  hold.addEventListener("pointerup", function () {
+    setTimeout(function () { if (hold.hasAttribute("data-short")) setHint("Hold until the bar fills, then let go.", 2400); }, 0);
+  });
+
+  /* redraw when the box a drawing lives in changes size (a new finding can add a line above the chart) */
+  var drawn = "", pending = 0;
+  function sizes() {
+    return ["[data-loop]", '[data-chart="response"]'].map(function (s) {
+      var b = q(s).parentNode;
+      return b.clientWidth + "x" + (FIT.matches ? b.clientHeight : 0);
+    }).join(" ");
+  }
+  function draw() { drawLoop(); drawChart(); drawn = sizes(); }
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function () {
+      if (pending || sizes() === drawn) return;
+      pending = requestAnimationFrame(function () { pending = 0; if (sizes() !== drawn) draw(); });
+    });
+    ro.observe(q("[data-loop]").parentNode);
+    ro.observe(q('[data-chart="response"]').parentNode);
+  }
+
+  FM.on("armed", function (on) {
+    if (on) setHint(base());
+    drawChart(); drawn = sizes();
+  });
+  FM.on("update", function (L) {
+    scores(L); names(); drawChart(); drawn = sizes();
+    if (L.reason === "run") { print(); setHint("New episode printed.", 2400); }
+    if (L.reason === "reset") setHint("");
+  });
+  FM.on("screen", draw);
+  FM.on("resize", draw);
+})();
+</script>
+</body>
+</html>

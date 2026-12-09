@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FusionMind, direction B: Bench instrument (design mockup)</title>
+<style>
+/*@fonts*/
+/* tokens:begin */
+:root {
+  --bench: #ABABA5;
+  --body: #D9D9D5;
+  --edge: #A3A4A0;
+  --key: #E6E6E2;
+  --key-down: #C9C9C4;
+  --bezel: #55575C;
+  --ink: #1C1D20;
+  --ink-2: #4A4C52;
+  --lcd: #C3CAB5;
+  --lcd-ink: #15180F;
+  --lcd-dim: #4A5040;
+  --lcd-grat: #A3AC95;
+  --ch-a: #15180F;
+  --ch-b: #1E3F9A;
+  --panel-a: #1C1D20;
+  --panel-b: #1E3F9A;
+  --run: #F05A0A;
+  --run-edge: #B54000;
+  --on-run: #1C1D20;
+  --focus: #1E3F9A;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+  --f12: 12px; --f14: 14px; --f16: 16px; --f18: 18px; --f20: 20px; --f24: 24px; --f28: 28px; --f40: 40px; --f56: 56px;
+  --sans: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --mono: "Martian Mono", Consolas, monospace;
+  --target: 44px;
+  --ctl: 384px;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bench: #1C1D20;
+  --body: #2B2C30;
+  --edge: #4A4C52;
+  --key: #36373C;
+  --key-down: #232428;
+  --bezel: #404247;
+  --ink: #E8E6E1;
+  --ink-2: #A7A9AE;
+  --lcd: #0F1110;
+  --lcd-ink: #E8E6E1;
+  --lcd-dim: #8E958F;
+  --lcd-grat: #2A302C;
+  --ch-a: #F2C744;
+  --ch-b: #56C2E6;
+  --panel-a: #F2C744;
+  --panel-b: #56C2E6;
+  --run: #FF6B1F;
+  --run-edge: #FF6B1F;
+  --on-run: #1C1D20;
+  --focus: #56C2E6;
+  color-scheme: dark;
+}
+/* tokens:end */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bench); color: var(--ink); font-family: var(--sans); font-size: var(--f16); line-height: 1.45; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+p, h1, h2, ul, figure, table { margin: 0; }
+h1, h2 { text-wrap: balance; }
+p, li, figcaption, caption { text-wrap: pretty; }
+[hidden] { display: none !important; }
+h1, h2 { font-weight: 600; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip {
+  position: absolute; left: var(--s4); top: var(--s4); z-index: 2; display: inline-flex; align-items: center;
+  min-height: var(--target); padding: 0 var(--s4); background: var(--ink); color: var(--body); text-decoration: none; transform: translateY(-200%);
+}
+.skip:focus { transform: none; }
+
+/* the instrument body sits on the bench: capped width, centred; on a desktop screen it is as tall as the window */
+.device {
+  width: min(1480px, calc(100% - 2 * var(--s4))); margin: var(--s4) auto; padding: var(--s4);
+  display: grid; grid-template-rows: auto 1fr auto; gap: var(--s4);
+  background: var(--body); border: 1px solid var(--edge); border-radius: 16px;
+}
+main { display: grid; min-width: 0; }
+
+/* keys: flat caps with a printed legend and a lamp */
+.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s4); }
+.brand { margin-right: auto; font-size: var(--f20); font-weight: 600; letter-spacing: 0.01em; }
+.modes { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.key {
+  display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--target); padding: 0 var(--s4);
+  background: var(--key); color: var(--ink); border: 1px solid var(--edge); border-radius: 6px;
+  font: 500 var(--f16)/1.2 var(--sans); text-transform: lowercase; text-decoration: none; cursor: pointer;
+}
+.key:hover { border-color: var(--ink-2); }
+.key[aria-current="page"], .key[aria-pressed="true"] { background: var(--key-down); border-color: var(--ink-2); }
+.led { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink-2); }
+.key[aria-current="page"] .led, .key[aria-pressed="true"] .led { background: var(--ink); border-color: var(--ink); }
+/* theme: two keys, light and dark; the lamp of the one that is on is lit */
+.tools { display: flex; gap: var(--s2); padding-left: var(--s4); border-left: 1px solid var(--edge); }
+
+/* layout: screen on the left, controls on the right */
+.panel { display: grid; grid-template-columns: minmax(0, 1fr) var(--ctl); gap: var(--s4) var(--s5); align-items: start; }
+/* a thin gasket, so the screen reads as a window set into the panel without a heavy frame */
+.bezel { padding: var(--s1); background: var(--bezel); border-radius: 8px; }
+.lcd { background: var(--lcd); color: var(--lcd-ink); border-radius: 4px; padding: var(--s4) var(--s5); }
+.legend { font-size: var(--f14); font-weight: 500; color: var(--ink-2); text-transform: lowercase; letter-spacing: 0.02em; }
+.mock-tag {
+  display: inline-flex; align-items: center; padding: 0 var(--s2); border: 1px solid currentColor; border-radius: 3px;
+  font: 600 var(--f12)/1.6 var(--sans); letter-spacing: 0.08em; text-transform: uppercase;
+}
+
+/* overview */
+.ov { grid-template-areas: "screen side" "flow flow"; grid-template-rows: auto 1fr; align-items: stretch; }
+.ov .bezel { grid-area: screen; display: grid; }
+.ov .side { grid-area: side; display: grid; grid-template-rows: auto auto 1fr auto; gap: var(--s3); }
+.ov .flow { grid-area: flow; }
+.ov-lcd { min-height: 264px; display: grid; align-content: center; gap: var(--s3); padding: var(--s6) var(--s7); }
+.ov-lcd h1 { font-size: var(--f56); line-height: 1.05; letter-spacing: -0.01em; max-width: 12em; }
+.ov-lcd .lede { font-size: var(--f20); line-height: 1.4; margin-top: var(--s2); }
+.ov-lcd .honest { font-size: var(--f16); color: var(--lcd-dim); }
+.lamps { list-style: none; padding: 0; border-top: 1px solid var(--edge); }
+.lamps li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: var(--s3); padding: var(--s2) 0; border-bottom: 1px solid var(--edge); }
+.lamp { width: 16px; height: 16px; }
+.lamp .ring { fill: none; stroke: var(--ink); stroke-width: 2; }
+.lamp .fill { fill: var(--ink); }
+.lamps .st { color: var(--ink-2); }
+.note { font-size: var(--f14); line-height: 1.45; color: var(--ink-2); }
+.runkey {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; padding: 0 var(--s5);
+  background: var(--run); color: var(--on-run); border: 1px solid var(--run-edge); border-radius: 8px;
+  font: 600 var(--f18)/1.2 var(--sans); text-transform: lowercase; text-decoration: none; cursor: pointer;
+}
+.runkey:hover { border-color: var(--ink); }
+.runkey:active { transform: translateY(1px); }
+.runkey { gap: var(--s3); }
+.armed { padding: 0 var(--s2); border: 2px solid currentColor; border-radius: 4px; font-size: var(--f14); line-height: 1.5; }
+.flow { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; }
+.flow svg { display: block; overflow: visible; }
+
+/* the loop, printed on the panel */
+.lp-block { fill: var(--body); stroke: var(--ink); stroke-width: 1.5; }
+.lp-title { font: 600 var(--f16) var(--sans); fill: var(--ink); }
+.lp-sub { font: 400 var(--f14) var(--sans); fill: var(--ink-2); }
+.lp-wire { stroke: var(--ink); stroke-width: 1.5; }
+.lp-head { fill: var(--ink); }
+.lp-port { fill: var(--body); stroke: var(--ink); stroke-width: 1.5; }
+.lp-sum { fill: var(--body); stroke: var(--ink); stroke-width: 1.5; }
+.lp-sumx { stroke: var(--ink); stroke-width: 1; }
+.lp-sign { font: 500 var(--f16) var(--sans); fill: var(--ink); }
+.lp-sig { font: 500 var(--f16) var(--sans); fill: var(--ink); }
+.lp-fb { fill: var(--ink-2); font-weight: 400; }
+.lp-dot { fill: var(--ink); }
+
+/* simulation */
+.sim { grid-template-areas: "scope title" "scope controls"; grid-template-rows: auto 1fr; align-items: stretch; }
+.sim .title { grid-area: title; }
+.sim .scope { grid-area: scope; display: flex; min-width: 0; }
+.sim .scope .bezel { flex: 1; display: flex; min-width: 0; }
+.sim .lcd { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.sim .controls { grid-area: controls; display: flex; flex-direction: column; gap: var(--s4); }
+.title h1 { font-size: var(--f28); line-height: 1.15; }
+.lcd-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s5); }
+.ch { display: inline-flex; align-items: center; gap: var(--s2); font-size: var(--f16); font-weight: 500; }
+.chn { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border: 2px solid currentColor; border-radius: 4px; font: 600 var(--f14)/1 var(--sans); }
+.lcd .ch-a { color: var(--ch-a); }
+.lcd .ch-b { color: var(--ch-b); }
+.lcd .mock-tag { color: var(--lcd-ink); }
+.lcd-top .ep-tag { margin-left: auto; display: inline-flex; align-items: center; gap: var(--s2); font-size: var(--f14); color: var(--lcd-dim); }
+.lcd .ch-sp, .lcd .ch-g { color: var(--lcd-dim); }
+.lcd .trace-sp line { stroke: var(--lcd-dim); stroke-width: 2; stroke-dasharray: 1 4; stroke-linecap: round; }
+.lcd .trace-g line { stroke: var(--lcd-dim); stroke-width: 1.5; }
+.trace { width: 28px; height: 4px; flex: none; }
+.trace line { stroke-width: 2.5; }
+.lcd .trace-a line { stroke: var(--ch-a); }
+.lcd .trace-b line { stroke: var(--ch-b); stroke-dasharray: 6 4; }
+.controls .trace-a line { stroke: var(--panel-a); }
+.controls .trace-b line { stroke: var(--panel-b); stroke-dasharray: 6 4; }
+.chart { margin-top: var(--s2); }
+.chart svg { display: block; overflow: visible; }
+.lcd-scale { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); font-size: var(--f14); color: var(--lcd-dim); }
+.lcd-scale b { font-weight: 500; color: var(--lcd-ink); }
+.offscale { font-size: var(--f14); font-weight: 500; color: var(--lcd-ink); }
+.readouts { width: 100%; border-collapse: collapse; margin-top: var(--s3); font-variant-numeric: tabular-nums; }
+.readouts th, .readouts td { padding: var(--s1) 0 var(--s1) var(--s4); text-align: right; font-weight: 400; }
+.readouts th:first-child, .readouts td:first-child { padding-left: 0; text-align: left; }
+.readouts thead th, .readouts thead td { font-size: var(--f14); font-weight: 500; color: var(--lcd-dim); border-bottom: 1px solid var(--lcd-grat); }
+.readouts tbody td { font: 400 var(--f20)/1.3 var(--mono); font-stretch: 87.5%; white-space: nowrap; }
+.readouts .chn { width: 24px; }
+.readouts caption { caption-side: top; text-align: left; padding-bottom: var(--s1); font-size: var(--f14); font-weight: 500; color: var(--lcd-dim); }
+.readouts caption .mock-tag { margin-left: var(--s2); }
+.readouts .rh { display: inline-flex; align-items: center; gap: var(--s2); }
+.readouts .rn { font-size: var(--f14); font-weight: 500; line-height: 1.25; white-space: nowrap; }
+/* the lower value in each column is shown in inverse video, as an LCD would */
+.readouts td [data-metric] { display: inline-block; padding: 0 var(--s1); border-radius: 2px; }
+/* the lower value is in inverse video, in the screen's own ink: it does not lean on the channel colour */
+.readouts td.lower-a [data-metric], .readouts td.lower-b [data-metric] { background: var(--lcd-ink); color: var(--lcd); font-weight: 600; }
+
+/* grid lines and traces on the screen */
+.ch-grat { stroke: var(--lcd-grat); stroke-width: 1; }
+.ch-frame { stroke: var(--lcd-dim); stroke-width: 1; }
+.ch-grat-tick { stroke: var(--lcd-grat); stroke-width: 1; }
+.ch-tick { font: 400 var(--f14) var(--sans); fill: var(--lcd-dim); font-variant-numeric: tabular-nums; }
+.ch-mark { stroke: var(--lcd-dim); stroke-width: 1; stroke-dasharray: 8 4 2 4; }
+.ch-mark-label { font: 500 var(--f14) var(--sans); fill: var(--lcd-dim); }
+.ch-line { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.s-sp { stroke: var(--lcd-dim); stroke-width: 1.5; stroke-dasharray: 1 4; }
+.s-a { stroke: var(--ch-a); stroke-width: 2.5; }
+.s-b { stroke: var(--ch-b); stroke-width: 2.5; stroke-dasharray: 9 5; }
+.s-ghost { stroke: var(--lcd-dim); stroke-width: 1.5; }
+.s-ghost-b { stroke-dasharray: 6 4; }
+.ch-exit.x-a { fill: var(--ch-a); }
+.ch-exit.x-b { fill: var(--ch-b); }
+
+/* inputs line at the foot of the screen */
+.lcd-inputs { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); margin-top: var(--s3); padding-top: var(--s2); border-top: 1px solid var(--lcd-grat); font-size: var(--f14); color: var(--lcd-dim); }
+.hash { font-family: var(--mono); font-stretch: 87.5%; color: var(--lcd-ink); }
+
+/* channel pickers */
+.chsel { display: grid; gap: var(--s1); }
+.chsel label { display: flex; align-items: center; gap: var(--s2); font-size: var(--f14); font-weight: 500; color: var(--ink-2); }
+.chsel select {
+  -webkit-appearance: none; appearance: none; width: 100%; min-height: var(--target); padding: 0 var(--s7) 0 var(--s3); margin: 0;
+  background: var(--key); color: var(--ink); border: 1px solid var(--ink-2); border-radius: 6px;
+  font: 500 var(--f16)/1.2 var(--sans); cursor: pointer;
+}
+.chsel .wrap { position: relative; }
+.chsel .wrap::after {
+  content: ""; position: absolute; right: var(--s4); top: 50%; width: 8px; height: 8px; pointer-events: none;
+  border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: translateY(-75%) rotate(45deg);
+}
+.chsel select option { background: var(--key); color: var(--ink); }
+
+/* the fader bank */
+.bank { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3) 0 0; border-top: 1px solid var(--edge); }
+.bank-head { display: flex; align-items: center; gap: var(--s3); }
+.bank-head .key { margin-left: auto; }
+.bank .mock-tag { color: var(--ink); }
+.faders { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; }
+.fader { display: flex; flex-direction: column; align-items: center; gap: var(--s1); text-align: center; }
+.fader + .fader { box-shadow: inset 1px 0 0 var(--edge); }
+.fader output { font: 400 var(--f14)/1.2 var(--mono); font-stretch: 75%; white-space: nowrap; color: var(--ink); }
+.fader label { display: flex; flex-direction: column; justify-content: flex-end; min-height: calc(2 * 1.2em); font-size: var(--f14); font-weight: 400; line-height: 1.2; letter-spacing: -0.02em; color: var(--ink-2); text-transform: lowercase; }
+.fader label span { display: block; }
+.slot { position: relative; flex: none; width: var(--target); height: 176px; }
+.slot svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.slot .tick { stroke: var(--ink-2); stroke-width: 1; }
+/* the cap is a 44 px target with a 32 x 16 px visible cap and an index line; the slot runs between the two end positions */
+.fader input[type="range"] {
+  writing-mode: vertical-lr; direction: rtl; -webkit-appearance: none; appearance: none;
+  position: absolute; left: 0; top: 0; width: var(--target); height: 100%; margin: 0; padding: 0; cursor: pointer;
+  background: linear-gradient(var(--ink-2), var(--ink-2)) no-repeat center / 4px calc(100% - var(--target));
+}
+.fader input[type="range"]::-webkit-slider-runnable-track { background: transparent; }
+.fader input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; box-sizing: border-box; width: var(--target); height: var(--target);
+  border: solid transparent; border-width: 14px 6px; border-radius: 9px / 17px;
+  background: linear-gradient(var(--key), var(--key)) no-repeat center / 100% 2px padding-box, var(--ink) padding-box;
+}
+.fader input[type="range"]::-moz-range-track { background: transparent; }
+.fader input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box; width: var(--target); height: var(--target);
+  border: solid transparent; border-width: 14px 6px; border-radius: 9px / 17px;
+  background: linear-gradient(var(--key), var(--key)) no-repeat center / 100% 2px padding-box, var(--ink) padding-box;
+}
+
+/* the nameplate carries the registered title, the subtitle and the status line */
+.nameplate { padding: var(--s3) 0 0; border-top: 1px solid var(--edge); font-size: var(--f14); line-height: 1.45; color: var(--ink-2); }
+.np-title { color: var(--ink); font-weight: 600; }
+.status { display: flex; flex-wrap: wrap; list-style: none; padding: 0; margin: 0; gap: 0 var(--s3); }
+.status li + li { border-left: 1px solid var(--edge); padding-left: var(--s3); }
+.pending { border-bottom: 1px dashed var(--ink-2); }
+
+/* stubs */
+.stub { grid-template-columns: minmax(0, 1fr); }
+.stub .lcd { display: grid; gap: var(--s3); padding: var(--s6) var(--s7); min-height: 280px; align-content: center; }
+.stub h1 { font-size: var(--f40); line-height: 1.1; }
+.stub p { font-size: var(--f20); }
+
+@media (max-width: 1100px) {
+  :root { --ctl: 368px; }
+  .ov-lcd { padding: var(--s5) var(--s6); }
+  .ov-lcd h1 { font-size: var(--f40); }
+}
+/* a desktop screen is one viewport: the screen, the loop and the faders take the height that is left */
+@media (min-width: 1200px) and (min-height: 700px) {
+  .device { min-height: calc(100vh - 2 * var(--s4)); }
+  .ov-lcd { min-height: clamp(224px, 40vh, 480px); }
+  .loopbox, .chart { position: relative; flex: 1 1 0; min-height: 200px; }
+  .loopbox svg { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
+  .chart svg { position: absolute; left: 0; top: 0; }
+  .bank, .faders { flex: 1; }
+  .slot { flex: 1 1 0; height: auto; min-height: 128px; max-height: 320px; }
+}
+/* short windows (1366x768 and the like): tighter gaps, same parts */
+@media (min-width: 900px) and (max-height: 820px) {
+  .device { margin-top: var(--s2); margin-bottom: var(--s2); padding: var(--s3); gap: var(--s3); }
+  .sim .controls { gap: var(--s3); }
+  .slot { height: 128px; }
+  .lcd { padding: var(--s3) var(--s5); }
+  .nameplate { padding-top: var(--s2); }
+}
+@media (min-width: 1200px) and (min-height: 700px) and (max-height: 820px) {
+  .device { min-height: calc(100vh - 2 * var(--s2)); }
+  .slot { height: auto; }
+}
+/* a large screen: larger readings */
+@media (min-width: 1800px) and (min-height: 1000px) {
+  :root { --ctl: 448px; }
+  .title h1 { font-size: var(--f40); }
+  .ov-lcd .lede { font-size: var(--f24); }
+  .ov-lcd .honest, .lamps li, .ch, .note { font-size: var(--f18); }
+  .readouts tbody td { font-size: var(--f28); }
+  .readouts .rn, .readouts caption, .readouts thead th, .lcd-scale, .lcd-inputs, .legend, .chsel label, .fader label, .nameplate { font-size: var(--f16); }
+  .fader output { font-size: var(--f16); }
+}
+@media (max-width: 899px) {
+  .panel, .ov, .sim { grid-template-columns: minmax(0, 1fr); }
+  .ov { grid-template-areas: "screen" "side" "flow"; }
+  .sim { grid-template-areas: "title" "scope" "controls"; grid-template-rows: auto; }
+}
+@media (max-width: 599px) {
+  .device { width: calc(100% - 2 * var(--s2)); margin: var(--s2) auto; padding: var(--s3) var(--s2); border-radius: 12px; gap: var(--s3); }
+  .topbar { gap: var(--s2); }
+  .modes { order: 3; width: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; }
+  .readouts .rn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tools { padding-left: 0; border-left: 0; }
+  .modes .key { justify-content: flex-start; padding: var(--s2) var(--s3); }
+  .bezel { padding: var(--s2); border-radius: 8px; }
+  .lcd { padding: var(--s3); }
+  .ov-lcd { min-height: 0; padding: var(--s5) var(--s4); }
+  .ov-lcd h1 { font-size: var(--f40); }
+  .lcd-top { gap: var(--s1) var(--s4); }
+  .readouts tbody td { font-size: var(--f16); }
+  .readouts th, .readouts td { padding-left: var(--s2); }
+  .stub .lcd { padding: var(--s5) var(--s4); min-height: 0; }
+  .stub h1 { font-size: var(--f28); }
+  .stub p { font-size: var(--f16); }
+  .status { display: block; }
+  .status li + li { border-left: 0; padding-left: 0; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="device">
+  <header class="topbar">
+    <p class="brand">FusionMind</p>
+    <nav class="modes" aria-label="Screens">
+      <a class="key" href="#overview" data-nav="overview"><span class="led" aria-hidden="true"></span>Overview</a>
+      <a class="key" href="#simulation" data-nav="simulation"><span class="led" aria-hidden="true"></span>Simulation</a>
+      <a class="key" href="#results" data-nav="results"><span class="led" aria-hidden="true"></span>Results + Tamper check</a>
+      <a class="key" href="#method" data-nav="method"><span class="led" aria-hidden="true"></span>Method</a>
+    </nav>
+    <div class="tools" role="group" aria-label="Theme">
+      <button class="key" type="button" data-set-theme="light" aria-pressed="true"><span class="led" aria-hidden="true"></span>Light</button>
+      <button class="key" type="button" data-set-theme="dark" aria-pressed="false"><span class="led" aria-hidden="true"></span>Dark</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Overview -->
+    <section class="panel ov" data-screen-panel="overview" aria-labelledby="ov-title">
+      <div class="bezel">
+        <div class="lcd ov-lcd">
+          <h1 id="ov-title" data-screen-title>Can automatic controller tuning be trusted?</h1>
+          <p class="lede">We compare four ways to tune one controller on an abstract plant.</p>
+          <p class="honest">No plasma or engine is simulated. Every number on these screens is MOCK.</p>
+        </div>
+      </div>
+      <div class="side">
+        <h2 class="legend">Where the study stands</h2>
+        <ul class="lamps" data-gates>
+          <li><svg class="lamp" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="6.5"/><circle class="fill" cx="8" cy="8" r="6.5"/></svg><span>Core</span><span class="st">merged</span></li>
+          <li><svg class="lamp" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="6.5"/><path class="fill" d="M8 1.5a6.5 6.5 0 0 0 0 13z"/></svg><span>Protocol freeze (<span data-nonum>G2</span>)</span><span class="st">pending</span></li>
+          <li><svg class="lamp" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="6.5"/><path class="fill" d="M8 1.5a6.5 6.5 0 0 0 0 13z"/></svg><span>Gains freeze (<span data-nonum>G2b</span>)</span><span class="st">pending</span></li>
+          <li><svg class="lamp" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="6.5"/></svg><span>Held-out evaluation</span><span class="st">not run</span></li>
+        </ul>
+        <p class="note">No result is shown until the held-out run passes verification.</p>
+        <a class="runkey" href="#simulation" data-nav="simulation">Try to break the controller</a>
+      </div>
+      <figure class="flow">
+        <figcaption class="legend">The loop under test, schematic</figcaption>
+        <div class="loopbox"><svg data-loop></svg></div>
+      </figure>
+    </section>
+
+    <!-- Simulation -->
+    <section class="panel sim" data-screen-panel="simulation" aria-labelledby="sim-title" hidden>
+      <div class="title"><h1 id="sim-title" data-screen-title>Break the controller</h1></div>
+      <div class="scope">
+        <div class="bezel">
+          <div class="lcd" data-mock>
+            <div class="lcd-top">
+              <p class="ch ch-a"><span class="chn" aria-hidden="true">A</span><svg class="trace trace-a" viewBox="0 0 28 4" aria-hidden="true"><line x1="0" y1="2" x2="28" y2="2"/></svg><span data-name="a"></span></p>
+              <p class="ch ch-b"><span class="chn" aria-hidden="true">B</span><svg class="trace trace-b" viewBox="0 0 28 4" aria-hidden="true"><line x1="0" y1="2" x2="28" y2="2"/></svg><span data-name="b"></span></p>
+              <p class="ch ch-sp"><svg class="trace trace-sp" viewBox="0 0 28 4" aria-hidden="true"><line x1="1" y1="2" x2="27" y2="2"/></svg>setpoint</p>
+              <p class="ch ch-g" data-ghost hidden><svg class="trace trace-g" viewBox="0 0 28 4" aria-hidden="true"><line x1="0" y1="2" x2="28" y2="2"/></svg>previous episode</p>
+              <span class="ep-tag"><span>episode <span data-episode></span></span><span class="mock-tag">MOCK</span></span>
+            </div>
+            <div class="chart"><svg data-chart="response"></svg></div>
+            <p class="lcd-scale"><span><b>x</b> 8 steps/div</span><span><b>y</b> (output) 0.25/div, dimensionless</span></p>
+            <p class="offscale" data-offscale hidden></p>
+            <table class="readouts">
+              <caption>Scores on this episode, lower is better<span class="mock-tag">MOCK</span></caption>
+              <thead><tr><td></td><th scope="col">IAE</th><th scope="col">overshoot</th><th scope="col">saturated steps</th></tr></thead>
+              <tbody>
+                <tr><th scope="row" class="ch-a"><span class="rh"><span class="chn">A</span><span class="rn" data-name="a"></span></span></th><td data-cell="iae-a"><span data-metric="iae-a"></span><span class="sr-only" data-low hidden> (lower)</span></td><td data-cell="os-a"><span data-metric="os-a"></span><span class="sr-only" data-low hidden> (lower)</span></td><td data-cell="sat-a"><span data-metric="sat-a"></span><span class="sr-only" data-low hidden> (lower)</span></td></tr>
+                <tr><th scope="row" class="ch-b"><span class="rh"><span class="chn">B</span><span class="rn" data-name="b"></span></span></th><td data-cell="iae-b"><span data-metric="iae-b"></span><span class="sr-only" data-low hidden> (lower)</span></td><td data-cell="os-b"><span data-metric="os-b"></span><span class="sr-only" data-low hidden> (lower)</span></td><td data-cell="sat-b"><span data-metric="sat-b"></span><span class="sr-only" data-low hidden> (lower)</span></td></tr>
+              </tbody>
+            </table>
+            <div class="lcd-inputs"><p>Identical inputs for both: same plant, setpoint, disturbance and noise draw.</p><p>Inputs <span class="hash" data-hash></span></p></div>
+            <p class="sr-only" data-announce aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="chsel">
+          <label for="ch-a"><svg class="trace trace-a" viewBox="0 0 28 4" aria-hidden="true"><line x1="0" y1="2" x2="28" y2="2"/></svg><span class="lg">channel A, solid</span></label>
+          <div class="wrap"><select id="ch-a" data-ctrl="a">
+            <option value="legacy">Legacy FFP</option><option value="yours">Your gains</option>
+            <option value="grid">Grid search (dev, in-sample)</option><option value="cem">CEM (dev, in-sample)</option>
+          </select></div>
+        </div>
+        <div class="chsel">
+          <label for="ch-b"><svg class="trace trace-b" viewBox="0 0 28 4" aria-hidden="true"><line x1="0" y1="2" x2="28" y2="2"/></svg><span class="lg">channel B, dashed</span></label>
+          <div class="wrap"><select id="ch-b" data-ctrl="b">
+            <option value="legacy">Legacy FFP</option><option value="yours">Your gains</option>
+            <option value="grid">Grid search (dev, in-sample)</option><option value="cem">CEM (dev, in-sample)</option>
+          </select></div>
+        </div>
+        <div class="bank" role="group" aria-labelledby="bank-title" data-mock>
+          <div class="bank-head"><h2 class="legend" id="bank-title">Stress</h2><span class="mock-tag">MOCK</span><button class="key" type="button" data-reset>Reset</button></div>
+          <div class="faders">
+            <div class="fader"><output for="p-delay" data-out="delay"></output><div class="slot"><input id="p-delay" type="range" data-param="delay"></div><label for="p-delay">Delay</label></div>
+            <div class="fader"><output for="p-mismatch" data-out="mismatch"></output><div class="slot"><input id="p-mismatch" type="range" data-param="mismatch"></div><label for="p-mismatch"><span>Gain</span> <span>mismatch</span></label></div>
+            <div class="fader"><output for="p-dist" data-out="disturbance"></output><div class="slot"><input id="p-dist" type="range" data-param="disturbance"></div><label for="p-dist">Disturbance</label></div>
+            <div class="fader"><output for="p-noise" data-out="noise"></output><div class="slot"><input id="p-noise" type="range" data-param="noise"></div><label for="p-noise"><span>Sensor</span> <span>noise</span></label></div>
+            <div class="fader"><output for="p-limit" data-out="limit"></output><div class="slot"><input id="p-limit" type="range" data-param="limit"></div><label for="p-limit"><span>Actuator</span> <span>limit</span></label></div>
+          </div>
+        </div>
+        <button class="runkey" type="button" data-run><span>Run new episode</span><span class="armed" data-armed hidden>armed</span></button>
+        <p class="note">One episode proves nothing. The held-out test decides.</p>
+      </div>
+    </section>
+
+    <!-- stubs -->
+    <section class="panel stub" data-screen-panel="results" aria-labelledby="res-title" hidden>
+      <div class="bezel"><div class="lcd">
+        <h1 id="res-title" data-screen-title>Results + Tamper check</h1>
+        <p>Nothing to show until the held-out run passes verification.</p>
+      </div></div>
+    </section>
+    <section class="panel stub" data-screen-panel="method" aria-labelledby="met-title" hidden>
+      <div class="bezel"><div class="lcd">
+        <h1 id="met-title" data-screen-title>Method</h1>
+        <p>Plant, protocol, metrics and sources on one page. Not built in this mockup.</p>
+      </div></div>
+    </section>
+  </main>
+
+  <footer class="nameplate">
+    <p class="np-title"><!--@title--></p>
+    <p><!--@subtitle--></p>
+    <ul class="status" aria-label="Project status"><!--@status--></ul>
+  </footer>
+</div>
+
+<!--@engine-->
+<script>
+(function () {
+  "use strict";
+  var FM = window.FM, CTRL = FM.CTRL;
+  /* single-shot: faders and pickers arm the instrument; the run key acquires */
+  FM.staged = true;
+  var FIT = window.matchMedia("(min-width: 1200px) and (min-height: 700px)");
+  function q(s) { return document.querySelector(s); }
+  function visible(node) { return node && !node.closest("[hidden]"); }
+
+  /* printed scale beside each fader slot: eleven marks between the cap's two end positions */
+  document.querySelectorAll(".slot").forEach(function (slot) {
+    slot.insertBefore(FM.el("svg", { "aria-hidden": "true" }), slot.firstChild);
+  });
+  function drawTicks() {
+    document.querySelectorAll(".slot").forEach(function (slot) {
+      var svg = slot.firstChild, H = slot.clientHeight, half = 22;
+      if (!H || svg.getAttribute("data-h") === String(H)) return;
+      svg.setAttribute("data-h", H); svg.setAttribute("viewBox", "0 0 44 " + H);
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      for (var i = 0; i <= 10; i++) {
+        var y = Math.round(half + ((H - 2 * half) * i) / 10) + 0.5, long = i % 5 === 0;
+        FM.el("line", { x1: long ? 0 : 4, x2: 10, y1: y, y2: y, "class": "tick" }, svg);
+        FM.el("line", { x1: 34, x2: long ? 44 : 40, y1: y, y2: y, "class": "tick" }, svg);
+      }
+    });
+  }
+
+  function drawLoop() {
+    var svg = q("[data-loop]");
+    if (!visible(svg)) return;
+    var box = svg.parentNode;
+    FM.loop(svg, {
+      width: FM.boxWidth(box), wideMin: 760, sum: true, maxBox: 180, lin: 104, ports: "io", fitH: FIT.matches ? box.clientHeight : 0, maxExtra: 96,
+      names: { ctrl: "controller", ctrlSub: "PID or legacy law", act: "actuator", actSub: "limit + delay", plant: "plant", plantSub: "first-order lag" },
+      sig: { r: "setpoint r", u: "command u", y: "output y", d: "disturbance d", n: "sensor noise n", fb: "measured y + n", fbShort: "fed back: y + sensor noise n" },
+      ariaLabel: "The loop under test: the setpoint r enters a summing junction, then the controller, the actuator with limit and delay, and the plant with disturbance d. The output y, plus sensor noise n, is fed back and subtracted."
+    });
+  }
+
+  var sweepRaf = 0;
+  function sweep(svg) {
+    var r = svg.querySelector("clipPath rect");
+    if (!r || FM.reducedMotion()) return;
+    var full = +r.getAttribute("width"), t0 = performance.now(), dur = 560;
+    cancelAnimationFrame(sweepRaf);
+    r.setAttribute("width", "0");
+    (function step(now) {
+      var f = Math.max(0, Math.min(1, (now - t0) / dur));
+      r.setAttribute("width", (full * f).toFixed(1));
+      if (f < 1) sweepRaf = requestAnimationFrame(step);
+    })(t0);
+  }
+
+  function drawChart(reason) {
+    var svg = q('[data-chart="response"]');
+    if (!visible(svg) || !FM.last) return;
+    var L = FM.last, st = L.p, box = svg.parentNode, w = FM.boxWidth(box), small = w < 520;
+    var h = FIT.matches ? Math.max(200, box.clientHeight) : Math.round(Math.max(200, Math.min(320, w * (small ? 0.62 : 0.36))));
+    var G = FM.prev, ghost = G ? [{ data: G.a.y, cls: "s-ghost", fixed: true }, { data: G.b.y, cls: "s-ghost s-ghost-b", fixed: true }] : [];
+    var r = FM.plot(svg, {
+      width: w, height: h, margin: { t: 4, r: 8, b: 28, l: 24 },
+      xmax: 80, ymin: -0.25, ymax: 1.75, grid: "graticule", div: { nx: 10, ny: 8 },
+      edgeTicks: { dy: 22, xEvery: small ? 5 : 2, yEvery: 1, x: function (i) { return String(i * 8); }, y: function (i) { return i === 1 ? "0" : i === 5 ? "1" : ""; } },
+      series: ghost.concat([
+        { data: L.a.sp, cls: "s-sp" },
+        { data: L.a.y, cls: "s-a" },
+        { data: L.b.y, cls: "s-b" }
+      ]),
+      marks: [{ x: 5, label: "step" }, { x: L.distAt, label: "disturbance" }],
+      ariaLabel: "Screen, MOCK data: output over 80 steps for channel A, " + CTRL[st.a].name + " (solid), and channel B, " + CTRL[st.b].name + " (dashed), with the setpoint (dotted)."
+    });
+    /* off screen: name the channel and the step; the legend above the screen names its controller */
+    var o = FM.offInfo(L), note = q("[data-offscale]");
+    note.hidden = !o;
+    note.textContent = !o ? "" : o.both
+      ? "Both channels left the screen; channel " + o.slot.toUpperCase() + " earlier, at step " + o.step + "."
+      : "Channel " + o.slot.toUpperCase() + " left the screen at step " + o.step + ".";
+    q("[data-ghost]").hidden = !G;
+    if (reason === "run") sweep(svg);
+    return r;
+  }
+
+  function scores() {
+    var L = FM.last;
+    ["a", "b"].forEach(function (k) {
+      var r = L[k];
+      FM.setNum(q('[data-metric="iae-' + k + '"]'), FM.fmt(r.iae, 2));
+      FM.setNum(q('[data-metric="os-' + k + '"]'), FM.fmt(r.overshoot, 1) + "%");
+      FM.setNum(q('[data-metric="sat-' + k + '"]'), r.sat + " of 80");
+    });
+    /* the lower value in each column, in its channel colour */
+    [["iae", "iae"], ["os", "overshoot"], ["sat", "sat"]].forEach(function (m) {
+      var va = L.a[m[1]], vb = L.b[m[1]], low = !(isFinite(va) && isFinite(vb)) || Math.abs(va - vb) < 1e-9 ? "" : va < vb ? "a" : "b";
+      ["a", "b"].forEach(function (k) {
+        var cell = q('[data-cell="' + m[0] + "-" + k + '"]');
+        cell.classList.toggle("lower-" + k, low === k);
+        cell.querySelector("[data-low]").hidden = low !== k;
+      });
+    });
+  }
+
+  /* the screen, the loop and the faders fill the height the window leaves, so redraw when that height changes */
+  var drawn = "", pending = 0;
+  function sizes() {
+    return ["[data-loop]", '[data-chart="response"]', "#p-delay"].map(function (s) {
+      var b = q(s).parentNode; return b.clientWidth + "x" + b.clientHeight;
+    }).join(" ");
+  }
+  function draw() { drawLoop(); drawChart(); drawTicks(); drawn = sizes(); }
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(function () {
+      if (pending || sizes() === drawn) return;
+      pending = requestAnimationFrame(function () { pending = 0; if (sizes() !== drawn) draw(); });
+    });
+    ["[data-loop]", '[data-chart="response"]', "#p-delay"].forEach(function (s) { ro.observe(q(s).parentNode); });
+  }
+
+  FM.on("update", function (L) { scores(); drawChart(L.reason); drawTicks(); drawn = sizes(); });
+  FM.on("armed", function (on) { document.querySelectorAll("[data-armed]").forEach(function (e) { e.hidden = !on; }); });
+  FM.on("screen", draw);
+  FM.on("resize", draw);
+})();
+</script>
+</body>
+</html>

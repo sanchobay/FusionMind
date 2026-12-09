@@ -1,0 +1,30 @@
+# Heavy or third-party design files. They stay on disk and out of git
+# to keep the repository small.
+
+# Round 3: screenshots and video of the round-3 app.
+design/final/round3/shots/
+design/final/round3/mission.gif
+design/final/round3/mission.webm
+
+# Design variants (rounds 1 and 2). Tracked: the pages (html), the notes (md)
+# and the licence texts of the fonts built into the pages. Everything below
+# is left out.
+
+# Screenshots of third-party websites.
+design/variants/*/compare/
+
+# Mood boards and the comparison sheet.
+design/variants/*/moodboard.png
+design/variants/COMPARISON.png
+
+# Screenshots of the variants, including the duplicates in shots/fold/.
+design/variants/*/shots/
+
+# Font files: every index.html already has its fonts built in.
+design/variants/*/fonts/*.woff2
+
+# Build and check tools, the shared script and the check results.
+design/variants/_shared/
+design/variants/_tools/
+design/variants/*/checks.json
+design/variants/*/checks-r1.json

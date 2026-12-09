@@ -1,0 +1,2 @@
+/* The only keyframes of the app (kept out of kit.css so that file can be nested). */
+@keyframes stamp-press { from { transform: rotate(-2deg) scale(1.12); opacity: 0.2; } to { transform: rotate(-2deg) scale(1); opacity: 1; } }

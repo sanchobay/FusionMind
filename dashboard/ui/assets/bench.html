@@ -1,0 +1,86 @@
+<section class="sim" aria-labelledby="sim-title">
+  <header class="head">
+    <h1 id="sim-title">Break the controller</h1>
+    <p class="looking"><b>What you're looking at:</b> two controllers, A and B, each taking engine thrust to a new target, then holding it through a disturbance.</p>
+  </header>
+  <div class="scope">
+    <div class="bezel">
+      <div class="lcd" data-mock>
+        <div class="lcd-top">
+          <p class="ch ch-a"><span class="chn" translate="no">A</span><svg class="trace trace-a" viewBox="0 0 28 4" aria-hidden="true"><line x1="0" y1="2" x2="28" y2="2"/></svg><span data-name="a"></span></p>
+          <p class="ch ch-b"><span class="chn" translate="no">B</span><svg class="trace trace-b" viewBox="0 0 28 4" aria-hidden="true"><line x1="0" y1="2" x2="28" y2="2"/></svg><span data-name="b"></span></p>
+          <div class="views">
+            <button class="soft" type="button" data-play hidden>replay</button>
+            <div class="views-pair" role="group" aria-label="Display">
+              <button class="soft" type="button" data-view="gauge" aria-pressed="true">thrust gauge</button>
+              <button class="soft" type="button" data-view="mission" aria-pressed="false">mission example</button>
+            </div>
+          </div>
+        </div>
+        <div class="pane" data-pane="gauge">
+          <div class="plotrow">
+            <div class="chart"><svg data-chart role="img"></svg></div>
+            <div class="gauges"><svg data-gauges role="img"></svg></div>
+          </div>
+          <p class="cap"><span class="cap-main">Simplified model: no plasma or engine is simulated.</span><span class="cap-key" data-gauge-key data-default="Needle: thrust now. Rim mark: target. Thick arc: range since the new target.">Needle: thrust now. Rim mark: target. Thick arc: range since the new target.</span></p>
+        </div>
+        <div class="pane" data-pane="mission" hidden>
+          <div class="m-row">
+            <h2 class="m-title">Example: a mission to Mars</h2>
+            <div class="m-plot"><svg data-mission role="img"></svg><p class="m-foot" data-mission-foot><span class="m-keys"><span class="m-key"><svg class="trace m-k-plan" viewBox="0 0 20 4" aria-hidden="true"><line x1="0" y1="2" x2="20" y2="2"/></svg>planned arc</span><span class="m-key"><svg class="trace m-k-flown" data-key-flown viewBox="0 0 20 4" aria-hidden="true"><line x1="0" y1="2" x2="20" y2="2"/></svg><span data-key-text>flown by A</span></span></span><span class="m-scale" data-scale-note>orbits roughly to scale; drift not to scale</span></p></div>
+            <div class="m-side">
+              <p class="m-label" id="fly-title">craft flown by</p>
+              <div class="m-fly" role="group" aria-labelledby="fly-title">
+                <button class="fly" type="button" data-fly="a" aria-pressed="true"><span class="chn" aria-hidden="true" translate="no">A</span><span class="fly-name" data-name="a"></span><svg class="waste" data-waste="a" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="w-slot" x="0" y="0" width="100" height="8"/><rect class="w-fill" x="0" y="0" width="0" height="8"/></svg></button>
+                <button class="fly" type="button" data-fly="b" aria-pressed="false"><span class="chn" aria-hidden="true" translate="no">B</span><span class="fly-name" data-name="b"></span><svg class="waste" data-waste="b" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="w-slot" x="0" y="0" width="100" height="8"/><rect class="w-fill" x="0" y="0" width="0" height="8"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <p class="m-line" data-waste-line data-default="Bars: thrust wasted on corrections. Shorter is better.">Bars: thrust wasted on corrections. Shorter is better.</p>
+          <p class="cap"><span class="cap-main">Illustrative example. The mission is not simulated; only the controller's response is real.</span><span class="cap-key">Plume length = thrust. Drift off the arc = thrust error at that moment. Assumed: wasted thrust is proportional to total error.</span></p>
+        </div>
+        <p class="verdict no-lead" data-verdict><span class="v-lead"><span class="chn" data-verdict-badge translate="no" hidden></span><b data-verdict-lead></b></span><span class="v-rest" data-verdict-rest>No run yet. Press “Hit it with a disturbance”.</span></p>
+        <table class="readouts">
+          <caption><span data-scores-title>Scores, lower is better</span><span class="mock-tag">MOCK · practice data, not the final result</span></caption>
+          <thead><tr><td></td><th scope="col">total error over time</th><th scope="col">overshoot: how far it swings past the target</th><th scope="col">time at full or zero power</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" class="ch-a"><span class="rh"><span class="chn" translate="no">A</span><span class="rn" data-name="a"></span></span></th><td data-cell="iae-a"><span data-metric="iae-a"></span><span class="sr-only" data-low hidden> (lower)</span></td><td data-cell="os-a"><span data-metric="os-a"></span><span class="sr-only" data-low hidden> (lower)</span></td><td data-cell="sat-a"><span data-metric="sat-a"></span><span class="sr-only" data-low hidden> (lower)</span></td></tr>
+            <tr><th scope="row" class="ch-b"><span class="rh"><span class="chn" translate="no">B</span><span class="rn" data-name="b"></span></span></th><td data-cell="iae-b"><span data-metric="iae-b"></span><span class="sr-only" data-low hidden> (lower)</span></td><td data-cell="os-b"><span data-metric="os-b"></span><span class="sr-only" data-low hidden> (lower)</span></td><td data-cell="sat-b"><span data-metric="sat-b"></span><span class="sr-only" data-low hidden> (lower)</span></td></tr>
+          </tbody>
+        </table>
+        <div class="lcd-inputs">
+          <p class="stamp is-open" data-stamp><span data-stamp-top>not sealed</span><span class="stamp-hash" data-stamp-hash>no run yet</span></p>
+          <p class="seal-note" data-seal-note>Identical inputs for A and B: the same target, disturbance and sensor noise. After a run, the seal shows their fingerprint.</p>
+          <p class="caveat">For this bench, the searches were tuned on these practice runs, with no disturbance. The final test will use unseen runs.</p>
+        </div>
+        <p class="blocked" data-blocked hidden></p>
+        <p class="sr-only" data-announce aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="chsel">
+      <label for="ch-a"><span class="chn pa short" aria-hidden="true" translate="no">A</span><svg class="trace trace-a" viewBox="0 0 28 4" aria-hidden="true"><line x1="0" y1="2" x2="28" y2="2"/></svg><span class="long">controller A, solid line</span></label>
+      <div class="wrap"><select id="ch-a" data-ctrl="a"></select></div>
+    </div>
+    <div class="chsel">
+      <label for="ch-b"><span class="chn pb short" aria-hidden="true" translate="no">B</span><svg class="trace trace-b" viewBox="0 0 28 4" aria-hidden="true"><line x1="0" y1="2" x2="28" y2="2"/></svg><span class="long">controller B, dashed line</span></label>
+      <div class="wrap"><select id="ch-b" data-ctrl="b"></select></div>
+    </div>
+    <details class="adv" data-trims hidden>
+      <summary><span class="adv-word">advanced</span><span class="adv-what">push · memory · damping (Kp · Ki · Kd)</span></summary>
+      <div class="adv-row" role="group" aria-label="Your own settings">
+        <label><span>push · Kp</span><input type="number" inputmode="decimal" autocomplete="off" name="push" aria-label="push (Kp)" data-gain="0"></label>
+        <label><span>memory · Ki</span><input type="number" inputmode="decimal" autocomplete="off" name="memory" aria-label="memory (Ki)" data-gain="1"></label>
+        <label><span>damping · Kd</span><input type="number" inputmode="decimal" autocomplete="off" name="damping" aria-label="damping (Kd)" data-gain="2"></label>
+      </div>
+    </details>
+    <div class="bank" role="group" aria-labelledby="bank-title" data-mock>
+      <div class="bank-head"><h2 class="legend" id="bank-title">Make it harder</h2><span class="mock-tag">MOCK · what-if</span><button class="key" type="button" data-reset>Reset</button></div>
+      <p class="hint" data-hint data-default="Up is harder. Select a slider to see what it does.">Up is harder. Select a slider to see what it does.</p>
+      <div class="faders" data-faders></div>
+    </div>
+    <button class="runkey" type="button" data-run><span data-run-label>Hit it with a disturbance</span><span class="armed" data-armed hidden>with your changes</span></button>
+    <p class="port note" data-port><svg class="lamp" viewBox="0 0 16 16" aria-hidden="true"><circle class="ring" cx="8" cy="8" r="6.5"/><circle class="fill" cx="8" cy="8" r="6.5" data-port-fill/></svg><span data-port-text></span></p>
+  </div>
+</section>

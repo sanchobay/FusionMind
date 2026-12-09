@@ -1,0 +1,87 @@
+/* Direction B "Bench instrument": parts shared by the Streamlit page and the bench frame.
+   Colours, spacing and type sizes come from var(--...) only (ui/tokens.py). */
+
+*, *::before, *::after { box-sizing: border-box; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.stack { display: grid; gap: var(--s3); min-width: 0; }
+
+/* the head of every screen: its name, then one sentence on what it shows */
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s5); margin: 0; min-width: 0; }
+.head h1 { margin: 0; padding: 0; font: 600 var(--f28)/1.15 var(--sans); letter-spacing: 0; color: var(--ink); text-wrap: balance; }
+.looking { flex: 1 1 36ch; margin: 0; font: 400 var(--f16)/1.35 var(--sans); color: var(--ink-2); text-wrap: pretty; }
+.looking b { font-weight: 600; color: var(--ink); }
+
+/* a screen set into the body: thin gasket, flat glass */
+.bezel { padding: var(--s1); background: var(--bezel); border-radius: 8px; }
+.lcd { background: var(--lcd); color: var(--lcd-ink); border-radius: 4px; padding: var(--s4) var(--s5); }
+.lcd p, .lcd h1, .lcd h2 { margin: 0; color: inherit; }
+.legend { margin: 0; font: 500 var(--f14)/1.45 var(--sans); color: var(--ink-2); text-transform: lowercase; letter-spacing: 0.02em; }
+.note { margin: 0; font: 400 var(--f14)/1.45 var(--sans); color: var(--ink-2); }
+.mock-tag {
+  display: inline-flex; align-items: center; padding: 0 var(--s2); border: 1px solid currentColor; border-radius: 3px;
+  font: 600 var(--f12)/1.6 var(--sans); letter-spacing: 0.04em; white-space: nowrap;   /* as written: only MOCK is in capitals */
+}
+
+/* status lamps: lamp plus words, never colour alone */
+.lamps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--edge); font: 400 var(--f16)/1.45 var(--sans); color: var(--ink); }
+.lamps li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: var(--s3); margin: 0; padding: var(--s2) 0; border-bottom: 1px solid var(--edge); }
+.lamp { display: block; width: 16px; height: 16px; }
+.lamp .ring { fill: none; stroke: currentColor; stroke-width: 2; }
+.lamp .fill { fill: currentColor; }
+.lamp .cross { stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.lamps .st { color: var(--ink-2); }
+.lamps .is-bad, .lamps .is-bad .st { color: var(--bad); }
+.lcd .lamps { border-top-color: var(--lcd-grat); color: var(--lcd-ink); }
+.lcd .lamps li { border-bottom-color: var(--lcd-grat); }
+.lcd .lamps .st { color: var(--lcd-dim); }
+.lcd .lamps .is-bad, .lcd .lamps .is-bad .st { color: var(--bad); }
+
+/* the seal: one stamp, the same on the bench and on the tamper check; a square stamped frame, not a card */
+.stamp {
+  display: inline-grid; gap: 0; padding: var(--s1) var(--s3); border: 2px solid currentColor; border-radius: 0;
+  font: 600 var(--f12)/1.6 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--lcd-ink);
+  transform: rotate(-2deg); transform-origin: left center; white-space: nowrap;
+}
+.stamp .stamp-hash { font: 500 var(--f14)/1.4 var(--mono); font-stretch: 87.5%; letter-spacing: 0; text-transform: none; }
+.stamp.is-open { border-style: dashed; color: var(--lcd-dim); transform: none; }
+.stamp.is-bad { color: var(--bad); }
+.stamp.is-pressed { animation: stamp-press 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .stamp.is-pressed { animation: none; } }
+
+/* instrument drawings: thin precise lines in the ink of the surface they sit on */
+.art { display: block; width: 100%; height: auto; overflow: visible; color: inherit; }
+.art .ln { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.art .thin { fill: none; stroke: currentColor; stroke-width: 1; }
+.art .axis { fill: none; stroke: currentColor; stroke-width: 1; stroke-dasharray: 10 3 2 3; }
+.art .dash { fill: none; stroke: currentColor; stroke-width: 1; stroke-dasharray: 4 4; }
+.art .solid { fill: currentColor; stroke: none; }
+.art .ns { vector-effect: non-scaling-stroke; }
+.art .cut { stroke-dasharray: 5 4; }
+.art .paper { fill: var(--art-ground, var(--body)); stroke: currentColor; stroke-width: 1.5; }
+.art .accent { fill: none; stroke: var(--run); stroke-width: 2; stroke-linecap: round; }
+.art .accent-fill { fill: var(--run); stroke: none; }
+.art text { font: 400 var(--f14) var(--sans); fill: currentColor; }
+.art .t-strong { font-weight: 600; font-size: var(--f16); }
+.art .t-dim { opacity: 0.78; }
+.art .t-ext { font-size: var(--f16); opacity: 0.78; }
+.art .t-mono { font: 400 var(--f14) var(--mono); font-stretch: 87.5%; }
+/* the wide loop is shown smaller than drawn (about 0.75 at 1366x768), so its labels are set larger */
+.art.loop-wide text { font-size: var(--f18); }
+.art.loop-wide .t-strong { font-size: var(--f20); }
+.lcd .art { --art-ground: var(--lcd); }
+
+/* the nameplate carries the registered title, the subtitle and the status line */
+.nameplate { margin: 0; padding: var(--s3) 0 0; border-top: 1px solid var(--edge); font: 400 var(--f14)/1.45 var(--sans); color: var(--ink-2); }
+.nameplate p { margin: 0; font: inherit; color: inherit; }
+.nameplate .np-title { color: var(--ink); font-weight: 600; }
+.status { display: flex; flex-wrap: wrap; list-style: none; padding: 0; margin: 0; gap: 0 var(--s3); }
+.status li { margin: 0; padding: 0; }
+.status li + li { border-left: 1px solid var(--edge); padding-left: var(--s3); }
+.pending { border-bottom: 1px dashed var(--ink-2); }
+@media (max-width: 599px) {
+  .status { display: block; }
+  .status li + li { border-left: 0; padding-left: 0; }
+}

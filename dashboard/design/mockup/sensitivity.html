@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sensitivity · FusionMind (mockup)</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="components.css">
+</head>
+<body>
+<div class="app">
+<nav class="sb" data-fm="sidebar" aria-label="Pages"><div class="sb-brand"><svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 L29 16 L16 29 L3 16 Z"/><path class="core" d="M16 10 L22 16 L16 22 L10 16 Z"/></svg><div><div class="sb-name">FusionMind</div><div class="sb-tag">research prototype</div></div></div><div class="sb-nav"><div class="sb-section"><span class="sb-cap">Start</span><a class="sb-link" href="index.html">Overview</a></div><div class="sb-section"><span class="sb-cap">Try it · dev split</span><a class="sb-link" href="simulation.html">Simulation</a><a class="sb-link" href="controller-settings.html">Controller Settings</a><a class="sb-link" href="optimization.html">Optimization</a></div><div class="sb-section"><span class="sb-cap">Evidence</span><a class="sb-link" href="results.html">Results</a><a class="sb-link" href="sensitivity.html" aria-current="page">Sensitivity</a></div><div class="sb-section"><span class="sb-cap">Method and integrity</span><a class="sb-link" href="methodology.html">Methodology</a><a class="sb-link" href="tamper-check.html">Tamper check</a></div><div class="sb-section"><span class="sb-cap">Explainers</span><span class="sb-link is-disabled" aria-disabled="true"><span>Mission to Mars</span><span class="sb-pending">Pending ADR-014</span></span><span class="sb-link is-disabled" aria-disabled="true"><span>Engine control room</span><span class="sb-pending">Pending ADR-014</span></span></div><div class="sb-section"><span class="sb-cap">Archive</span><a class="sb-link" href="legacy.html">Legacy</a></div></div><div class="sb-foot" data-fm="sidebar_status"><div class="sb-foot-row"><span>Held-out results</span><b>not run</b></div><div class="sb-foot-row"><span>Live runs</span><b>dev split</b></div><div class="sb-foot-row"><span>Network</span><b>offline</b></div></div><p class="sb-mockonly">Mockup only: <a href="states.html">kit states</a> · placeholders: <a href="mission-to-mars.html">mission</a>, <a href="engine-control-room.html">control room</a></p></nav>
+<main class="main" id="main">
+<div class="mock-ribbon" data-fm="mock_ribbon"><span class="mock" title="Synthetic number made for the mockup">MOCK</span><span>Design mockup · every
+number on these pages is synthetic and is not a result · static HTML, not the
+Streamlit app</span></div>
+<div class="block">
+<header class="hdr" data-fm="page_header"><div class="hdr-title"><svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 L29 16 L16 29 L3 16 Z"/><path class="core" d="M16 10 L22 16 L16 22 L10 16 Z"/></svg><span data-title="registered">FusionMind: AI-Driven Optimization and Intelligent Control of Fusion Propulsion Systems for Deep Space Exploration</span></div><div class="hdr-sub" data-fm="subtitle">A reduced-order, fusion-propulsion-inspired control and optimization study.</div><div class="hdr-status" data-fm="status_line"><span class="lbl">Status</span><span>Research prototype <span aria-hidden='true'>·</span> no fusion or plasma simulation <span aria-hidden='true'>·</span> optimization-based tuning: not yet implemented <span aria-hidden='true'>·</span> finals deliverable: Tier 1 only</span></div></header>
+<div class="ptitle" data-fm="page_title"><div class="ptitle-row"><h1>Sensitivity</h1></div><p class="lead">How the tracking error changes when one plant parameter moves. Evidence comes only from the committed sweep; until then, a live dev-split illustration.</p></div><section class="card " data-fm="card"><div class="card-hd"><div class="card-hd-l"><h2>Committed sensitivity sweep (E-S)</h2></div></div><div class="empty" data-fm="empty_state"><span class="ico" aria-hidden="true"></span><h2>No committed sweep — nothing is shown</h2><p class="muted">The pre-registered sweep runs inside the single held-out evaluation. It appears here only from that verified run.</p></div></section><section class="card " data-fm="card" data-mock="1"><div class="card-hd"><div class="card-hd-l"><h2>One dev episode, one parameter</h2></div><div class="card-hd-r"><span class="badge dev" data-fm="badge">Dev split · illustrative · not evidence</span><span class="badge whatif" data-fm="badge">What-if · your input</span><span class="mock" title="Synthetic number made for the mockup">MOCK</span></div></div><div class="cols c3"><div class="field" data-fm="select"><span class="field-label">Parameter to vary</span><div class="select " tabindex="0" role="button" aria-label="Parameter to vary"><span>Plant gain K</span></div></div><div class="field" data-fm="select"><span class="field-label">Dev episode</span><div class="select " tabindex="0" role="button" aria-label="Dev episode"><span>step · dev sample A</span></div></div><div class="field" data-fm="select"><span class="field-label">Controllers</span><div class="select " tabindex="0" role="button" aria-label="Controllers"><span>Legacy FFP, grid search, CEM, your gains</span></div></div></div><div class="chart-box"><div class="legend" data-fm="legend"><span class="legend-item"><svg viewBox="0 0 48 12" aria-hidden="true"><line class="ln s-you" x1="0" y1="6" x2="48" y2="6"/></svg>Your gains</span><span class="legend-item"><svg viewBox="0 0 48 12" aria-hidden="true"><line class="ln s-grid" x1="0" y1="6" x2="48" y2="6"/></svg>Grid search (dev, in-sample)</span><span class="legend-item"><svg viewBox="0 0 48 12" aria-hidden="true"><line class="ln s-cem" x1="0" y1="6" x2="48" y2="6"/></svg>CEM (dev, in-sample)</span><span class="legend-item"><svg viewBox="0 0 48 12" aria-hidden="true"><line class="ln s-legacy" x1="0" y1="6" x2="48" y2="6"/></svg>Legacy FFP</span></div><svg class="chart" viewBox="0 0 960 340" role="img" aria-labelledby="sens-t sens-d" data-fm="chart" preserveAspectRatio="xMidYMid meet">
+<title id="sens-t">IAE versus plant gain K on one dev episode (MOCK data)</title>
+<desc id="sens-d">Integrated absolute error of each controller as the plant gain is varied around the episode value. Synthetic.</desc>
+<line class="grid" x1="72" x2="936" y1="276.0" y2="276.0"/>
+<text class="tick" x="64" y="281.0" text-anchor="end">0</text>
+<line class="grid" x1="72" x2="936" y1="213.0" y2="213.0"/>
+<text class="tick" x="64" y="218.0" text-anchor="end">8</text>
+<line class="grid" x1="72" x2="936" y1="150.0" y2="150.0"/>
+<text class="tick" x="64" y="155.0" text-anchor="end">16</text>
+<line class="grid" x1="72" x2="936" y1="87.0" y2="87.0"/>
+<text class="tick" x="64" y="92.0" text-anchor="end">24</text>
+<line class="grid" x1="72" x2="936" y1="24.0" y2="24.0"/>
+<text class="tick" x="64" y="29.0" text-anchor="end">32</text>
+<line class="grid grid-v" x1="72.0" x2="72.0" y1="24" y2="276"/>
+<text class="tick" x="72.0" y="298" text-anchor="middle">0.6</text>
+<line class="grid grid-v" x1="288.0" x2="288.0" y1="24" y2="276"/>
+<text class="tick" x="288.0" y="298" text-anchor="middle">0.8</text>
+<line class="grid grid-v" x1="504.0" x2="504.0" y1="24" y2="276"/>
+<text class="tick" x="504.0" y="298" text-anchor="middle">1</text>
+<line class="grid grid-v" x1="720.0" x2="720.0" y1="24" y2="276"/>
+<text class="tick" x="720.0" y="298" text-anchor="middle">1.2</text>
+<line class="grid grid-v" x1="936.0" x2="936.0" y1="24" y2="276"/>
+<text class="tick" x="936.0" y="298" text-anchor="middle">1.4</text>
+<line class="axis" x1="72" x2="936" y1="276" y2="276"/>
+<line class="axis" x1="72" x2="72" y1="24" y2="276"/>
+<line class="ref" x1="504.0" x2="504.0" y1="24" y2="276"/>
+<text class="ref-label" x="510.0" y="40">episode value</text>
+<path class="ln s-legacy" d="M72.0 99.3 L126.0 117.4 L180.0 134.9 L234.0 152.0 L288.0 168.6 L342.0 184.8 L396.0 200.6 L450.0 216.0 L504.0 229.2 L558.0 217.8 L612.0 205.9 L666.0 193.8 L720.0 182.1 L774.0 170.1 L828.0 158.4 L882.0 146.9 L936.0 135.8"/>
+<path class="ln s-grid" d="M72.0 207.2 L126.0 211.2 L180.0 214.6 L234.0 217.6 L288.0 219.9 L342.0 221.8 L396.0 221.9 L450.0 220.9 L504.0 218.8 L558.0 215.7 L612.0 211.8 L666.0 207.0 L720.0 200.8 L774.0 192.4 L828.0 182.1 L882.0 169.6 L936.0 153.6"/>
+<path class="ln s-cem" d="M72.0 200.2 L126.0 204.7 L180.0 208.5 L234.0 211.9 L288.0 214.8 L342.0 217.4 L396.0 219.7 L450.0 221.7 L504.0 223.2 L558.0 222.9 L612.0 222.0 L666.0 220.5 L720.0 218.3 L774.0 215.6 L828.0 211.9 L882.0 207.3 L936.0 201.6"/>
+<path class="ln s-you" d="M72.0 210.2 L126.0 212.1 L180.0 213.2 L234.0 212.6 L288.0 209.8 L342.0 204.5 L396.0 194.9 L450.0 179.2 L504.0 156.8 L558.0 137.6 L612.0 123.1 L666.0 108.2 L720.0 89.8 L774.0 71.7 L828.0 56.5 L882.0 40.4 L936.0 26.2"/>
+<text class="wm" x="928" y="44" text-anchor="end">MOCK DATA</text>
+<text class="ax-title" x="504.0" y="328" text-anchor="middle">Plant gain K (dimensionless) · varied input</text>
+<text class="ax-title" transform="translate(18 150.0) rotate(-90)" text-anchor="middle">IAE (dimensionless)</text>
+</svg><p class="cap">Each point is one live run of the same dev episode with the plant gain replaced. It is not a sweep over held-out data.</p></div></section>
+</div>
+</main>
+</div>
+</body>
+</html>

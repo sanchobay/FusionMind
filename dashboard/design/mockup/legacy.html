@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legacy · FusionMind (mockup)</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="components.css">
+</head>
+<body>
+<div class="app">
+<nav class="sb" data-fm="sidebar" aria-label="Pages"><div class="sb-brand"><svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 L29 16 L16 29 L3 16 Z"/><path class="core" d="M16 10 L22 16 L16 22 L10 16 Z"/></svg><div><div class="sb-name">FusionMind</div><div class="sb-tag">research prototype</div></div></div><div class="sb-nav"><div class="sb-section"><span class="sb-cap">Start</span><a class="sb-link" href="index.html">Overview</a></div><div class="sb-section"><span class="sb-cap">Try it · dev split</span><a class="sb-link" href="simulation.html">Simulation</a><a class="sb-link" href="controller-settings.html">Controller Settings</a><a class="sb-link" href="optimization.html">Optimization</a></div><div class="sb-section"><span class="sb-cap">Evidence</span><a class="sb-link" href="results.html">Results</a><a class="sb-link" href="sensitivity.html">Sensitivity</a></div><div class="sb-section"><span class="sb-cap">Method and integrity</span><a class="sb-link" href="methodology.html">Methodology</a><a class="sb-link" href="tamper-check.html">Tamper check</a></div><div class="sb-section"><span class="sb-cap">Explainers</span><span class="sb-link is-disabled" aria-disabled="true"><span>Mission to Mars</span><span class="sb-pending">Pending ADR-014</span></span><span class="sb-link is-disabled" aria-disabled="true"><span>Engine control room</span><span class="sb-pending">Pending ADR-014</span></span></div><div class="sb-section"><span class="sb-cap">Archive</span><a class="sb-link" href="legacy.html" aria-current="page">Legacy</a></div></div><div class="sb-foot" data-fm="sidebar_status"><div class="sb-foot-row"><span>Held-out results</span><b>not run</b></div><div class="sb-foot-row"><span>Live runs</span><b>dev split</b></div><div class="sb-foot-row"><span>Network</span><b>offline</b></div></div><p class="sb-mockonly">Mockup only: <a href="states.html">kit states</a> · placeholders: <a href="mission-to-mars.html">mission</a>, <a href="engine-control-room.html">control room</a></p></nav>
+<main class="main" id="main">
+<div class="mock-ribbon" data-fm="mock_ribbon"><span class="mock" title="Synthetic number made for the mockup">MOCK</span><span>Design mockup · every
+number on these pages is synthetic and is not a result · static HTML, not the
+Streamlit app</span></div>
+<div class="block">
+<header class="hdr" data-fm="page_header"><div class="hdr-title"><svg class="glyph" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 L29 16 L16 29 L3 16 Z"/><path class="core" d="M16 10 L22 16 L16 22 L10 16 Z"/></svg><span data-title="registered">FusionMind: AI-Driven Optimization and Intelligent Control of Fusion Propulsion Systems for Deep Space Exploration</span></div><div class="hdr-sub" data-fm="subtitle">A reduced-order, fusion-propulsion-inspired control and optimization study.</div><div class="hdr-status" data-fm="status_line"><span class="lbl">Status</span><span>Research prototype <span aria-hidden='true'>·</span> no fusion or plasma simulation <span aria-hidden='true'>·</span> optimization-based tuning: not yet implemented <span aria-hidden='true'>·</span> finals deliverable: Tier 1 only</span></div></header>
+<div class="ptitle" data-fm="page_title"><div class="ptitle-row"><h1>Legacy</h1><div class="row"><span class="badge legacy" data-fm="badge">Legacy · toy demo</span></div></div><p class="lead">The V0.1 toy demo, kept reachable and unchanged in behaviour (FR-T1-13). A first-order dimensionless toy with a feedforward and proportional rule.</p></div><div class="callout warn" data-fm="callout" role="note"><span class="k">Toy demo</span><div>Normalized signals only; not a model of any device. Its final-step headline numbers are retired (FR-T1-12).</div></div><section class="card " data-fm="card" data-mock="1"><div class="card-hd"><div class="card-hd-l"><h2>Scenario controls</h2></div><div class="card-hd-r"><span class="badge legacy" data-fm="badge">Legacy · toy demo</span><span class="mock" title="Synthetic number made for the mockup">MOCK</span></div></div><div class="cols c2"><div class="field" data-fm="slider" data-mock="1"><span class="field-label"><span>Target signal (normalized %)</span><span class="num">70</span></span><div class="slider " style="--pos:70%" tabindex="0" role="slider" aria-label="Target signal (normalized %)" aria-valuetext="70"><span class="track"></span><span class="fill"></span><span class="thumb"></span></div><div class="slider-ends"><span>0</span><span>100</span></div></div><div class="field"><span class="field-label">Disturbance</span><span class="toggle on" data-fm="toggle" role="switch" tabindex="0" aria-checked="true"><span class="sw"></span>Apply temporary disturbance</span></div></div></section><section class="card " data-fm="card" data-mock="1"><div class="card-hd"><div class="card-hd-l"><h2>System response</h2></div><div class="card-hd-r"><span class="badge legacy" data-fm="badge">Legacy · toy demo</span><span class="mock" title="Synthetic number made for the mockup">MOCK</span></div></div><div class="chart-box"><div class="legend" data-fm="legend"><span class="legend-item"><svg viewBox="0 0 48 12" aria-hidden="true"><line class="ln s-setpoint" x1="0" y1="6" x2="48" y2="6"/></svg>Target</span><span class="legend-item"><svg viewBox="0 0 48 12" aria-hidden="true"><line class="ln s-legacy" x1="0" y1="6" x2="48" y2="6"/></svg>Response</span></div><svg class="chart" viewBox="0 0 960 320" role="img" aria-labelledby="legacy-response-t legacy-response-d" data-fm="chart" preserveAspectRatio="xMidYMid meet">
+<title id="legacy-response-t">System response (legacy toy demo) (MOCK data)</title>
+<desc id="legacy-response-d">Target and response of the V0.1 toy demo over 80 steps. Synthetic.</desc>
+<line class="grid" x1="72" x2="936" y1="256.0" y2="256.0"/>
+<text class="tick" x="64" y="261.0" text-anchor="end">0</text>
+<line class="grid" x1="72" x2="936" y1="198.0" y2="198.0"/>
+<text class="tick" x="64" y="203.0" text-anchor="end">25</text>
+<line class="grid" x1="72" x2="936" y1="140.0" y2="140.0"/>
+<text class="tick" x="64" y="145.0" text-anchor="end">50</text>
+<line class="grid" x1="72" x2="936" y1="82.0" y2="82.0"/>
+<text class="tick" x="64" y="87.0" text-anchor="end">75</text>
+<line class="grid" x1="72" x2="936" y1="24.0" y2="24.0"/>
+<text class="tick" x="64" y="29.0" text-anchor="end">100</text>
+<line class="grid grid-v" x1="72.0" x2="72.0" y1="24" y2="256"/>
+<text class="tick" x="72.0" y="278" text-anchor="middle">0</text>
+<line class="grid grid-v" x1="288.0" x2="288.0" y1="24" y2="256"/>
+<text class="tick" x="288.0" y="278" text-anchor="middle">20</text>
+<line class="grid grid-v" x1="504.0" x2="504.0" y1="24" y2="256"/>
+<text class="tick" x="504.0" y="278" text-anchor="middle">40</text>
+<line class="grid grid-v" x1="720.0" x2="720.0" y1="24" y2="256"/>
+<text class="tick" x="720.0" y="278" text-anchor="middle">60</text>
+<line class="grid grid-v" x1="936.0" x2="936.0" y1="24" y2="256"/>
+<text class="tick" x="936.0" y="278" text-anchor="middle">80</text>
+<line class="axis" x1="72" x2="936" y1="256" y2="256"/>
+<line class="axis" x1="72" x2="72" y1="24" y2="256"/>
+<path class="ln s-setpoint" d="M72.0 209.6 H82.8 V209.6 H93.6 V209.6 H104.4 V209.6 H115.2 V209.6 H126.0 V209.6 H136.8 V209.6 H147.6 V209.6 H158.4 V93.6 H169.2 V93.6 H180.0 V93.6 H190.8 V93.6 H201.6 V93.6 H212.4 V93.6 H223.2 V93.6 H234.0 V93.6 H244.8 V93.6 H255.6 V93.6 H266.4 V93.6 H277.2 V93.6 H288.0 V93.6 H298.8 V93.6 H309.6 V93.6 H320.4 V93.6 H331.2 V93.6 H342.0 V93.6 H352.8 V93.6 H363.6 V93.6 H374.4 V93.6 H385.2 V93.6 H396.0 V93.6 H406.8 V93.6 H417.6 V93.6 H428.4 V93.6 H439.2 V93.6 H450.0 V93.6 H460.8 V93.6 H471.6 V93.6 H482.4 V93.6 H493.2 V93.6 H504.0 V93.6 H514.8 V93.6 H525.6 V93.6 H536.4 V93.6 H547.2 V93.6 H558.0 V93.6 H568.8 V93.6 H579.6 V93.6 H590.4 V93.6 H601.2 V93.6 H612.0 V93.6 H622.8 V93.6 H633.6 V93.6 H644.4 V93.6 H655.2 V93.6 H666.0 V93.6 H676.8 V93.6 H687.6 V93.6 H698.4 V93.6 H709.2 V93.6 H720.0 V93.6 H730.8 V93.6 H741.6 V93.6 H752.4 V93.6 H763.2 V93.6 H774.0 V93.6 H784.8 V93.6 H795.6 V93.6 H806.4 V93.6 H817.2 V93.6 H828.0 V93.6 H838.8 V93.6 H849.6 V93.6 H860.4 V93.6 H871.2 V93.6 H882.0 V93.6 H892.8 V93.6 H903.6 V93.6 H914.4 V93.6 H925.2 V93.6"/>
+<path class="ln s-legacy" d="M72.0 209.6 H82.8 V209.6 H93.6 V209.6 H104.4 V209.6 H115.2 V209.6 H126.0 V209.6 H136.8 V209.6 H147.6 V209.6 H158.4 V187.3 H169.2 V168.2 H180.0 V153.0 H190.8 V140.9 H201.6 V131.2 H212.4 V123.6 H223.2 V117.4 H234.0 V112.6 H244.8 V108.7 H255.6 V105.6 H266.4 V103.2 H277.2 V101.2 H288.0 V99.7 H298.8 V98.4 H309.6 V97.4 H320.4 V96.7 H331.2 V96.0 H342.0 V95.5 H352.8 V95.1 H363.6 V94.8 H374.4 V94.6 H385.2 V94.4 H396.0 V98.2 H406.8 V101.2 H417.6 V103.6 H428.4 V105.5 H439.2 V107.0 H450.0 V108.2 H460.8 V109.2 H471.6 V109.9 H482.4 V110.6 H493.2 V111.0 H504.0 V111.4 H514.8 V111.7 H525.6 V112.0 H536.4 V112.2 H547.2 V108.4 H558.0 V105.4 H568.8 V103.0 H579.6 V101.1 H590.4 V99.5 H601.2 V98.3 H612.0 V97.4 H622.8 V96.6 H633.6 V96.0 H644.4 V95.5 H655.2 V95.1 H666.0 V94.8 H676.8 V94.6 H687.6 V94.4 H698.4 V94.2 H709.2 V94.1 H720.0 V94.0 H730.8 V93.9 H741.6 V93.8 H752.4 V93.8 H763.2 V93.8 H774.0 V93.7 H784.8 V93.7 H795.6 V93.7 H806.4 V93.7 H817.2 V93.6 H828.0 V93.6 H838.8 V93.6 H849.6 V93.6 H860.4 V93.6 H871.2 V93.6 H882.0 V93.6 H892.8 V93.6 H903.6 V93.6 H914.4 V93.6 H925.2 V93.6"/>
+<text class="wm" x="928" y="44" text-anchor="end">MOCK DATA</text>
+<text class="ax-title" x="504.0" y="308" text-anchor="middle">Simulation step</text>
+<text class="ax-title" transform="translate(18 140.0) rotate(-90)" text-anchor="middle">Normalized signal (0–100)</text>
+</svg></div></section><section class="card " data-fm="card" data-mock="1"><div class="card-hd"><div class="card-hd-l"><h2>Control signal and disturbance</h2></div><div class="card-hd-r"><span class="badge legacy" data-fm="badge">Legacy · toy demo</span><span class="mock" title="Synthetic number made for the mockup">MOCK</span></div></div><div class="chart-box"><div class="legend" data-fm="legend"><span class="legend-item"><svg viewBox="0 0 48 12" aria-hidden="true"><line class="ln s-cmd" x1="0" y1="6" x2="48" y2="6"/></svg>Command</span><span class="legend-item"><svg viewBox="0 0 48 12" aria-hidden="true"><line class="ln s-dist" x1="0" y1="6" x2="48" y2="6"/></svg>Disturbance</span></div><svg class="chart" viewBox="0 0 960 280" role="img" aria-labelledby="legacy-command-t legacy-command-d" data-fm="chart" preserveAspectRatio="xMidYMid meet">
+<title id="legacy-command-t">Control signal and disturbance (legacy toy demo) (MOCK data)</title>
+<desc id="legacy-command-d">Command and disturbance pulse of the V0.1 toy demo. Synthetic.</desc>
+<line class="grid" x1="72" x2="936" y1="200.0" y2="200.0"/>
+<text class="tick" x="64" y="205.0" text-anchor="end">0</text>
+<line class="grid" x1="72" x2="936" y1="120.0" y2="120.0"/>
+<text class="tick" x="64" y="125.0" text-anchor="end">50</text>
+<line class="grid" x1="72" x2="936" y1="40.0" y2="40.0"/>
+<text class="tick" x="64" y="45.0" text-anchor="end">100</text>
+<line class="grid grid-v" x1="72.0" x2="72.0" y1="24" y2="216"/>
+<text class="tick" x="72.0" y="238" text-anchor="middle">0</text>
+<line class="grid grid-v" x1="288.0" x2="288.0" y1="24" y2="216"/>
+<text class="tick" x="288.0" y="238" text-anchor="middle">20</text>
+<line class="grid grid-v" x1="504.0" x2="504.0" y1="24" y2="216"/>
+<text class="tick" x="504.0" y="238" text-anchor="middle">40</text>
+<line class="grid grid-v" x1="720.0" x2="720.0" y1="24" y2="216"/>
+<text class="tick" x="720.0" y="238" text-anchor="middle">60</text>
+<line class="grid grid-v" x1="936.0" x2="936.0" y1="24" y2="216"/>
+<text class="tick" x="936.0" y="238" text-anchor="middle">80</text>
+<line class="axis" x1="72" x2="936" y1="216" y2="216"/>
+<line class="axis" x1="72" x2="72" y1="24" y2="216"/>
+<path class="ln s-cmd" d="M72.0 168.0 H82.8 V168.0 H93.6 V168.0 H104.4 V168.0 H115.2 V168.0 H126.0 V168.0 H136.8 V168.0 H147.6 V168.0 H158.4 V40.0 H169.2 V42.8 H180.0 V52.0 H190.8 V59.3 H201.6 V65.2 H212.4 V69.8 H223.2 V73.5 H234.0 V76.5 H244.8 V78.8 H255.6 V80.7 H266.4 V82.2 H277.2 V83.4 H288.0 V84.3 H298.8 V85.1 H309.6 V85.7 H320.4 V86.1 H331.2 V86.5 H342.0 V86.8 H352.8 V87.1 H363.6 V87.3 H374.4 V87.4 H385.2 V87.5 H396.0 V87.6 H406.8 V85.8 H417.6 V84.3 H428.4 V83.2 H439.2 V82.3 H450.0 V81.5 H460.8 V80.9 H471.6 V80.5 H482.4 V80.1 H493.2 V79.8 H504.0 V79.6 H514.8 V79.4 H525.6 V79.2 H536.4 V79.1 H547.2 V79.0 H558.0 V80.9 H568.8 V82.3 H579.6 V83.5 H590.4 V84.4 H601.2 V85.1 H612.0 V85.7 H622.8 V86.2 H633.6 V86.6 H644.4 V86.8 H655.2 V87.1 H666.0 V87.3 H676.8 V87.4 H687.6 V87.5 H698.4 V87.6 H709.2 V87.7 H720.0 V87.8 H730.8 V87.8 H741.6 V87.9 H752.4 V87.9 H763.2 V87.9 H774.0 V87.9 H784.8 V87.9 H795.6 V88.0 H806.4 V88.0 H817.2 V88.0 H828.0 V88.0 H838.8 V88.0 H849.6 V88.0 H860.4 V88.0 H871.2 V88.0 H882.0 V88.0 H892.8 V88.0 H903.6 V88.0 H914.4 V88.0 H925.2 V88.0"/>
+<path class="ln s-dist" d="M72.0 200.0 H82.8 V200.0 H93.6 V200.0 H104.4 V200.0 H115.2 V200.0 H126.0 V200.0 H136.8 V200.0 H147.6 V200.0 H158.4 V200.0 H169.2 V200.0 H180.0 V200.0 H190.8 V200.0 H201.6 V200.0 H212.4 V200.0 H223.2 V200.0 H234.0 V200.0 H244.8 V200.0 H255.6 V200.0 H266.4 V200.0 H277.2 V200.0 H288.0 V200.0 H298.8 V200.0 H309.6 V200.0 H320.4 V200.0 H331.2 V200.0 H342.0 V200.0 H352.8 V200.0 H363.6 V200.0 H374.4 V200.0 H385.2 V200.0 H396.0 V202.7 H406.8 V202.7 H417.6 V202.7 H428.4 V202.7 H439.2 V202.7 H450.0 V202.7 H460.8 V202.7 H471.6 V202.7 H482.4 V202.7 H493.2 V202.7 H504.0 V202.7 H514.8 V202.7 H525.6 V202.7 H536.4 V202.7 H547.2 V200.0 H558.0 V200.0 H568.8 V200.0 H579.6 V200.0 H590.4 V200.0 H601.2 V200.0 H612.0 V200.0 H622.8 V200.0 H633.6 V200.0 H644.4 V200.0 H655.2 V200.0 H666.0 V200.0 H676.8 V200.0 H687.6 V200.0 H698.4 V200.0 H709.2 V200.0 H720.0 V200.0 H730.8 V200.0 H741.6 V200.0 H752.4 V200.0 H763.2 V200.0 H774.0 V200.0 H784.8 V200.0 H795.6 V200.0 H806.4 V200.0 H817.2 V200.0 H828.0 V200.0 H838.8 V200.0 H849.6 V200.0 H860.4 V200.0 H871.2 V200.0 H882.0 V200.0 H892.8 V200.0 H903.6 V200.0 H914.4 V200.0 H925.2 V200.0"/>
+<text class="wm" x="928" y="44" text-anchor="end">MOCK DATA</text>
+<text class="ax-title" x="504.0" y="268" text-anchor="middle">Simulation step</text>
+<text class="ax-title" transform="translate(18 120.0) rotate(-90)" text-anchor="middle">Normalized signals</text>
+</svg></div></section><div class="row"><a class="btn " data-fm="button" href="#" role="button">Download scenario data (CSV)</a></div>
+</div>
+</main>
+</div>
+</body>
+</html>
