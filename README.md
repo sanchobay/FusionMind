@@ -3,21 +3,25 @@
 **Registered title:** FusionMind: AI-Driven Optimization and Intelligent Control of Fusion Propulsion Systems for Deep Space Exploration
 **Scope:** *A reduced-order, fusion-propulsion-inspired control and optimization study.*
 **Competition:** WISPO Bali Finals, December 2026 (exact date to be confirmed)
-**Status line:** Research prototype · no fusion or plasma simulation · optimization-based tuning: **not yet implemented** · finals deliverable: Tier 1 only
+**Status line:** Research prototype · no fusion or plasma simulation · controller-tuning code implemented · optimization-based tuning comparison: planned, not yet evaluated
 
 > The registered title names the research direction. It does **not** mean that an AI controller or a fusion-propulsion simulation has been implemented or validated (ADR-003, ADR-004).
 
-## Project status (2026-11-23)
+## Project status on 8 December 2026
+
 | Item | Status |
 |---|---|
-| Scientific scope | **Approved:** Scope B, in tiers (ADR-002) |
-| Tier 1 — robust-control benchmark on a dimensionless surrogate plant (**finals deliverable**) | Specified; **not implemented** |
-| Tier 2 — reduced-order power-to-thrust model with a parametric, uncertain power source | **Optional future work**; built only if feasibility Gate G3 passes (default: not built) |
-| Scope C — 0-D plasma burn modelling | **Deferred** (future work) |
-| Optimization-based controller tuning (candidate C), compared with equal-budget grid search (B2); nominal PID (B1) as reference | **Not implemented** (planned; ADR-004, ADR-006) |
+| Scientific scope | Scope B approved in tiers (ADR-002). |
+| Tier 1 | The simulation core, development harness and controller-tuning components are implemented. Formal simulation-core acceptance remains pending. |
+| WISPO delivery | Sanzhar reports that he and Yelzhan jointly selected G4-I, the infrastructure-only delivery path, in person on December 8. Formal G4-I sign-off is pending. |
+| Optimization-based controller tuning comparison | Planned under ADR-004 and ADR-006. Candidate C and equal-budget grid search (B2) are implemented. Nominal PID (B1) is a reference. |
 | Machine-learning / neural-network controller | **Not implemented, not planned for the MVP** |
-| Experimental results | **None yet.** No protocol is frozen (Gate G2). The held-out test split can only be evaluated after the protocol and gains locks are committed following the single canonical workflow in TRD §7.6, with every held-out attempt recorded and disclosed. |
-| Current app (`app.py`) | V0.1 **legacy toy demo**: a dimensionless first-order system with a feedforward + proportional controller |
+| Experimental results | **None yet.** Comparative experiments are pending G2. G2b is also pending. Held-out evaluation follows the protocol and gains locks and the attempt recording and disclosure requirements in [TRD §7.6](docs/TRD.md#76-canonical-experimental-workflow-normative-the-single-source-for-adr-007-and-implementation_plan). |
+| Current app (`app.py`) | V0.1 legacy demo of a dimensionless first-order system with a feedforward and proportional controller. |
+| Tier 2 | Optional reduced-order power-to-thrust model with a parametric, uncertain power source. Subject to G3, which defaults to no-go. |
+| Scope C | Deferred 0-D plasma burn modelling. |
+
+The Kazakhstan WISPO roster has three participants, including an exhibition-materials contributor. Scientific sign-off stays with the two teammates under IMPLEMENTATION_PLAN §1.2. Repository access follows ADR-012.
 
 ## Scientific disclaimer
 - This project does **not** simulate fusion plasma, a fusion reactor or a fusion engine. Nothing here has been validated against any real device.
@@ -88,7 +92,7 @@ python -m pip check
 | `docs/TRD.md` | Architecture, interfaces, models, configuration, provenance, integrity rules |
 | `docs/IMPLEMENTATION_PLAN.md` | Milestones M1–M6 (+ optional M7), gates G0–G4 (G4-E evidence / G4-I infrastructure-only), protected rehearsal period |
 | `docs/TEST_PLAN.md` | Test IDs and the claims checklist |
-| `docs/ADR-001.md` … `docs/ADR-013.md` | Architecture and scientific decisions. G0 accepted ADR-002 Amendment 1 and ADR-009, ADR-010, ADR-012, and ADR-013. ADR-003's title and subtitle are accepted and its remaining provisions are proposed. |
+| `docs/ADR-001.md` … `docs/ADR-013.md` | Architecture and scientific decisions. G0 accepted ADR-002 Amendment 1 and ADR-009, ADR-010, ADR-012, and ADR-013. ADR-003’s title and subtitle are accepted. The December 7–8 records document agreement on ADR-003 items 2–5 (the provisions due at G2). Those provisions apply provisionally and become effective at G2 after formal sign-off. See the [December 8 in-person confirmation](docs/RESEARCH_LOG.md#2026-12-08-asiaalmaty--in-person-confirmation-and-delivery-selection). |
 | `docs/RESEARCH_LOG.md` | Decisions, unresolved items, citation register, future pre-registration |
 
 ## Workflow
