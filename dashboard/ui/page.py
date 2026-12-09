@@ -2,23 +2,49 @@
 
 Everything that calls Python is a native Streamlit widget (screen keys, theme
 keys). The screen and the theme live in the session and in the address
-(``?screen=results&theme=dark``), so a link opens the same view.
+(``?screen=tamper&theme=dark``), so a link opens the same view.
+
+The result screen is in the developer view only (:func:`available`). A visitor
+(the jury view) never gets it, with or without a verified final result: it has
+no key in the top bar and its address opens the Overview.
 """
 
 from __future__ import annotations
 
 import streamlit as st
 
+from dashboard.backend import mode
+from dashboard.backend import results as R
 from dashboard.ui import kit, theme
 
 SCREENS = (
     ("overview", "Overview"),
     ("break", "Break the controller"),
     ("results", "Results"),
-    ("tamper", "Tamper check"),
+    ("tamper", "Try to cheat"),
 )
 SLUGS = tuple(slug for slug, _ in SCREENS)
 LABELS = dict(SCREENS)
+RESULT = "results"
+
+
+def available() -> tuple[str, ...]:
+    """The screens on offer, in the order of the top bar.
+
+    The jury view (backend/mode.py) shows no result, so it has no result screen.
+    The developer view always has it, to show the loader's checks.
+    """
+    if mode.jury():
+        return tuple(slug for slug in SLUGS if slug != RESULT)
+    return SLUGS
+
+
+def evaluated(view: R.ResultsView) -> bool:
+    """The status line may say "evaluated": developer view, one verified final result.
+
+    A visitor always reads "experiments pending" (form 03 of the delivery review).
+    """
+    return view.state is R.ResultsState.EVIDENCE and not mode.jury()
 
 
 def _param(name: str, allowed: tuple[str, ...], default: str) -> str:
@@ -26,11 +52,14 @@ def _param(name: str, allowed: tuple[str, ...], default: str) -> str:
     return value if value in allowed else default
 
 
-def init_state() -> tuple[str, str]:
-    """Return (screen, theme); on a fresh session they come from the address."""
+def init_state(allowed: tuple[str, ...] = SLUGS) -> tuple[str, str]:
+    """Return (screen, theme); on a fresh session they come from the address.
+
+    A screen that is not on offer (``allowed``) opens the first one, the Overview.
+    """
     ss = st.session_state
-    if ss.get("fm_screen") not in SLUGS:
-        ss["fm_screen"] = _param("screen", SLUGS, SLUGS[0])
+    if ss.get("fm_screen") not in allowed:
+        ss["fm_screen"] = _param("screen", allowed, allowed[0])
     if ss.get("fm_theme") not in theme.THEMES:
         ss["fm_theme"] = _param("theme", theme.THEMES, theme.DEFAULT_THEME)
     return ss["fm_screen"], ss["fm_theme"]
@@ -71,7 +100,7 @@ def css(theme_name: str) -> None:
     st.html(theme.page_css(theme_name))
 
 
-def top_bar(active: str, theme_name: str) -> None:
+def top_bar(active: str, theme_name: str, allowed: tuple[str, ...] = SLUGS) -> None:
     with st.container(key="fm-topbar", horizontal=True, vertical_alignment="center"):
         st.markdown(
             '<p class="brand" translate="no">FusionMind</p>'
@@ -81,6 +110,8 @@ def top_bar(active: str, theme_name: str) -> None:
         )
         with st.container(key="fm-modes", horizontal=True, width="content"):
             for slug, label in SCREENS:
+                if slug not in allowed:
+                    continue
                 st.button(
                     label,
                     key=f"nav-{slug}",
@@ -99,5 +130,5 @@ def top_bar(active: str, theme_name: str) -> None:
                 )
 
 
-def nameplate() -> None:
-    html(kit.nameplate())
+def nameplate(evaluated: bool = False) -> None:
+    html(kit.nameplate(evaluated))

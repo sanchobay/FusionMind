@@ -1,9 +1,16 @@
-/* The bench: scope, thrust gauge, Mars example, pickers, faders, run key, seal.
+/* The bench: scope, output gauge, picker, faders, run key, seal (and, in the developer
+ * view, the Mars example).
  * Numbers come from FMSim (sim.js), the browser port of the core, and only after
  * FMSim.selfCheck has matched the Python backend's reference runs.
- * One key runs a practice run: it sweeps the scope, drives both needles (or flies
- * the craft of the Mars example) from the same traces, states a verdict computed
- * from that run's numbers and seals the run with the hash of its inputs. */
+ * One key runs a practice case: it sweeps the scope, drives the needle (or flies
+ * the craft of the Mars example) from the same trace, says in one sentence what
+ * happened in that run and seals the run with the hash of its inputs.
+ * Two views, chosen by the payload (backend/mode.py). SOLO, what a visitor sees:
+ * one controller, one trace, one dial, one sentence about that run, no comparison,
+ * no picture but the scope and the gauge.
+ * Otherwise the developer view: two channels, A and B, a paired sentence, a
+ * score table and the Mars example. The markup of the other view is not in the
+ * document at all, so a display is offered only when its pane is there. */
 (function () {
   "use strict";
   var DATA = JSON.parse(document.getElementById("fm-data").textContent);
@@ -12,9 +19,10 @@
   var XMAX = 48, YMIN = 1, YMAX = 5, NX = 8, NY = 8;  /* 6 steps and 0.5 per division */
   var SWEEP = 120;                                    /* the dial: 240 degrees for the same 1..5 scale */
   var DURATION = 6200;                                /* ms for one run */
-  var STORE = "fm-bench-v3";
+  var SOLO = DATA.solo === true, SLOTS = SOLO ? ["a"] : ["a", "b"];
+  var STORE = SOLO ? "fm-bench-solo-v1" : "fm-bench-v3";
   var RUN_LABEL = "Hit it with a disturbance", CALM_LABEL = "Run it with no disturbance", SKIP_LABEL = "Skip to the end";
-  var RUNNING = "Running: closer to the thrust target is better.";
+  var RUNNING = "Running: closer to the target is better.";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function q(s) { return document.querySelector(s); }
@@ -28,7 +36,7 @@
   function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function fmt(v, digits) { return v.toFixed(digits).replace("-", "−"); }
-  function nb(text) { return text.replace(/(\d) (steps?|of)/g, "$1 $2").replace(/(step|run|of) (\d)/g, "$1 $2"); }
+  function nb(text) { return text.replace(/(\d) (steps?|of)\b/g, "$1 $2").replace(/\b(step|run|case|of) (\d)/g, "$1 $2"); }
   function ctrlById(id) { return DATA.controllers.filter(function (c) { return c.id === id; })[0]; }
 
   /* ---- state ---- */
@@ -40,7 +48,7 @@
     return { def: f, n: n, value: value, start: start, index: start };
   });
   var you = ctrlById("you");
-  var state = { a: "legacy", b: "cem", gains: you.gains.slice(), next: 0, shown: -1, hasRun: false, view: "gauge", fly: "a", adv: false };
+  var state = { a: DATA.controllers[0].id, b: ctrlById("cem") ? "cem" : DATA.controllers[0].id, gains: you.gains.slice(), next: 0, shown: -1, hasRun: false, view: "gauge", fly: "a", adv: false };
   var last = null, prev = null, phase = "idle", armed = false, raf = 0, cursor = 0, started = 0;
   var EV = { first: -1, dist: -1 };                   /* steps of the new target and of the disturbance in the run shown */
   var check = null;
@@ -71,8 +79,8 @@
       if (ctrlById(s.b)) state.b = s.b;
       if (Array.isArray(s.gains) && s.gains.length === 3) state.gains = s.gains.map(Number);
       state.next = s.next | 0; state.shown = s.shown | 0; state.hasRun = !!s.hasRun;
-      if (s.view === "mission") state.view = "mission";
-      if (s.fly === "b") state.fly = "b";
+      if (s.view === "mission" && q('[data-pane="mission"]')) state.view = "mission";
+      if (!SOLO && s.fly === "b") state.fly = "b";
       state.adv = !!s.adv;
       (s.idx || []).forEach(function (i, n) { if (faders[n]) faders[n].index = clamp(i | 0, 0, faders[n].n); });
     } catch (e) { /* start fresh */ }
@@ -164,14 +172,15 @@
     f.out.textContent = text; f.input.setAttribute("aria-valuetext", text);
   }
   function names() {
-    ["a", "b"].forEach(function (k, i) {
+    SLOTS.forEach(function (k, i) {
       /* inside the display a name belongs to the run on show; a new choice in a picker names the next run */
-      var label = last ? last.runs[i].ctrl.label : ctrlById(state[k]).label;
+      var label = last ? last.runs[i].ctrl.label : ctrlById(state[k]).label, fly = q('[data-fly="' + k + '"]');
       qa('[data-name="' + k + '"]').forEach(function (n) { n.textContent = label; });
-      q('[data-fly="' + k + '"]').setAttribute("aria-label", "Fly the craft with controller " + k.toUpperCase() + ", " + label);
+      if (fly) fly.setAttribute("aria-label", "Fly the craft with controller " + k.toUpperCase() + ", " + label);
     });
   }
-  function trims() { q("[data-trims]").hidden = !(state.a === "you" || state.b === "you"); layout(); }
+  function usesYou() { return SLOTS.some(function (k) { return state[k] === "you"; }); }
+  function trims() { q("[data-trims]").hidden = !usesYou(); layout(); }
   /* the key says what it will do: with the disturbance fader at zero there is nothing to hit the run with */
   function runLabel() { return values().disturbance > 0 ? RUN_LABEL : CALM_LABEL; }
   function idleLine() { return "No run yet. Press “" + runLabel() + "”."; }
@@ -191,7 +200,7 @@
     qa("[data-pane]").forEach(function (p) { p.hidden = p.getAttribute("data-pane") !== state.view; });
   }
   function setView(view) {
-    if (view === state.view) return;
+    if (view === state.view || !q('[data-pane="' + view + '"]')) return;
     state.view = view; pressed(); save();
     sized = ""; layout();
   }
@@ -202,7 +211,7 @@
     if (last && phase === "sealed" && !reduced.matches) play();   /* watch the other controller fly the same run */
   }
 
-  /* ---- geometry shared by the scope and the dials: one thrust scale, 1 to 5 ---- */
+  /* ---- geometry shared by the scope and the dials: one output scale, 1 to 5 ---- */
   var G = { w: 0, h: 0, l: 28, t: 22, b: 26, pw: 0, ph: 0 };
   function xPix(k) { return G.l + (G.pw * k) / XMAX; }
   function yPix(v) { return G.t + G.ph * (1 - (v - YMIN) / (YMAX - YMIN)); }
@@ -223,7 +232,7 @@
     });
   }
 
-  var parts = {};
+  var parts = {}, UNITS = "output, dimensionless";
   function buildScope() {
     var svg = q("[data-chart]"), box = svg.parentNode;
     G.w = Math.max(160, Math.floor(box.clientWidth)); G.h = Math.max(150, Math.floor(box.clientHeight));
@@ -236,8 +245,8 @@
     for (i = 1; i < NX; i++) { x = Math.round(G.l + (G.pw * i) / NX) + 0.5; el("line", { x1: x, x2: x, y1: G.t, y2: G.t + G.ph, "class": "ch-grat" }, svg); }
     for (i = 1; i < NY; i++) { y = Math.round(G.t + (G.ph * i) / NY) + 0.5; el("line", { x1: G.l, x2: G.l + G.pw, y1: y, y2: y, "class": "ch-grat" }, svg); }
     el("rect", { x: G.l + 0.5, y: G.t + 0.5, width: G.pw - 1, height: G.ph - 1, "class": "ch-frame" }, svg);
-    var title = el("text", { x: G.l, y: 14, "class": "ch-tick" }, svg);
-    title.textContent = "thrust, model units";
+    parts.title = el("text", { x: G.l, y: 14, "class": "ch-tick" }, svg);
+    parts.title.textContent = UNITS;
     for (i = 0; i <= NX; i += small ? 4 : 2) {
       var tx = el("text", { x: xPix((XMAX * i) / NX), y: G.t + G.ph + 18, "class": "ch-tick", "text-anchor": i === 0 ? "start" : i === NX ? "end" : "middle" }, svg);
       tx.textContent = String((XMAX * i) / NX) + (i === NX ? " time steps" : "");
@@ -250,8 +259,7 @@
     parts.ghost = el("g", { "clip-path": "url(#plot)" }, svg);
     var tr = el("g", { "clip-path": "url(#plot)" }, svg);
     parts.sp = el("polyline", { "class": "ch-line s-sp" }, tr);
-    parts.a = el("polyline", { "class": "ch-line s-a" }, tr);
-    parts.b = el("polyline", { "class": "ch-line s-b" }, tr);
+    SLOTS.forEach(function (k) { parts[k] = el("polyline", { "class": "ch-line s-" + k }, tr); });
     parts.labels = el("g", {}, svg);                     /* names sit over the traces, on a rim of the screen's colour */
   }
   function mark(k, label) {
@@ -274,7 +282,7 @@
     return k + 1 < series.length ? series[k] + (series[k + 1] - series[k]) * f : series[series.length - 1];
   }
 
-  /* ---- the thrust gauge: one dial per controller, same scale as the scope ---- */
+  /* ---- the output gauge: one dial per controller, same scale as the scope ---- */
   var dials = {};
   function ang(v) { return ((clamp(v, YMIN - 0.06, YMAX + 0.06) - (YMIN + YMAX) / 2) / ((YMAX - YMIN) / 2)) * SWEEP; }
   function pt(cx, cy, r, a) { var rad = (a * Math.PI) / 180; return [cx + r * Math.sin(rad), cy - r * Math.cos(rad)]; }
@@ -287,10 +295,10 @@
     var W = Math.max(120, Math.floor(box.clientWidth)), H = Math.max(120, Math.floor(box.clientHeight));
     svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     clear(svg);
-    var stacked = H >= 1.5 * W;                         /* a tall box: A above B */
-    var cw = stacked ? W : W / 2, ch = stacked ? H / 2 : H;
+    var count = SLOTS.length, stacked = count > 1 && H >= 1.5 * W;   /* a tall box: A above B */
+    var cw = stacked ? W : W / count, ch = stacked ? H / count : H;
     var R = clamp(Math.floor(Math.min(cw / 2 - 6, ch / 2 - 3)), 48, 200);
-    ["a", "b"].forEach(function (k, i) {
+    SLOTS.forEach(function (k, i) {
       var cx = stacked ? W / 2 : cw * i + cw / 2, cy = stacked ? ch * i + ch / 2 : H / 2;
       dials[k] = dial(svg, k, Math.round(cx), Math.round(cy), R);
     });
@@ -320,18 +328,20 @@
     var needle = el("g", {}, g);
     el("line", { x1: cx, y1: cy + 9, x2: cx, y2: cy - rs + 4, "class": "g-needle" }, needle);
     el("circle", { cx: cx, cy: cy, r: 4.5, "class": "g-hub" }, g);
-    el("rect", { x: cx - R + 0.5, y: cy - R + 0.5, width: 21, height: 21, rx: 3, "class": "g-badge" }, g);
-    var letter = el("text", { x: cx - R + 11, y: cy - R + 11.5, "class": "g-letter", "text-anchor": "middle", "dominant-baseline": "central" }, g);
-    letter.textContent = k.toUpperCase();
+    if (!SOLO) {                                         /* two dials: each carries its controller's letter */
+      el("rect", { x: cx - R + 0.5, y: cy - R + 0.5, width: 21, height: 21, rx: 3, "class": "g-badge" }, g);
+      var letter = el("text", { x: cx - R + 11, y: cy - R + 11.5, "class": "g-letter", "text-anchor": "middle", "dominant-baseline": "central" }, g);
+      letter.textContent = k.toUpperCase();
+    }
     /* room for the reading: the chord of the dial at its baseline, less the bezel;
        on a full dial the reading sits between the end numerals (1 and 5), so the gap between them */
     var dy = base - cy, room = 2 * Math.sqrt(Math.max(0, (R - 6) * (R - 6) - dy * dy)) - 8;
     if (!small) room = Math.min(room, 2 * (Math.sin((SWEEP * Math.PI) / 180) * (rs - 23) - 9));
     return { cx: cx, cy: cy, R: R, rs: rs, sweep: sweep, bug: bug, band: band, val: val, tgt: tgt, needle: needle, face: face, small: small, room: room };
   }
-  /* one dial at one moment: needle = thrust y, mark = target r, thick arc = range since the last event.
-     While the run moves, the reading is the thrust now. Once it is sealed, the needle rests where the
-     run ended and the reading gives the range (lowest and highest thrust since the last event): the
+  /* one dial at one moment: needle = output y, mark = target r, thick arc = range since the last event.
+     While the run moves, the reading is the output now. Once it is sealed, the needle rests where the
+     run ended and the reading gives the range (lowest and highest output since the last event): the
      value of the last step is not a result (UI_RULES R-14). The face says "range", not "swing":
      "swings past the target" is the overshoot's name in the table and the verdict. */
   function setDial(k, y, r, lo, hi, rest) {
@@ -342,7 +352,7 @@
     d.val.textContent = rest ? fmt(lo, 1) + "–" + fmt(hi, 1) : fmt(y, 2);
     d.val.setAttribute("class", "g-val");
     if (rest && d.val.getComputedTextLength() > d.room) d.val.setAttribute("class", "g-val is-tight");
-    if (d.face) d.face.textContent = rest ? "range" : "thrust";
+    if (d.face) d.face.textContent = rest ? "range" : "output";
     d.tgt.textContent = !rest && (y > YMAX || y < YMIN) ? "off the scale" : "target " + fmt(r, 2);
   }
   /* the events of the run on the screen: the step where the target changes, the step where the disturbance starts */
@@ -368,11 +378,12 @@
      rows reaches up into the orbit: both get a strip of their own, and the display then needs that much more
      height (--strip). The key is measured as tall as it can get: the longer scale note, either craft's letter. */
   var TILTED = "orbits roughly to scale (tilted view)", FLAT = "orbits roughly to scale", strip = 0;
+  function flownText(k) { return SOLO ? "flown path" : "flown by " + k.toUpperCase(); }
   function keyRoom() {
     var foot = q("[data-mission-foot]"), note = q("[data-scale-note]"), flownBy = q("[data-key-text]"), tall = 0;
     var was = [note.textContent, flownBy.textContent];
     note.textContent = TILTED + "; drift not to scale";
-    ["A", "B"].forEach(function (letter) { flownBy.textContent = "flown by " + letter; tall = Math.max(tall, foot.offsetHeight); });
+    SLOTS.forEach(function (k) { flownBy.textContent = flownText(k); tall = Math.max(tall, foot.offsetHeight); });
     note.textContent = was[0]; flownBy.textContent = was[1];
     strip = (foot.parentNode.clientWidth < 480 || tall > 1.5 * parseFloat(getComputedStyle(foot).lineHeight)) ? tall + 4 : 0;
     q(".m-row").style.setProperty("--strip", strip + "px");
@@ -428,7 +439,7 @@
     body.t.setAttribute("x", (dx * 11).toFixed(1)); body.t.setAttribute("y", (dy * 11 + (dy > 0.3 ? 9 : dy < -0.3 ? -1 : 4)).toFixed(1));
     body.t.setAttribute("text-anchor", dx > 0.35 ? "start" : dx < -0.35 ? "end" : "middle");
   }
-  /* the craft at fraction f of the planned arc, pushed sideways by the thrust error at that moment */
+  /* the craft at fraction f of the planned arc, pushed sideways by the output error at that moment */
   function craftAt(f, err) {
     var p = mXY(arcPoint(f)), a = mXY(arcPoint(Math.max(0, f - 0.004))), b = mXY(arcPoint(Math.min(1, f + 0.004)));
     var tx = b[0] - a[0], ty = b[1] - a[1], n = Math.sqrt(tx * tx + ty * ty) || 1;
@@ -468,7 +479,7 @@
       spans.forEach(function (sp, i) { sp.setAttribute("x", x.toFixed(1)); sp.setAttribute("y", (y + 4 - (lines.length - 1) * 8 + i * 16).toFixed(1)); });
       return true;
     }
-    [[EV.first, ["new thrust target"], ["new thrust", "target"]], [EV.dist, ["disturbance"], null]].forEach(function (ev) {
+    [[EV.first, ["new output target"], ["new output", "target"]], [EV.dist, ["disturbance"], null]].forEach(function (ev) {
       if (ev[0] < 0) return;
       var c = craftAt(ev[0] / (STEPS - 1), 0);
       var tick = el("line", { x1: (c.x - c.nx * 5).toFixed(1), y1: (c.y - c.ny * 5).toFixed(1), x2: (c.x + c.nx * 5).toFixed(1), y2: (c.y + c.ny * 5).toFixed(1), "class": "m-tick" }, MS.events);
@@ -481,7 +492,7 @@
       var c = craftAt(k / (STEPS - 1), run.y[k] - inp.setpoint[k]);
       MS.track.push(c.x.toFixed(1) + "," + c.y.toFixed(1));
     }
-    ["a", "b"].forEach(function (key, i) {
+    SLOTS.forEach(function (key, i) {
       var y = last.runs[i].y, sum = 0, out = [];
       for (var n = 0; n < STEPS; n++) { sum += Math.abs(inp.setpoint[n] - y[n]) * inp.dt; out.push(sum); }
       MS.cum[key] = out; MS.most = Math.max(MS.most, sum);
@@ -498,11 +509,11 @@
     MS.craft.setAttribute("class", "m-craft m-" + state.fly);
     MS.path.setAttribute("class", "m-path m-" + state.fly);
     q("[data-key-flown]").setAttribute("class", "trace m-k-flown m-" + state.fly);
-    q("[data-key-text]").textContent = "flown by " + state.fly.toUpperCase();
+    q("[data-key-text]").textContent = flownText(state.fly);
     MS.jet.setAttribute("x2", (-5 - Math.max(0, y) * MS.plume).toFixed(1));
-    ["a", "b"].forEach(function (key) {
-      var cum = MS.cum[key], v = cum.length > 1 ? at(cum, t) : 0;
-      q('[data-waste="' + key + '"] .w-fill').setAttribute("width", (MS.most > 0 ? (100 * v) / MS.most : 0).toFixed(2));
+    SLOTS.forEach(function (key) {                      /* the bars exist in the developer view only */
+      var cum = MS.cum[key], v = cum.length > 1 ? at(cum, t) : 0, bar = q('[data-waste="' + key + '"] .w-fill');
+      if (bar) bar.setAttribute("width", (MS.most > 0 ? (100 * v) / MS.most : 0).toFixed(2));
     });
   }
 
@@ -513,17 +524,16 @@
     if (!last) {
       var ep = DATA.episodes[0];
       parts.sp.setAttribute("points", points(ep.setpoint, STEPS - 1));
-      parts.a.setAttribute("points", ""); parts.b.setAttribute("points", "");
-      setDial("a", ep.x0, ep.setpoint[0], ep.x0, ep.x0, false); setDial("b", ep.x0, ep.setpoint[0], ep.x0, ep.x0, false);
+      SLOTS.forEach(function (k) { parts[k].setAttribute("points", ""); setDial(k, ep.x0, ep.setpoint[0], ep.x0, ep.x0, false); });
       return;
     }
-    var inp = last.inputs, A = last.runs[0], B = last.runs[1], r = at(inp.setpoint, t);
+    var inp = last.inputs, r = at(inp.setpoint, t), rest = phase === "sealed" && t >= STEPS - 1;
     parts.sp.setAttribute("points", points(inp.setpoint, STEPS - 1));
-    parts.a.setAttribute("points", points(A.y, t));
-    parts.b.setAttribute("points", points(B.y, t));
-    var ra = range(A.y, t), rb = range(B.y, t), rest = phase === "sealed" && t >= STEPS - 1;
-    setDial("a", at(A.y, t), r, ra[0], ra[1], rest);
-    setDial("b", at(B.y, t), r, rb[0], rb[1], rest);
+    SLOTS.forEach(function (k, i) {
+      var y = last.runs[i].y, span = range(y, t);
+      parts[k].setAttribute("points", points(y, t));
+      setDial(k, at(y, t), r, span[0], span[1], rest);
+    });
   }
   function targetSpot(inp, first) {
     var wide = 44, yT = yPix(inp.setpoint[first >= 0 ? first : 0]), x0 = xPix(first >= 0 ? first + 1 : 0) + 4, x1 = G.l + G.pw - 6 - wide;
@@ -533,8 +543,8 @@
     if (!last || !spots.length) return [x0, yT - 7];
     for (i = 0; i < spots.length; i++) {
       var free = true;
-      for (n = 0; n < 2 && free; n++) {
-        for (k = 0; k <= (STEPS - 1) * 4 && free; k++) {              /* every quarter step of both traces */
+      for (n = 0; n < last.runs.length && free; n++) {
+        for (k = 0; k <= (STEPS - 1) * 4 && free; k++) {              /* every quarter step of every trace */
           var px = xPix(k / 4), py = yPix(at(last.runs[n].y, k / 4));
           if (px > spots[i][0] - 3 && px < spots[i][0] + wide + 3 && py > spots[i][1] - 14 && py < spots[i][1] + 5) free = false;
         }
@@ -550,9 +560,11 @@
     if (state.view === "mission") {
       track();
       q("[data-mission]").setAttribute("aria-label", "Example view, illustration only: the Sun, the orbits of Earth and Mars, a planned arc from Earth to Mars and one small craft" +
-        (last ? " flown by controller " + state.fly.toUpperCase() + ", " + flown().ctrl.label + "." : ". No run yet."));
+        (!last ? ". No run yet." : SOLO ? ". Its drift off the arc follows the output error of " + flown().ctrl.label + "."
+          : " flown by controller " + state.fly.toUpperCase() + ", " + flown().ctrl.label + "."));
       return;
     }
+    parts.title.textContent = last ? nb(UNITS + " · " + runName() + " of " + DATA.episodes.length) : UNITS;
     clear(parts.marks); clear(parts.ghost); clear(parts.labels);
     if (first >= 0) mark(first, "new target");
     if (dist >= 0) mark(dist, "disturbance");
@@ -561,34 +573,39 @@
     var tl = el("text", { x: spot[0], y: spot[1], "class": "ch-mark-label" }, parts.labels);
     tl.textContent = "target";
     if (prev) {
-      el("polyline", { "class": "ch-line s-ghost", points: points(prev.runs[0].y, STEPS - 1) }, parts.ghost);
-      el("polyline", { "class": "ch-line s-ghost s-ghost-b", points: points(prev.runs[1].y, STEPS - 1) }, parts.ghost);
+      prev.runs.forEach(function (run, i) {
+        el("polyline", { "class": "ch-line s-ghost" + (i ? " s-ghost-b" : ""), points: points(run.y, STEPS - 1) }, parts.ghost);
+      });
       var gl = el("text", { x: G.l + G.pw - 6, y: G.t + G.ph - 8, "class": "ch-mark-label", "text-anchor": "end" }, parts.labels);
-      gl.textContent = "thin lines: before your change";
+      gl.textContent = SOLO ? "thin line: before your change" : "thin lines: before your change";
     }
-    ["a", "b"].forEach(function (key, i) {
+    SLOTS.forEach(function (key, i) {
       var half = last && last.runs[i].band !== null ? last.runs[i].band * (SWEEP / ((YMAX - YMIN) / 2)) : 0, d = dials[key];
       d.band.setAttribute("d", half > 0 ? arc(d.cx, d.cy, d.rs, -half, half) : "");
     });
-    var label = "Chart: thrust over " + STEPS + " time steps. ";
-    if (last) label += "Controller A, " + last.runs[0].ctrl.label + " (solid line), and controller B, " + last.runs[1].ctrl.label + " (dashed line), with the target (dotted line).";
-    else label += "No run yet; the target is drawn.";
+    var label = "Chart: output over " + STEPS + " time steps. ";
+    if (!last) label += "No run yet; the target is drawn.";
+    else if (SOLO) label += last.runs[0].ctrl.label + " (solid line), with the target (dotted line).";
+    else label += "Controller A, " + last.runs[0].ctrl.label + " (solid line), and controller B, " + last.runs[1].ctrl.label + " (dashed line), with the target (dotted line).";
     q("[data-chart]").setAttribute("aria-label", label);
     var event = dist >= 0 ? "the disturbance" : "the new target";
-    var g = "Thrust gauge: one dial per controller, scale 1 to 5. The needle shows the thrust now, the mark on the rim shows the target, the thick arc shows the range since " + event + ".";
+    var g = "Output gauge: " + (SOLO ? "one dial" : "one dial per controller") + ", scale 1 to 5. The needle shows the output now, the mark on the rim shows the target, the thick arc shows the range since " + event + ".";
     if (last && phase !== "running") {
-      var ra = range(last.runs[0].y, STEPS - 1), rb = range(last.runs[1].y, STEPS - 1);
-      g += " Since " + event + ", A's thrust ranged from " + fmt(ra[0], 2) + " to " + fmt(ra[1], 2) + " and B's from " + fmt(rb[0], 2) + " to " + fmt(rb[1], 2) + "; the target is " + fmt(inp.setpoint[STEPS - 1], 2) + ".";
+      var ra = range(last.runs[0].y, STEPS - 1), rb = SOLO ? null : range(last.runs[1].y, STEPS - 1);
+      g += " Since " + event + (SOLO ? ", the output ranged from " + fmt(ra[0], 2) + " to " + fmt(ra[1], 2)
+        : ", A's output ranged from " + fmt(ra[0], 2) + " to " + fmt(ra[1], 2) + " and B's from " + fmt(rb[0], 2) + " to " + fmt(rb[1], 2)) +
+        "; the target is " + fmt(inp.setpoint[STEPS - 1], 2) + ".";
     }
     q("[data-gauges]").setAttribute("aria-label", g);
     var key = q("[data-gauge-key]");
-    key.setAttribute("data-default", "Needle: thrust now. Rim mark: target. Thick arc: range since " + event + ".");
+    key.setAttribute("data-default", "Needle: output now. Rim mark: target. Thick arc: range since " + event + ".");
     if (!key.classList.contains("is-note")) key.textContent = key.getAttribute("data-default");
   }
 
   /* ---- readouts, verdict, seal, notes ---- */
   function setMetric(key, text) { q('[data-metric="' + key + '"]').textContent = text; }
   function scores(show) {
+    if (SOLO) return;                                  /* no score table in front of a visitor */
     ["a", "b"].forEach(function (k, i) {
       var r = show && last ? last.runs[i] : null;
       setMetric("iae-" + k, r ? (r.failure ? "failed" : fmt(r.iae, 2)) : "–");
@@ -621,7 +638,7 @@
     if (last && phase !== "running") {
       last.runs.forEach(function (r, i) {
         for (var k = 0; k < r.y.length; k++) {
-          if (r.y[k] > YMAX || r.y[k] < YMIN) { out.push((i ? "B" : "A") + " went off the scale at step\u00a0" + k + "."); break; }
+          if (r.y[k] > YMAX || r.y[k] < YMIN) { out.push((SOLO ? "The output" : i ? "B" : "A") + " went off the scale at step\u00a0" + k + "."); break; }
         }
       });
     }
@@ -641,30 +658,32 @@
   function playKey() {
     var b = q("[data-play]");
     b.hidden = !(last && phase === "sealed");
-    b.textContent = reduced.matches ? "play" : "replay";
+    b.textContent = reduced.matches ? "play" : "play again";
   }
 
   /* ---- running ---- */
   function compute(epIndex) {
-    return window.FMSim.runCase(DATA, epIndex, values(), [chosen("a"), chosen("b")]);
+    return window.FMSim.runCase(DATA, epIndex, values(), SLOTS.map(chosen));
   }
   function seal() {
     phase = "sealed";
     var again = window.FMSim.inputsSha256(last.inputs), ok = again === last.sha256;
-    stamp(ok ? "sealed" : "bad", ok ? "sealed · verified" : "seal broken", "inputs " + shortHash(last.sha256));
-    q("[data-seal-note]").textContent = ok
-      ? "Verified: A and B got identical inputs. The fingerprint of those inputs, rechecked after the run, is unchanged."
-      : "The fingerprint of the inputs changed during the run. Do not trust this run.";
-    var v = window.FMSim.verdictFor(last.runs[0], last.runs[1]);
+    stamp(ok ? "sealed" : "bad", ok ? "sealed · unchanged" : "seal broken", "inputs " + shortHash(last.sha256));
+    q("[data-seal-note]").textContent = !ok ? "The fingerprint of the inputs changed during the run. Do not trust this run."
+      : SOLO ? "The fingerprint of this run's inputs, rechecked after the run, is unchanged."
+      : "A and B got identical inputs. The fingerprint of those inputs, rechecked after the run, is unchanged.";
+    /* a visitor reads what happened in this run, one controller, nothing compared; the developer view compares A and B */
+    var v = SOLO ? { winner: "", lead: "", rest: window.FMSim.storyFor(last.runs[0]) } : window.FMSim.verdictFor(last.runs[0], last.runs[1]);
     last.verdict = v;
     verdict(v.lead, v.rest, v.winner);
     /* the bars keep their name once they carry a result */
-    q("[data-waste-line]").textContent = (v.wasted.indexOf("No comparison") === 0 ? "" : "Bars: ") + v.wasted;
+    var waste = q("[data-waste-line]");
+    if (waste) waste.textContent = (v.wasted.indexOf("No comparison") === 0 ? "" : "Bars: ") + v.wasted;
     scores(true); staticParts(); offscale(); frame(STEPS - 1);
     var b = q("[data-run]"); b.classList.remove("is-running"); b.removeAttribute("aria-busy");
     q("[data-run-label]").textContent = runLabel();
     playKey();
-    announce(runName() + (ok ? ", sealed. " : ", seal broken: do not trust this run. ") + v.lead + ": " + v.rest);
+    announce(runName() + (ok ? ", sealed. " : ", seal broken: do not trust this run. ") + (v.lead ? v.lead + ": " : "") + v.rest);
     relayout();                                        /* the verdict may take a line more or less than before */
   }
   /* a press on the key (or Escape) during a run: straight to its end */
@@ -680,8 +699,10 @@
     q("[data-run-label]").textContent = SKIP_LABEL;
     playKey();
     scores(false); offscale(); verdict("", RUNNING, "");
-    q("[data-seal-note]").textContent = "A and B are getting identical inputs. The seal follows at the end.";
-    q("[data-waste-line]").textContent = "Bars: thrust wasted on corrections so far.";
+    q("[data-seal-note]").textContent = SOLO ? "The run is using its recorded inputs. The seal follows at the end."
+      : "A and B are getting identical inputs. The seal follows at the end.";
+    var waste = q("[data-waste-line]");
+    if (waste) waste.textContent = "Bars: output wasted on corrections so far.";
     stamp("open", "running", "step\u00a00 of\u00a0" + STEPS);
     relayout();
     var t0 = performance.now(), shownStep = -1;
@@ -704,7 +725,8 @@
     names();
     state.shown = index; state.next = (index + 1) % DATA.episodes.length; state.hasRun = true;
     armed = false; q("[data-armed]").hidden = true;
-    q("[data-scores-title]").textContent = "Scores for " + runName() + ", lower is better";
+    var title = q("[data-scores-title]");
+    if (title) title.textContent = "Scores for " + runName() + ", lower is better";
     staticParts(); save();
     if (animate && !document.documentElement.classList.contains("fit")) {
       /* a long page (phone): bring the display into view before it moves */
@@ -751,9 +773,10 @@
   }
 
   /* ---- start ---- */
+  document.documentElement.classList.toggle("solo", SOLO);
   restore();
   buildControls(); names(); pressed();
-  q("[data-trims]").hidden = !(state.a === "you" || state.b === "you");
+  q("[data-trims]").hidden = !usesYou();
   check = window.FMSim.selfCheck(DATA);
   var port = q("[data-port]");
   if (check.ok) {
@@ -766,7 +789,7 @@
     q("[data-run]").disabled = true;
   }
   window.FMBench = {
-    check: check, state: state, values: values, data: DATA, scale: { min: YMIN, max: YMAX, sweep: SWEEP, steps: STEPS },
+    check: check, solo: SOLO, state: state, values: values, data: DATA, scale: { min: YMIN, max: YMAX, sweep: SWEEP, steps: STEPS },
     last: function () { return last; }, phase: function () { return phase; }, setView: setView, setFly: setFly,
     events: function () { return { first: EV.first, dist: EV.dist }; },
     /* for the checks: draw step t of the sealed run (the scope, the gauges and the example all read the same t) */

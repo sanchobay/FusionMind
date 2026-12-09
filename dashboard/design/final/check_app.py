@@ -1,26 +1,35 @@
-"""Checks of the REAL running app (round 4: plain words, thrust gauge, Mars example).
+"""Checks of the REAL running app (plain words, output gauge, Mars example, Try to cheat).
 
 Start the app first (offline, one instance):
     .venv\\Scripts\\python.exe dashboard/run.py --port 8501 --headless
 Then, with a Python that has Playwright (kept outside the project's lock file):
-    C:\\Projects\\fm-tools\\venv\\Scripts\\python.exe dashboard/design/final/check_app.py
+    C:\\Projects\\fm-tools\\venv\\Scripts\\python.exe dashboard/design/final/check_app.py --out <a scratch file>
+
+The app has two views (backend/mode.py). The checks read from the running app
+which one it is: the jury view (the default: one controller on the bench, no
+Mars example, no display keys, no result screen at all) or the developer view.
+The parts about the Mars example run in the developer view only; in the jury
+view the sweep checks instead that the bench holds no Mars example.
 
 What it measures on every screen, in both themes, at 390, 1024, 1366, 1440 and 1920:
 console errors (0), requests to another host (0), horizontal overflow (none),
 one viewport on desktop sizes, targets >= 44 px, one h1 and one "What you're
 looking at" sentence, the nameplate, banned wording, study jargon (none outside
-the "advanced" disclosure), MOCK on every number, text contrast (WCAG AA),
-smallest text, no extra keys.
+the "advanced" disclosure), the practice label on every number, text contrast
+(WCAG AA), smallest text, no extra keys.
 
 On the bench, in every size: no block of the display runs over its neighbour
-(the hardest case with the longest names included), the verdict line against the run's own numbers,
-the thrust gauge against the simulator output step by step (needle, reading,
+(the hardest case with the longest names included), the sentence under the display against the
+run's own numbers, the output gauge against the simulator output step by step (needle, reading,
 target mark, frame-synced with the scope), and the Mars example (no label
-collides with another at any half step, captions on screen, relative line
-only). Once: keyboard use, reduced motion (static final frame + a play key on
+collides with another at any half step, captions on screen, no mission
+figure). On Try to cheat: the five steps of the science owner's checklist in
+order (unchanged copy: match; one newline: mismatch, the file named, the "Say"
+sentence; unreadable and missing: could not finish; restored: match), the key
+named after the next step, the scope on the screen throughout. Once: keyboard use, reduced motion (static final frame + a play key on
 both displays), the link from the run to the Mars example, fonts, the browser
 simulator against the Python backend (self-check on load; ``--parity FILE``
-adds random cases made by parity_cases.py).
+adds random cases made by parity_cases.py; developer view).
 
 ``--shots DIR`` saves screenshots for the reviewer's own eyes (they are not a
 deliverable). ``--sizes/--themes/--screens --sweep-only --out FILE`` give a
@@ -68,8 +77,7 @@ def _claims():
 CLAIMS = _claims()
 # Text with a digit that is a name or a count, not a measured number.
 NOT_A_NUMBER = (
-    r"Tier 1 only",
-    r"^Checks (passed|run): \d+ of \d+$",
+    r"^File checks (passed|run): \d+ of \d+$",
     r"^(episodes\.csv|inputs|run) [0-9a-f]{4}…[0-9a-f]{4}$",  # a short fingerprint: an identifier
     r"^Simulator check( failed)?: \d+\s+of\s+\d+\s+runs match the study's code\.$",  # a count of checks, like the line above
 )
@@ -84,7 +92,38 @@ OVERSHOOT_EXPLAINED = "overshoot: how far it swings past the target"
 MISSION_FIGURE = re.compile(
     r"\d\s*(days?|months?|years?|km|AU|m/s|kg|tonnes?|N\b|hours?)", re.IGNORECASE
 )
-MAPPING_LINE = "Plume length = thrust. Drift off the arc = thrust error at that moment."
+MAPPING_LINE = "Plume length = output. Drift off the arc = output error at that moment."
+# Try to cheat, step by step: the state after each press of the orange key, the label the key
+# then shows (lower case on the screen) and the sentences the screen must hold. The scope of the
+# check (CLAIMS.CHECK_SCOPE) is on the screen in every state.
+CHEAT_STEPS = {
+    "start": ("Check an unchanged copy", (CLAIMS.CHECKER, "one step at a time")),
+    "unchanged": ("Add one newline to the episode file", (CLAIMS.COPY_MATCHES,)),
+    "newline": (
+        "Make the episode file unreadable",
+        (CLAIMS.CHANGE_DETECTED, CLAIMS.COPY_MISMATCH, CLAIMS.CHECK_SAY),
+    ),
+    "unreadable": (
+        "Remove the episode file",
+        ("Verification could not finish: the episode file cannot be read.",),
+    ),
+    "missing": (
+        "Restore the copy from the original",
+        ("Verification could not finish: the episode file is missing.",),
+    ),
+    "restored": (
+        "Start again",
+        (
+            "Restored practice copy: matches the reference.",
+            "The temporary folder is deleted.",
+        ),
+    ),
+}
+# A sentence that ranks two controllers: none may reach a visitor (jury view).
+RANKING = re.compile(
+    r"did better|better than|worse than|as large as|as far as|wasted|shorter is better|lower is better",
+    re.IGNORECASE,
+)
 
 PAGE_JS = r"""() => {
   const main = document.querySelector('.stMain');
@@ -122,7 +161,7 @@ WORDS_JS = r"""(rootSelector) => {
   return out.join(' \n ');
 }"""
 
-# Runs in the page and in the bench frame: contrast, text size, numbers without MOCK.
+# Runs in the page and in the bench frame: contrast, text size, numbers without the practice label.
 TEXT_JS = r"""(notNumber) => {
   const parse = (c) => { const m = c && c.match(/rgba?\(([^)]+)\)/); if (!m) return null;
     const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return {r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1}; };
@@ -165,8 +204,8 @@ TEXT_JS = r"""(notNumber) => {
     if (size < 11.95) res.tiny.push(size.toFixed(1) + ' px "' + text.slice(0, 28) + '"');
     if (ratio < need) res.contrast.push('"' + text.slice(0, 28) + '" ' + ratio.toFixed(2) + ' < ' + need);
     if (/\d/.test(text)) {
-      const scope = el.closest('[data-mock]');
-      const labelled = scope && scope.querySelector('.mock-tag');
+      const scope = el.closest('[data-practice]');
+      const labelled = scope && scope.querySelector('.tag');
       if (!labelled && !allow.some(re => re.test(text)) && !el.closest('[data-evidence]')) res.unlabelled.push(text.slice(0, 40));
     }
   }
@@ -178,6 +217,11 @@ FRAME_JS = r"""() => {
   const b = window.FMBench, d = document.documentElement, out = {}, c = b && b.check;
   out.check = c ? {ok: c.ok, runs: c.runs, same: c.same, hashes: c.hashes, hashSame: c.hashSame, worst: c.worstMetric, lines: c.lines, linesSame: c.linesSame} : null;
   out.phase = b ? b.phase() : null; out.fit = d.classList.contains('fit'); out.view = b ? b.state.view : null;
+  out.solo = !!(b && b.solo);
+  // what a visitor can pick, and what could rank two controllers (jury view: two names, one picker, no table)
+  out.pickers = [...document.querySelectorAll('select[data-ctrl]')].map(s => [...s.options].map(o => o.textContent.trim()));
+  out.tables = document.querySelectorAll('table').length;
+  out.channels = document.querySelectorAll('.lcd-top .ch').length;
   out.inner = [innerWidth, innerHeight]; out.doc = [d.scrollWidth, d.scrollHeight];
   out.h1 = [...document.querySelectorAll('h1')].map(h => h.textContent.trim());
   out.text = document.body.innerText;
@@ -190,6 +234,11 @@ FRAME_JS = r"""() => {
   out.fonts = {barlow: document.fonts.check('500 16px Barlow'), mono: document.fonts.check('400 16px "Martian Mono"')};
   out.stamp = document.querySelector('[data-stamp]').innerText.replace(/\s+/g, ' ');
   out.play = !document.querySelector('[data-play]').hidden;
+  // the jury view holds no Mars example and no key to switch the display
+  out.mission = !!document.querySelector('[data-pane="mission"], [data-mission], [data-view]');
+  // the scope's axis title, drawn by bench.js (the first text of the chart)
+  const axis = document.querySelector('[data-chart] text.ch-tick');
+  out.axis = axis ? axis.textContent : '';
   const key = document.querySelector('[data-run]').getBoundingClientRect(), fe = window.frameElement.getBoundingClientRect();
   out.runKeyBottom = Math.round(fe.top + key.bottom);   // in the page's own coordinates
   // the caption of the display in use: on the screen, not cut off
@@ -216,6 +265,15 @@ FRAME_JS = r"""() => {
 VERDICT_JS = r"""() => {
   const last = window.FMBench.last();
   if (!last || !last.verdict) return null;
+  if (window.FMBench.solo) {
+    // one controller: the sentence is that run's own, worked out again here from its numbers
+    const run = last.runs[0], line = document.querySelector('[data-verdict]');
+    return {solo: true, shown: line.innerText.replace(/\s+/g, ' ').trim(),
+      said: window.FMSim.storyFor(run).replace(/\s+/g, ' ').trim(), failed: [!!run.failure], settled: run.settled,
+      size: parseFloat(getComputedStyle(line.querySelector('[data-verdict-rest]')).fontSize),
+      names: [document.querySelector('.lcd-top [data-name="a"]').textContent], wantNames: [run.ctrl.label],
+      face: [...document.querySelectorAll('[data-gauges] .g-face')].map(e => e.textContent)};
+  }
   const A = last.runs[0], B = last.runs[1], v = last.verdict;
   let want;
   if (A.failure && B.failure) want = 'none';
@@ -238,14 +296,15 @@ VERDICT_JS = r"""() => {
 # target mark equal the simulator output of the run that the scope draws.
 GAUGE_JS = r"""() => {
   const b = window.FMBench, last = b.last(), sc = b.scale, out = {bad: [], samples: 0};
+  const ks = b.solo ? ['a'] : ['a', 'b'];   // one dial for a visitor, two in the developer view
   const dials = [...document.querySelectorAll('[data-gauges] .g-dial')];
-  out.dials = dials.length;
+  out.dials = dials.length; out.want = ks.length;
   out.ticks = dials.map(d => d.querySelectorAll('.g-tick').length);
   out.nums = dials.map(d => [...d.querySelectorAll('.g-num')].map(n => n.textContent).join(' '));
   out.band = dials.map(d => (d.querySelector('.g-band').getAttribute('d') || '').length > 0);
   out.font = getComputedStyle(document.querySelector('.g-val')).fontFamily;
-  out.dash = ['a', 'b'].map(k => getComputedStyle(document.querySelector('.g-' + k + ' .g-needle')).strokeDasharray);
-  out.scopeDash = ['a', 'b'].map(k => getComputedStyle(document.querySelector('[data-chart] polyline.s-' + k)).strokeDasharray);
+  out.dash = ks.map(k => getComputedStyle(document.querySelector('.g-' + k + ' .g-needle')).strokeDasharray);
+  out.scopeDash = ks.map(k => getComputedStyle(document.querySelector('[data-chart] polyline.s-' + k)).strokeDasharray);
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const ang = (v) => ((clamp(v, sc.min - 0.06, sc.max + 0.06) - (sc.min + sc.max) / 2) / ((sc.max - sc.min) / 2)) * sc.sweep;
   const at = (s, t) => { const k = Math.floor(t), f = t - k; return k + 1 < s.length ? s[k] + (s[k + 1] - s[k]) * f : s[s.length - 1]; };
@@ -255,7 +314,7 @@ GAUGE_JS = r"""() => {
     b.seek(t);
     const rest = t >= sc.steps - 1;
     const full = Math.floor(t), want = full + 1 + (t > full && full + 1 < sc.steps ? 1 : 0);
-    ['a', 'b'].forEach((k, i) => {
+    ks.forEach((k, i) => {
       const d = document.querySelector('.g-' + k), y = at(last.runs[i].y, t);
       const got = rot(d.querySelector('.g-needle').parentNode);
       const pts = document.querySelector('[data-chart] polyline.s-' + k).getAttribute('points').split(' ').length;
@@ -264,7 +323,7 @@ GAUGE_JS = r"""() => {
       if (!(Math.abs(got - ang(y)) <= 0.011)) out.bad.push(k + ' at step ' + t + ': needle ' + got + ', simulator ' + ang(y).toFixed(2));
       if (!rest && !(Math.abs(read - y) <= 0.0051)) out.bad.push(k + ' at step ' + t + ': reading ' + read + ', simulator ' + y);
       if (rest) {
-        // sealed: the range since the last event (lowest and highest thrust), never the last instant alone
+        // sealed: the range since the last event (lowest and highest output), never the last instant alone
         const part = last.runs[i].y.slice(from), lo = Math.min(...part), hi = Math.max(...part), m = shown.match(/^(-?[\d.]+)–(-?[\d.]+)$/);
         if (!m || Math.abs(parseFloat(m[1]) - lo) > 0.0501 || Math.abs(parseFloat(m[2]) - hi) > 0.0501) out.bad.push(k + ' at rest: reading "' + shown + '", range ' + lo.toFixed(3) + ' to ' + hi.toFixed(3));
         // the reading stays clear of the dial's numerals
@@ -320,7 +379,8 @@ MISSION_JS = r"""() => {
   out.scale = pane.querySelector('[data-scale-note]').innerText.trim();
   out.keys = [...pane.querySelectorAll('button')].map(e => e.getAttribute('data-fly'));
   out.names = [...pane.querySelectorAll('[data-fly] [data-name]')].map(e => e.textContent.trim());
-  out.pickers = ['a', 'b'].map(k => { const s = document.querySelector('[data-ctrl="' + k + '"]'); return s.options[s.selectedIndex].textContent.trim(); });
+  out.pickers = [...document.querySelectorAll('select[data-ctrl]')].map(s => s.options[s.selectedIndex].textContent.trim());
+  out.solo = !!b.solo;
   out.box = [Math.round(sb.width), Math.round(sb.height)];
   return out;
 }"""
@@ -331,22 +391,31 @@ LINK_JS = r"""() => {
   const craft = () => svg.querySelector('.m-craft').getAttribute('transform');
   const path = () => svg.querySelector('.m-path').getAttribute('points');
   const jet = () => -5 - parseFloat(svg.querySelector('.m-jet').getAttribute('x2'));
+  out.solo = !!b.solo;
   b.setFly('a');
   b.seek(0); const c0 = craft(), j0 = jet();
   b.seek(24); const cm = craft();
   b.seek(sc.steps - 1); const c1 = craft(), pa = path(), j1 = jet();
   out.moves = c0 !== cm && cm !== c1;
   out.points = pa.split(' ').length;
-  const A = last.runs[0].y, B = last.runs[1].y;
-  out.plume = Math.abs(j0 / j1 - A[0] / A[sc.steps - 1]) < 0.06;   // plume length in proportion to thrust
+  const A = last.runs[0].y;
+  out.plume = Math.abs(j0 / j1 - A[0] / A[sc.steps - 1]) < 0.06;   // plume length in proportion to the output
   out.plumeWas = [j0, j1, A[0], A[sc.steps - 1]];
+  out.flownBy = document.querySelector('[data-key-text]').textContent;
+  out.phase = b.phase();
+  if (b.solo) {
+    // one controller flies: no second track to compare with, no keys to choose a craft, no bars
+    out.flyKeys = document.querySelectorAll('[data-fly]').length; out.wasteBars = document.querySelectorAll('[data-waste]').length;
+    return out;
+  }
+  const B = last.runs[1].y;
   b.setFly('b'); b.seek(sc.steps - 1);
   const pb = path(), differ = A.some((v, k) => v !== B[k]);
   out.link = differ ? pa !== pb : pa === pb;
   out.flownBy = document.querySelector('[data-key-text]').textContent;
   out.pressed = [...document.querySelectorAll('[data-fly]')].map(e => e.getAttribute('aria-pressed')).join(',');
   out.phase = b.phase();
-  // the bars: thrust wasted correcting, in proportion to the total error of each run
+  // the bars: output wasted correcting, in proportion to the total error of each run
   const bar = (k) => parseFloat(document.querySelector('[data-waste="' + k + '"] .w-fill').getAttribute('width'));
   out.bars = [bar('a'), bar('b')];
   out.iae = [last.runs[0].iae, last.runs[1].iae];
@@ -396,16 +465,18 @@ def forbidden_in(text: str) -> list[str]:
     return hits
 
 
-def jargon_in(words: str) -> list[str]:
-    """Study jargon in what a visitor reads or hears (the "advanced" disclosure is not in ``words``)."""
+def jargon_in(words: str, manifest: bool = False) -> list[str]:
+    """Study jargon in what a visitor reads or hears (the "advanced" disclosure is not in ``words``).
+
+    ``manifest``: Try to cheat, whose canon wording names the manifest (CLAIMS.CHECK_SAY).
+    """
+    if manifest:
+        words = re.sub(r"\bmanifest\b", " ", words)
     hits = sorted(
         {m.group(0) for m in JARGON.finditer(words)}
         | {m.group(0) for m in GAINS.finditer(words)}
     )
-    pending = CLAIMS.STATUS[
-        CLAIMS.STATUS_PENDING_INDEX
-    ]  # the registered status line (R-07)
-    if "held-out" in words.replace(pending, ""):
+    if "held-out" in words:
         hits.append("held-out")
     if words.lower().count("overshoot") != words.count(OVERSHOOT_EXPLAINED):
         hits.append("overshoot (not explained)")
@@ -457,9 +528,14 @@ def run_bench(page, wait_ms=7400):
     page.wait_for_timeout(wait_ms)
 
 
-def show(page, view):
-    bench(page).click(f'[data-view="{view}"]')
+def show(page, view) -> bool:
+    """Press a display key of the bench; the jury view has none (one display), so nothing happens there."""
+    frame = bench(page)
+    if frame.query_selector(f'[data-view="{view}"]') is None:
+        return False
+    frame.click(f'[data-view="{view}"]')
     page.wait_for_timeout(450)
+    return True
 
 
 def shoot(page, folder: Path | None, name, *, tall=False):
@@ -528,10 +604,30 @@ def enter(page, state: str) -> None:
         state == "own"
     ):  # a run with the visitor's own settings, the faders still at their harsh end
         run_bench(page)
-    elif state == "broken":
-        page.click(".st-key-tamper-go button")
-        page.wait_for_selector(".st-key-tamper-reset", timeout=20000)
+    elif state in CHEAT_STEPS and state != "start":
+        # Try to cheat: one press of the orange key, then the key names the step after it.
+        # Each press waits for the page run of the one before: a click during that run can be lost.
+        page.click(".st-key-cheat-check button")
+        cheat_key_says(page, CHEAT_STEPS[state][0])
         page.wait_for_timeout(500)
+
+
+def cheat_key_says(page, label: str) -> None:
+    """Wait until the orange key of Try to cheat shows ``label`` (the screen sets it in lower case)."""
+    page.wait_for_function(
+        "(want) => { const b = document.querySelector('.st-key-cheat-check button');"
+        " return !!b && b.innerText.trim().toLowerCase() === want.toLowerCase(); }",
+        arg=label,
+        timeout=20000,
+    )
+
+
+def shown_screen(page) -> str:
+    """The screen the app really shows (the result screen is on offer only with a verified result)."""
+    return page.evaluate(
+        "() => { const e = document.querySelector('[class*=\"st-key-fm-scr-\"]');"
+        " return e ? [...e.classList].find(c => c.startsWith('st-key-fm-scr-')).slice(14) : ''; }"
+    )
 
 
 def sweep(
@@ -566,24 +662,42 @@ def sweep(
         "caption",
         "first",
         "clash",
+        "solo",
+        "axis",
+        "cheat",
     )
     problems: dict[str, list[str]] = {k: [] for k in names}
     found: dict[str, dict[str, set[str]]] = {"mock": {}, "contrast": {}, "tiny": {}}
     warnings: set[str] = set()
     winners: set[str] = set()
+    views: set[str] = (
+        set()
+    )  # "jury" or "developer", as the bench of the running app says
+    absent: set[str] = set()  # screens asked for that the app does not offer now
+    cheats = 0  # states of Try to cheat seen
     for size_name in sizes:
         size = SIZES[size_name]
         for theme in themes:
             for screen in screens:
                 tag = f"{screen}-{size_name}-{theme}"
                 ctx, page, log = open_page(browser, base, screen, theme, size)
-                states = (
-                    BENCH_STATES
-                    if screen == "break"
-                    else ("start", "broken")
-                    if screen == "tamper"
-                    else ("start",)
-                )
+                if shown_screen(page) != screen:
+                    # not on offer (the result screen without a verified result): its address opens the Overview
+                    absent.add(screen)
+                    if page.query_selector(f".st-key-nav-{screen}"):
+                        problems["keys"].append(
+                            f"{tag}: a key for a screen that does not open"
+                        )
+                    ctx.close()
+                    continue
+                if screen == "break":
+                    # the jury view has no Mars example: its states are left out there
+                    solo = bench(page).evaluate("() => window.FMBench.solo === true")
+                    states = tuple(
+                        s for s in BENCH_STATES if not (solo and "mission" in s)
+                    )
+                else:
+                    states = tuple(CHEAT_STEPS) if screen == "tamper" else ("start",)
                 for state in states:
                     enter(page, state)
                     where = f"{tag}/{state}"
@@ -645,10 +759,30 @@ def sweep(
                             problems["clash"].append(
                                 f"{where}: {f['doc'][1] - f['inner'][1]} px of the bench are cut off under the frame's edge"
                             )
-                        if size_name in DESKTOP and max(f["heads"]) > 1:
+                        if size_name in DESKTOP and max(f["heads"], default=0) > 1:
                             problems["clash"].append(
                                 f"{where}: a column head of the score table takes {f['heads']} rows"
                             )
+                        solo = f["solo"]
+                        views.add("jury" if solo else "developer")
+                        if not f["axis"].startswith("output, dimensionless"):
+                            problems["axis"].append(f"{where}: '{f['axis']}'")
+                        if solo:
+                            # a visitor's bench: one controller at a time, two on offer, nothing that ranks,
+                            # no Mars example and no key to switch the display
+                            want = [[CLAIMS.LEGACY, CLAIMS.YOU]]
+                            ranked = RANKING.search(f["text"])
+                            if (
+                                f["pickers"] != want
+                                or f["tables"]
+                                or f["channels"] != 1
+                                or ranked
+                                or f["mission"]
+                            ):
+                                problems["solo"].append(
+                                    f"{where}: pickers {f['pickers']} tables {f['tables']} channels {f['channels']}"
+                                    f" ranking words {ranked.group(0) if ranked else 'none'} Mars example {f['mission']}"
+                                )
                         if state == "start" and f["runKeyBottom"] > size[1]:
                             problems["first"].append(
                                 f"{where}: the run key ends at {f['runKeyBottom']} px, the window is {size[1]} px tall"
@@ -663,7 +797,23 @@ def sweep(
                                 )
                             v = frame.evaluate(VERDICT_JS)
                             totals["verdicts"] += 1
-                            if (
+                            if v and v.get("solo"):
+                                if (
+                                    v["shown"] != v["said"]
+                                    or v["size"] < 18
+                                    or v["names"] != v["wantNames"]
+                                    or RANKING.search(v["shown"])
+                                ):
+                                    problems["verdict"].append(f"{where}: {v}")
+                                elif state in RUN_STATES:
+                                    winners.add(
+                                        "failed"
+                                        if v["failed"][0]
+                                        else "settled"
+                                        if v["settled"]
+                                        else "not settled"
+                                    )
+                            elif (
                                 not v
                                 or v["shown"] != v["said"]
                                 or v["winner"] != v["want"]
@@ -680,16 +830,16 @@ def sweep(
                             g = frame.evaluate(GAUGE_JS)
                             totals["samples"] += g["samples"]
                             shape = (
-                                g["dials"] == 2
+                                g["dials"] == g["want"]
                                 and all(n >= 41 for n in g["ticks"])
                                 and all(n == "1 2 3 4 5" for n in g["nums"])
                             )
-                            # A solid, B dashed, on the dial as on the scope
+                            # A solid, B dashed (when there is a B), on the dial as on the scope
                             style = (
                                 g["dash"][0] == "none"
-                                and g["dash"][1] != "none"
                                 and g["scopeDash"][0] == "none"
-                                and g["scopeDash"][1] != "none"
+                                and all(d != "none" for d in g["dash"][1:])
+                                and all(d != "none" for d in g["scopeDash"][1:])
                             )
                             if (
                                 g["bad"]
@@ -709,12 +859,19 @@ def sweep(
                                 and m["scale"].startswith("orbits roughly to scale")
                                 and MAPPING_LINE in m["text"]
                             )
+                            # developer view: a key for each craft, named as its picker; a visitor has
+                            # one craft, no keys to choose one and no line that ranks two
+                            crafts = (
+                                m["keys"] == [] and not RANKING.search(m["text"])
+                                if m["solo"]
+                                else m["keys"] == ["a", "b"]
+                                and m["names"] == m["pickers"]
+                            )
                             if (
                                 m["pairs"]
                                 or m["clipped"]
                                 or not said
-                                or m["keys"] != ["a", "b"]
-                                or m["names"] != m["pickers"]
+                                or not crafts
                                 or MISSION_FIGURE.search(m["text"])
                             ):
                                 problems["mission"].append(
@@ -741,22 +898,38 @@ def sweep(
                         problems["looking"].append(
                             f"{where}: {text.count(CLAIMS.LOOKING)} times"
                         )
-                    plate = [
-                        CLAIMS.TITLE,
-                        CLAIMS.SUBTITLE,
-                        *CLAIMS.STATUS,
-                        CLAIMS.STATUS_PENDING,
+                    flat = re.sub(r"\s+", " ", text)
+                    # the status line word for word: "pending", or "evaluated" once a verified result is loaded
+                    lines = (CLAIMS.status_line(), CLAIMS.status_line(evaluated=True))
+                    missing = [
+                        p for p in (CLAIMS.TITLE, CLAIMS.SUBTITLE) if p not in flat
                     ]
-                    missing = [p for p in plate if p not in text]
+                    if sum(line in flat for line in lines) != 1:
+                        missing.append("the status line")
                     if missing:
                         problems["nameplate"].append(f"{where}: {missing[:2]}")
+                    if screen == "tamper":
+                        cheats += 1
+                        label, said = CHEAT_STEPS[state]
+                        lost = [s for s in (*said, CLAIMS.CHECK_SCOPE) if s not in flat]
+                        shown = re.sub(r"\s+", " ", page.inner_text(".tam-lcd"))
+                        key = page.inner_text(".st-key-cheat-check button").strip()
+                        # a match never stands beside a mismatch or an error on the display
+                        wrong = state in ("unchanged", "restored") and re.search(
+                            r"mismatch|could not finish", shown
+                        )
+                        if lost or wrong or key.lower() != label.lower():
+                            problems["cheat"].append(
+                                f"{where}: missing {lost[:2]}, key '{key}', display says {wrong.group(0) if wrong else 'what it should'}"
+                            )
                     bad = forbidden_in(text + "\n" + words)
                     if bad:
                         problems["wording"].append(f"{where}: {bad}")
-                    odd = jargon_in(words)
+                    odd = jargon_in(words, screen == "tamper")
                     if odd:
                         problems["jargon"].append(f"{where}: {odd}")
-                    if keys > 7:  # four screens, two themes and at most one action
+                    # up to four screens, two themes and one action
+                    if keys > 7:
                         problems["keys"].append(f"{where}: {keys} keys on the page")
                     for t in texts:
                         totals["texts"] += t["count"]
@@ -830,10 +1003,16 @@ def sweep(
         "; ".join(problems["looking"][:3]) or "on every screen, once",
     )
     report.add(
-        "nameplate: title + subtitle + status + pending mark",
+        "nameplate: title + subtitle + status line, word for word",
         not problems["nameplate"],
         "; ".join(problems["nameplate"][:3]) or "on every screen",
     )
+    if absent:
+        report.add(
+            "a screen that is not on offer has no key and opens the Overview",
+            not any("does not open" in p for p in problems["keys"]),
+            f"not on offer now: {sorted(absent)} (the jury view has no result screen; the developer view always has it)",
+        )
     report.add(
         "banned wording (R-08) absent",
         not problems["wording"],
@@ -852,10 +1031,20 @@ def sweep(
         "; ".join(problems["keys"][:3]) or "at most 7 on the page and 7 in the bench",
     )
     report.add(
-        "MOCK on every number",
+        "the practice label on every number",
         not found["mock"],
-        unique(found["mock"]) or "every number sits in a block that carries a MOCK tag",
+        unique(found["mock"])
+        or f'every number sits in a block that carries a label ("{CLAIMS.PRACTICE_TAG}" or "{CLAIMS.WHATIF_TAG}")',
     )
+    if cheats:
+        report.add(
+            "Try to cheat: the checklist's five steps in order, its wording, its scope",
+            not problems["cheat"],
+            "; ".join(problems["cheat"][:3])
+            or f"{cheats} states: unchanged copy matches; one newline: mismatch, the episode file named, "
+            "the 'Say' sentence; unreadable and missing: could not finish; restored: matches, folder deleted; "
+            "the key named after the next step each time; the scope on the screen throughout",
+        )
     report.add(
         "text contrast (WCAG AA)",
         not found["contrast"],
@@ -878,13 +1067,45 @@ def sweep(
             "bench: caption of the display in use is on the screen",
             not problems["caption"],
             "; ".join(problems["caption"][:3])
-            or "gauge and Mars example, every size and state",
+            or (
+                "gauge, every size and state"
+                if "jury" in views
+                else "gauge and Mars example, every size and state"
+            ),
         )
         report.add(
-            "verdict line = the numbers of that run",
+            "bench: the scope's axis is dimensionless",
+            not problems["axis"],
+            "; ".join(problems["axis"][:3])
+            or "'output, dimensionless' over the scope in every state; time in steps",
+        )
+        report.add(
+            f"view of the running app: {' and '.join(sorted(views)) or 'unknown'}",
+            len(views) == 1,
+            "one view throughout"
+            if len(views) == 1
+            else f"views seen: {sorted(views)}",
+        )
+        if "jury" in views:
+            report.add(
+                "jury view: one controller on the bench, two on offer, nothing ranked, no Mars example",
+                not problems["solo"],
+                "; ".join(problems["solo"][:3])
+                or f"one picker with '{CLAIMS.LEGACY}' and '{CLAIMS.YOU}', one channel, no table, no sentence that ranks, "
+                "no Mars example and no display key, in every state",
+            )
+        report.add(
+            "sentence under the display = the numbers of that run",
             not problems["verdict"] and totals["verdicts"] > 0,
             "; ".join(problems["verdict"][:2])
-            or f"{totals['verdicts']} sealed states; outcomes seen: {sorted(winners)}; the table's marks and the winner's badge follow the same rule; headline >= 20 px",
+            or (
+                f"{totals['verdicts']} sealed states; outcomes seen: {sorted(winners)}; "
+                + (
+                    "one sentence about one controller, recomputed in the page from the run; text >= 18 px"
+                    if "jury" in views
+                    else "the table's marks and the winner's badge follow the same rule; headline >= 20 px"
+                )
+            ),
         )
         report.add(
             "bench: no block of the display runs over its neighbour",
@@ -899,17 +1120,23 @@ def sweep(
             or "no scrolling before the first run, phone included",
         )
         report.add(
-            "thrust gauge = simulator output, frame-synced with the scope",
+            "output gauge = simulator output, frame-synced with the scope",
             not problems["gauge"] and totals["samples"] > 0,
             "; ".join(problems["gauge"][:2])
-            or f"{totals['samples']} needle, reading and target-mark samples equal y(k) and r(k) of the run; at rest the reading is the range since the last event and stays clear of the numerals; two dials, 41 ticks each, A solid and B dashed as on the scope, mono reading",
+            or f"{totals['samples']} needle, reading and target-mark samples equal y(k) and r(k) of the run; at rest the reading is the range since the last event and stays clear of the numerals; "
+            + (
+                "one dial, 41 ticks, a solid needle as the trace on the scope, mono reading"
+                if "jury" in views
+                else "two dials, 41 ticks each, A solid and B dashed as on the scope, mono reading"
+            ),
         )
-        report.add(
-            "Mars example: no label over another, captions and relative line only",
-            not problems["mission"] and totals["frames"] > 0,
-            "; ".join(problems["mission"][:2])
-            or f"{totals['frames']} frames measured (every half step, every size and theme); no mission figure anywhere",
-        )
+        if "developer" in views:
+            report.add(
+                "Mars example: no label over another, captions on screen, no mission figure",
+                not problems["mission"] and totals["frames"] > 0,
+                "; ".join(problems["mission"][:2])
+                or f"{totals['frames']} frames measured (every half step, every size and theme); no mission figure anywhere",
+            )
     report.rows.append(
         {
             "check": "console warnings (not errors)",
@@ -961,12 +1188,16 @@ def keyboard(browser, base, report: Report) -> None:
         after == before + 2 and running == "running" and done == "sealed",
         f"delay {before} -> {after}; phase {running} -> {done}",
     )
-    frame.focus('[data-view="mission"]')
-    page.keyboard.press("Enter")
-    page.wait_for_timeout(400)
-    view = frame.evaluate(
-        "() => [window.FMBench.state.view, document.querySelector('[data-pane=\"mission\"]').hidden, document.querySelector('[data-view=\"mission\"]').getAttribute('aria-pressed')]"
-    )
+    # the display key exists in the developer view only (the jury view has one display)
+    keyed = frame.query_selector('[data-view="mission"]') is not None
+    view = None
+    if keyed:
+        frame.focus('[data-view="mission"]')
+        page.keyboard.press("Enter")
+        page.wait_for_timeout(400)
+        view = frame.evaluate(
+            "() => [window.FMBench.state.view, document.querySelector('[data-pane=\"mission\"]').hidden, document.querySelector('[data-view=\"mission\"]').getAttribute('aria-pressed')]"
+        )
     frame.select_option('[data-ctrl="a"]', "you")
     frame.focus(".adv summary")
     page.keyboard.press("Enter")
@@ -974,17 +1205,24 @@ def keyboard(browser, base, report: Report) -> None:
     opened = frame.evaluate("() => document.querySelector('.adv').open")
     page.keyboard.press("Tab")
     inside = frame.evaluate("() => document.activeElement.getAttribute('aria-label')")
-    ok = view == ["mission", False, "true"] and opened and inside == "push (Kp)"
+    ok = (
+        (not keyed or view == ["mission", False, "true"])
+        and opened
+        and inside == "push (Kp)"
+    )
     report.add(
-        "keyboard: display key and the advanced disclosure",
+        "keyboard: display key and the advanced disclosure"
+        if keyed
+        else "keyboard: the advanced disclosure",
         ok,
-        f"Enter on 'mission example' -> {view}; Enter on 'advanced' -> open {opened}; next stop: {inside}",
+        (f"Enter on 'mission example' -> {view}; " if keyed else "")
+        + f"Enter on 'advanced' -> open {opened}; next stop: {inside}",
     )
     ctx.close()
     ctx, page, _ = open_page(browser, base, "overview", "light", SIZES["1440"])
-    page.focus(".st-key-nav-results button")
+    page.focus(".st-key-nav-tamper button")
     page.keyboard.press("Enter")
-    page.wait_for_selector(".st-key-fm-scr-results", timeout=20000)
+    page.wait_for_selector(".st-key-fm-scr-tamper", timeout=20000)
     page.focus(".st-key-theme-dark button")
     page.keyboard.press("Space")
     page.wait_for_function(
@@ -994,7 +1232,31 @@ def keyboard(browser, base, report: Report) -> None:
     report.add(
         "keyboard: screen and theme keys",
         True,
-        "Enter opened Results, Space switched to the dark theme",
+        "Enter opened Try to cheat, Space switched to the dark theme",
+    )
+    # Try to cheat with the keyboard alone: Enter on the orange key, to the last step (which
+    # deletes the temporary folder); the first two answers are read
+    seen = []
+    ring = ""
+    for state in tuple(CHEAT_STEPS)[1:]:
+        page.focus(".st-key-cheat-check button")
+        if not ring:
+            ring = page.evaluate(
+                "() => { const cs = getComputedStyle(document.querySelector('.st-key-cheat-check button'));"
+                " return cs.outlineStyle + ' ' + cs.outlineWidth; }"
+            )
+        page.keyboard.press("Enter")
+        cheat_key_says(page, CHEAT_STEPS[state][0])
+        # the page run after Enter, before the next key (see enter())
+        page.wait_for_timeout(500)
+        seen.append(re.sub(r"\s+", " ", page.inner_text(".tam-lcd")))
+    report.add(
+        "keyboard: Try to cheat (Enter on the orange key)",
+        CLAIMS.COPY_MATCHES in seen[0]
+        and CLAIMS.COPY_MISMATCH in seen[1]
+        and "solid" in ring,
+        f"first Enter -> {'match' if CLAIMS.COPY_MATCHES in seen[0] else 'no answer'}, "
+        f"second -> {'mismatch' if CLAIMS.COPY_MISMATCH in seen[1] else 'no answer'}; focus ring on the key: {ring}",
     )
     ctx.close()
 
@@ -1020,32 +1282,9 @@ def reduced_motion(browser, base, report: Report, shots: Path | None) -> None:
         static,
         f"250 ms after the key: phase {now['phase']}, {points} trace points, key '{key}' shown {now['play']}",
     )
-    show(page, "mission")
-    link = frame.evaluate(LINK_JS)
-    still = link["phase"] == "sealed" and link["points"] >= 48
-    shoot(page, shots, "reduced-motion-mission-1440-dark")
-    report.add(
-        "reduced motion, Mars example: static final frame plus a play key",
-        still and frame.evaluate("() => !document.querySelector('[data-play]').hidden"),
-        f"phase {link['phase']}, flown track of {link['points']} points drawn at once; choosing the other controller does not start motion",
-    )
-    lo, hi = sorted(link["iae"])
-    bars = sorted(link["bars"])
-    ratio_ok = (
-        hi <= 0 or abs(bars[0] / bars[1] - lo / hi) < 0.25 if bars[1] > 0 else True
-    )
-    ok = (
-        link["moves"]
-        and link["link"]
-        and link["plume"]
-        and link["flownBy"] == "flown by B"
-        and link["pressed"] == "false,true"
-    )
-    report.add(
-        "Mars example is driven by the run",
-        ok and ratio_ok,
-        f"craft moves along the arc: {link['moves']}; flown track differs between A and B as their traces do: {link['link']}; plume in proportion to thrust: {link['plume']} {link['plumeWas']}; bars {link['bars']} for total errors {[round(v, 3) for v in link['iae']]}",
-    )
+    # the Mars example is in the developer view only; the jury view's bench has no key for it
+    if show(page, "mission"):
+        _reduced_mission(page, frame, report, shots)
     frame.click("[data-play]")
     page.wait_for_timeout(400)
     playing = frame.evaluate("() => window.FMBench.phase()")
@@ -1057,6 +1296,51 @@ def reduced_motion(browser, base, report: Report, shots: Path | None) -> None:
         f"play: {playing} -> {end}",
     )
     ctx.close()
+
+
+def _reduced_mission(page, frame, report: Report, shots: Path | None) -> None:
+    """Reduced motion on the Mars example (developer view): a static final frame, driven by the run."""
+    link = frame.evaluate(LINK_JS)
+    still = link["phase"] == "sealed" and link["points"] >= 48
+    shoot(page, shots, "reduced-motion-mission-1440-dark")
+    report.add(
+        "reduced motion, Mars example: static final frame plus a play key",
+        still and frame.evaluate("() => !document.querySelector('[data-play]').hidden"),
+        f"phase {link['phase']}, flown track of {link['points']} points drawn at once; choosing the other controller does not start motion",
+    )
+    if link["solo"]:
+        # a visitor's bench: one craft, flown by the one controller; no keys to choose and no bars
+        ok = (
+            link["moves"]
+            and link["plume"]
+            and link["flownBy"] == "flown path"
+            and link["flyKeys"] == 0
+            and link["wasteBars"] == 0
+        )
+        report.add(
+            "Mars example is driven by the run",
+            ok,
+            f"craft moves along the arc: {link['moves']}; plume in proportion to the output: {link['plume']} {link['plumeWas']}; "
+            f"keys to choose a craft: {link['flyKeys']}; bars: {link['wasteBars']}",
+        )
+    else:
+        lo, hi = sorted(link["iae"])
+        bars = sorted(link["bars"])
+        ratio_ok = (
+            hi <= 0 or abs(bars[0] / bars[1] - lo / hi) < 0.25 if bars[1] > 0 else True
+        )
+        ok = (
+            link["moves"]
+            and link["link"]
+            and link["plume"]
+            and link["flownBy"] == "flown by B"
+            and link["pressed"] == "false,true"
+        )
+        report.add(
+            "Mars example is driven by the run",
+            ok and ratio_ok,
+            f"craft moves along the arc: {link['moves']}; flown track differs between A and B as their traces do: {link['link']}; plume in proportion to the output: {link['plume']} {link['plumeWas']}; bars {link['bars']} for total errors {[round(v, 3) for v in link['iae']]}",
+        )
 
 
 def parity(browser, base, report: Report, path: Path) -> None:

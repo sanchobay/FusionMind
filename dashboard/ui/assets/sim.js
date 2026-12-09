@@ -1,4 +1,4 @@
-/* Browser port of the FusionMind Tier 1 simulation core. NO new model lives here.
+/* Browser port of the FusionMind simulation core. NO new model lives here.
  *
  * Each function mirrors one core function, with the same operation order, so that
  * IEEE-754 doubles give the same bits as Python:
@@ -8,7 +8,8 @@
  *   applyChange()  dashboard/backend/whatif.py              (apply, window_for)
  *   measure()      src/fusionmind/metrics.py                (measure, step_window)
  *   inputsSha256() src/fusionmind/sim/inputs.py             (EpisodeInputs.compute_sha256)
- *   verdict()      dashboard/backend/verdict.py             (verdict, wasted, times)
+ *   story()        dashboard/backend/verdict.py             (story: one controller, one run)
+ *   verdict()      dashboard/backend/verdict.py             (verdict, wasted, times: two controllers, developer view)
  * selfCheck() repeats the reference runs made by the Python backend
  * (dashboard/backend/bench.py) and reports any difference. The bench shows
  * numbers only when every reference trace, score and sentence is identical.
@@ -213,10 +214,10 @@
   }
   function verdict(a, b, pushed) {
     var win, won, lost;
-    if (a.failed && b.failed) return { winner: "none", lead: "Both failed", rest: "A and B lost control; their thrust ran away." };
+    if (a.failed && b.failed) return { winner: "none", lead: "Both failed", rest: "A and B lost control; their output ran away." };
     if (a.failed || b.failed) {
       win = a.failed ? "b" : "a"; won = win.toUpperCase(); lost = other(win).toUpperCase();
-      return { winner: win, lead: won + " did better", rest: lost + " lost control (its thrust ran away); " + won + " completed the run." };
+      return { winner: win, lead: won + " did better", rest: lost + " lost control (its output ran away); " + won + " completed the run." };
     }
     var error = compare(a.total_error, b.total_error), swing = swingOf(a, b), settle = settleOf(a, b);
     var sc = { a: a, b: b }, parts = [], tail = "", less, more, said, on;
@@ -246,9 +247,30 @@
   function wasted(a, b) {
     if (a.failed || b.failed) return "No comparison: a run failed.";
     var c = compare(a.total_error, b.total_error);
-    if (c[0] === "same") return "A and B wasted about the same thrust on corrections.";
-    return other(c[0]).toUpperCase() + " wasted " + times(c[1]) + "× as much thrust on corrections as " + c[0].toUpperCase() + ".";
+    if (c[0] === "same") return "A and B wasted about the same output on corrections.";
+    return other(c[0]).toUpperCase() + " wasted " + times(c[1]) + "× as much output on corrections as " + c[0].toUpperCase() + ".";
   }
+  /* one sentence about one controller in one run; it compares nothing (verdict.story, same order) */
+  function story(run, pushed) {
+    var swung, said;
+    if (run.failed) return "The controller lost control: its output ran away.";
+    if (run.overshoot === null || run.settled === null || run.settle_steps === null) return "The controller completed the run.";
+    swung = run.overshoot >= SWING_FLOOR;
+    if (run.settled) {
+      said = "the output took " + (run.settle_steps === 1 ? "1 step" : run.settle_steps + " steps") + " to reach the new target and stay there";
+      if (swung) said += ", after swinging past it by " + times(run.overshoot) + "% of the change";
+      else if (run.overshoot < NO_SWING_BELOW) said += ", without swinging past it";
+      else said += ", barely swinging past it";
+    } else if (swung) {
+      said = "the output swung past the new target by " + times(run.overshoot) + "% of the change and did not settle on it";
+    } else if (pushed) {
+      said = "the output did not settle on the new target: it was still short of it";
+    } else {
+      said = "the output did not settle on the new target: it ended the run short of it";
+    }
+    return (pushed ? "Before the disturbance, " + said : said.charAt(0).toUpperCase() + said.slice(1)) + ".";
+  }
+  function storyFor(run) { return story(score(run), run.pushed === true); }
   function verdictFor(runA, runB) {
     var a = score(runA), b = score(runB), v = verdict(a, b, runA.pushed === true);
     v.wasted = wasted(a, b);
@@ -328,7 +350,7 @@
     return sha256Hex(out);
   }
 
-  /* ---- one bench run: both channels on the same what-if inputs ---- */
+  /* ---- one bench run: every chosen controller on the same what-if inputs ---- */
   function runCase(data, epIndex, values, ctrls) {
     var ep = data.episodes[epIndex];
     var inputs = applyChange(ep, changeFor(values, ep.plant.u_max), data.pulse);
@@ -366,6 +388,11 @@
           if (a !== null) worstMetric = Math.max(worstMetric, Math.abs(a - b));
         });
       });
+      Object.keys(ref.stories || {}).forEach(function (id) {
+        lines++;
+        if (byId[id] && storyFor(byId[id]) === ref.stories[id]) linesSame++;
+        else notes.push("case " + index + " " + id + ": sentence differs");
+      });
       Object.keys(ref.verdicts || {}).forEach(function (pair) {
         var ids = pair.split(">"), want = ref.verdicts[pair], v = verdictFor(byId[ids[0]], byId[ids[1]]);
         lines++;
@@ -383,6 +410,7 @@
   root.FMSim = {
     runCase: runCase, selfCheck: selfCheck, inputsSha256: inputsSha256, changeFor: changeFor,
     runEpisode: runEpisode, build: build, applyChange: applyChange, measure: measure, sha256Hex: sha256Hex,
-    verdictFor: verdictFor, verdict: verdict, wasted: wasted, score: score, times: times, compare: compare, swingOf: swingOf
+    verdictFor: verdictFor, verdict: verdict, wasted: wasted, score: score, times: times, compare: compare, swingOf: swingOf,
+    story: story, storyFor: storyFor
   };
 })(typeof window !== "undefined" ? window : globalThis);

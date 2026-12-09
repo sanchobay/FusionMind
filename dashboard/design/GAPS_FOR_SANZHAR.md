@@ -80,8 +80,31 @@ No core file was changed. For each gap, the mockup assumes the **default** below
 19. **The nameplate is the one place a non-specialist cannot read** (critique pass 2). The subtitle "A reduced-order, fusion-propulsion-inspired control and optimization study." and "finals deliverable: Tier 1 only" are registered wording (R-07, D-017), so they were left as they are.
    - Suggestion: keep them, or give a plain second line (for example "A study of how to tune a controller, on a simplified model."). Your call and Elzhan's.
 
-20. **Tamper check states the limit of its own check.** Foot-note: "Rewriting the summary and the fingerprints as well would pass this file check. The project's change history, which a person checks outside this page, would still show the edit." The number to alter is described as "total error of the legacy controller in practice run 1, as saved (no added disturbance)".
-   - Question: is it acceptable to state this limit on screen?
+20. **Tamper check states the limit of its own check.** Answered by your live-demo checklist (package sanzhar-2026-12-08b): since D-070 the screen follows its five steps and carries its "Say:" sentences and scope word for word (`claims.CHECK_SAY`, `claims.CHECK_SCOPE`). The number-editing step is gone.
+   - Open: the checklist's rehearsal items (show machine, reviewer, Form 06 dry run, backups) are for people.
 
 21. **Words for the final test.** The interface calls the one held-out evaluation "one recorded attempt" and keeps "run" for one simulated run of one controller. "Time at full or zero power" stands for the core's saturated-step count, which counts both ends.
    - *Default assumed:* as written.
+
+## Jury mode (2026-12-08, task WIS-13): what it closes and what still needs you
+
+The jury view is now the default (D-057..D-065). It closes or changes these items:
+
+- **Item 7 (status line)**: closed. The line is `Research prototype · no fusion or plasma simulation · controller tuners implemented · experiments pending`, and with a verified final result `... · controller tuners implemented and evaluated on unseen cases`. "finals deliverable: Tier 1 only" is gone from the screen (item 19 keeps the registered title and subtitle). Since the delivery review of 8 December (D-066) the jury view always shows the first form; only the developer view switches.
+- **Item 13 ("thrust")**: reversed. The controlled quantity is "output" on every screen; "thrust" is banned again (D-058).
+- **Items 12 and 15 (Mars sentence, verdict line)**: in the jury view there is no paired sentence and no "B wasted 3.1× as much" line; one sentence describes one controller's run (D-059). Both stay in the developer view only.
+- **Item 3 (which controllers appear)**: in the jury view, only `Legacy controller (unchanged)` and `Your own settings`; the two search-tuned controllers of the practice data appear in the developer view only.
+- **MOCK tags**: replaced by `dev split · illustrative · not evidence` and `what-if · illustrative · not evidence`.
+
+New points that need your eye:
+
+22. **The Mars picture and the project's rule against vehicle imagery.** The Mars example draws one small craft on a transfer arc. That conflicts with the rule against vehicle imagery (R-09, D-043). Elzhan decided to keep it as an illustration, with the caption permanently on it: "Illustrative example. The mission is not simulated; only the controller's response is real." It shows no number that compares anything and no mission figure.
+   - *Default assumed:* kept as an illustration with the permanent caption. The decision is Elzhan's; object here if it should go.
+   - *Update, 8 December (D-067):* the delivery review asks for generic imagery only, so the jury view no longer shows the Mars picture. It stays in the developer view.
+
+23. **This branch is 7 commits behind main.** Its core expects the verification policy `fusionmind-verification-v1` for test manifests; main writes `fusionmind-verification-v2`. A real final-test run written by main's code would therefore be rejected here, and the result screen would stay off (it fails closed) until the branch is rebased on main or merged. Checked in a scratch export of main (`origin/main` at `6de9fde`, read-only `git archive`) with this `dashboard/` copied over it: the dashboard tests and ruff pass there, so the dashboard itself needs no change for main's core.
+   - *Default assumed:* rebase or merge before the final test is shown.
+
+24. **`MARGIN` and `FAILURE_CAP` of the result screen** (`backend/results.py`: 0.5 and 5% of the cases) come from the team's rule proposal of 2 December 2026, which is not signed. The decision rule and its four sentences (`results.decide`, `claims.OUTCOME_*`) follow that proposal.
+   - Question: do they match the signed rules? They must be checked before a result is shown.
+   - *Default assumed:* the values of the proposal.

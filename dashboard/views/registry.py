@@ -1,4 +1,7 @@
-"""The four screens: slug -> render function (labels and order are in ui/page.py)."""
+"""The screens: slug -> render function (labels, order and which are on offer: ui/page.py).
+
+Every render function takes the view of the results loader, made once per page run in app.py.
+"""
 
 from __future__ import annotations
 

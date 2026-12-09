@@ -46,8 +46,9 @@ def lamps(rows: list[tuple[str, str, str]], label: str) -> str:
     return f'<ul class="lamps" aria-label="{escape(label)}">{items}</ul>'
 
 
-def tag(text: str = "MOCK") -> str:
-    return f'<span class="mock-tag">{escape(text)}</span>'
+def tag(text: str) -> str:
+    """The small framed label, e.g. ``claims.PRACTICE_TAG`` next to practice data."""
+    return f'<span class="tag">{escape(text)}</span>'
 
 
 def stamp(kind: str, top: str, line: str) -> str:
@@ -63,19 +64,22 @@ def short_hash(digest: str) -> str:
     return f"{digest[:4]}\u2026{digest[-4:]}"
 
 
-def nameplate() -> str:
-    """Registered title, subtitle and status line, together (UI_RULES R-07)."""
-    items = []
-    for i, text in enumerate(claims.STATUS):
-        if i == claims.STATUS_PENDING_INDEX:
-            text = f'{escape(text)} <span class="pending">{escape(claims.STATUS_PENDING)}</span>'
-        else:
-            text = escape(text)
-        items.append(f"<li>{text}</li>")
+def nameplate(evaluated: bool = False) -> str:
+    """Registered title, subtitle and status line, together (UI_RULES R-07).
+
+    ``evaluated``: a verified final result is loaded (the results loader decides).
+    """
+    items = claims.status(evaluated)
+    # one line of text, word for word ``claims.status_line``; each item keeps its
+    # dot, so a narrow window breaks the line between items and after a dot
+    line = " ".join(
+        f"<span>{escape(text)}{'' if text is items[-1] else ' ·'}</span>"
+        for text in items
+    )
     return (
         '<footer class="nameplate">'
         f'<p class="np-title">{escape(claims.TITLE)}</p>'
         f"<p>{escape(claims.SUBTITLE)}</p>"
-        f'<ul class="status" aria-label="Project status">{"".join(items)}</ul>'
+        f'<p class="status">{line}</p>'
         "</footer>"
     )

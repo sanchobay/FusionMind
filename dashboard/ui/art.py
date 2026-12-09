@@ -4,7 +4,7 @@ Thin precise lines, dimension ticks, callout labels and one accent (the run
 key's orange). Every stroke is ``currentColor`` or a token, so each drawing
 takes the ink of the surface it sits on, in the light and the dark theme.
 No photo, no gradient, no glow, and no vehicle: round 4 removed the drawn test
-vehicle (UI_RULES R-09 as amended in round 4). The thrust gauge and the Mars
+vehicle (UI_RULES R-09 as amended in round 4). The output gauge and the Mars
 example are drawn in the bench frame (assets/bench.js), not here.
 
 The functions return inline ``<svg>``; classes are in ``assets/kit.css``.
@@ -85,9 +85,9 @@ _BLOCKS = (
     ("simplified model", "responds slowly", _glyph_plant),
 )
 _LOOP_LABEL = (
-    "The control loop: the target is compared with the measured thrust. The difference, the error, "
+    "The control loop: the target is compared with the measured output. The difference, the error, "
     "goes to the controller, which sets the power. The power is capped and delayed, then drives "
-    "the simplified model, which a disturbance also pushes. The thrust is measured, with sensor noise, and fed back."
+    "the simplified model, which a disturbance also pushes. The output is measured, with sensor noise, and fed back."
 )
 
 
@@ -158,7 +158,7 @@ def loop_wide() -> str:
         + f'<line class="ln" x1="{xs[2] + w}" x2="{out - 5}" y1="{y}" y2="{y}"/>'
         + f'<circle class="solid" cx="{dot}" cy="{y}" r="3.5"/>'
         + f'<circle class="paper" cx="{out}" cy="{y}" r="5"/>'
-        + _text(out + 6, y - 16, "thrust", "t-strong", "end")
+        + _text(out + 6, y - 16, "output", "t-strong", "end")
         # feedback with sensor noise
         + f'<polyline class="ln" points="{dot},{y} {dot},{fb} {noise + 19},{fb}"/>'
         + _head(noise + 13, fb, "left")
@@ -168,7 +168,7 @@ def loop_wide() -> str:
         + _text(noise + 12, fb + 38, "sensor noise", "t-strong")
         + f'<polyline class="ln" points="{noise - 13},{fb} 120,{fb} 120,{y + 19}"/>'
         + _head(120, y + 13, "up")
-        + _text((120 + noise - 13) / 2, fb - 10, "measured thrust", "t-dim", "middle")
+        + _text((120 + noise - 13) / 2, fb - 10, "measured output", "t-dim", "middle")
     )
     return _svg(out + 20, fb + 46, body, _LOOP_LABEL, "loop-wide")
 
@@ -202,73 +202,125 @@ def loop_compact() -> str:
         + f'<line class="ln" x1="{cx}" x2="{cx}" y1="{out_y}" y2="{out_y + 40}"/>'
         + _head(cx, out_y + 46, "down")
         + f'<circle class="solid" cx="{cx}" cy="{out_y + 18}" r="3.5"/>'
-        + _text(cx + 12, out_y + 44, "thrust", "t-strong")
+        + _text(cx + 12, out_y + 44, "output", "t-strong")
         + f'<polyline class="ln" points="{cx},{out_y + 18} {ret},{out_y + 18} {ret},50 {cx + 19},50"/>'
         + _head(cx + 13, 50, "left")
-        + _text(8, out_y + 76, "fed back: measured thrust, with sensor noise", "t-dim")
+        + _text(8, out_y + 76, "fed back: measured output, with sensor noise", "t-dim")
     )
     return _svg(324, out_y + 86, body, _LOOP_LABEL, "loop-compact")
 
 
-# What each file of a run is, in plain words: (title on the sheet, line under it).
+# The files of a practice run in plain words: (title on the sheet, file name under it).
 SHEETS = {
-    "episodes.csv": ("single runs", "episodes.csv"),
-    "summary.json": ("summary", "of the runs"),
-    "manifest.json": ("fingerprints", "of both files"),
+    "episodes.csv": ("episode file", "episodes.csv"),
+    "summary.json": ("summary", "summary.json"),
+}
+# What the file check found for a file, as the drawing says it under the sheet.
+FOUND = {
+    "match": "matches",
+    "mismatch": "mismatch",
+    "unreadable": "cannot be read",
+    "missing": "missing",
 }
 
 
-def sealed_run(
-    files: tuple[str, ...], altered: tuple[str, ...] = (), broken: bool = False
-) -> str:
-    """The run as three sheets tied to one seal; an altered sheet breaks the tie."""
-    w, h, gap, top = 124, 120, 14, 16
-    seal_x = 16 + (len(files) * (w + gap) - gap) / 2
-    seal_y = top + h + 54
-    body = ""
-    for i, name in enumerate(files):
-        x = 16 + i * (w + gap)
-        bad = name in altered
-        mid = x + w / 2
-        title, under = SHEETS.get(name, (name.partition(".")[0], name))
-        rows = "".join(
-            f'<line class="thin" x1="{x + 12}" x2="{x + w - (28 if r == 3 else 12)}" y1="{top + 38 + r * 11}" y2="{top + 38 + r * 11}"/>'
-            for r in range(5)
-        )
-        mark = (
-            f'<line class="accent" x1="{x + 10}" x2="{x + w - 26}" y1="{top + 71}" y2="{top + 71}"/>'
-            if bad
-            else ""
-        )
-        tie = (
-            f'<line class="dash" x1="{mid}" x2="{mid}" y1="{top + h}" y2="{top + h + 14}"/>'
-            if bad
-            else f'<polyline class="ln" points="{mid},{top + h} {mid},{seal_y - 20} {seal_x},{seal_y - 20} {seal_x},{seal_y - 15}"/>'
-        )
+def _sheet(x: float, y: float, name: str, found: str | None, edited: bool) -> str:
+    """One file as a sheet of paper, with what the check found under it."""
+    w, h = 120, 112
+    title, under = SHEETS.get(name, (name.partition(".")[0], name))
+    outline = "dash" if found == "missing" else "paper"
+    body = (
+        f'<path class="{outline}" d="M{x} {y} L{x + w - 16} {y} L{x + w} {y + 16} L{x + w} {y + h} L{x} {y + h} Z"/>'
+        f'<path class="{"dash" if found == "missing" else "ln"}" d="M{x + w - 16} {y} L{x + w - 16} {y + 16} L{x + w} {y + 16}"/>'
+        + _text(x + 10, y + 24, title, "t-dim" if found == "missing" else "t-strong")
+        + _text(x + 10, y + h - 10, under, "t-dim")
+    )
+    mid = x + w / 2
+    if found == "unreadable":  # a padlock where the lines of text were
         body += (
-            f'<path class="paper" d="M{x} {top} L{x + w - 16} {top} L{x + w} {top + 16} L{x + w} {top + h} L{x} {top + h} Z"/>'
-            f'<path class="ln" d="M{x + w - 16} {top} L{x + w - 16} {top + 16} L{x + w} {top + 16}"/>'
-            f"{rows}{mark}{tie}"
-            + _text(x + 10, top + 24, title, "t-strong")
-            + _text(x + 10, top + h - 10, under, "t-dim")
+            f'<rect class="ln" x="{mid - 10}" y="{y + 54}" width="20" height="16" rx="2"/>'
+            f'<path class="ln" d="M{mid - 6} {y + 54} v-6 a6 6 0 0 1 12 0 v6"/>'
         )
-    if broken:
-        seal = (
-            f'<circle class="ln cut" cx="{seal_x}" cy="{seal_y}" r="15"/>'
-            f'<polyline class="accent" points="{seal_x - 15},{seal_y - 5} {seal_x - 4},{seal_y + 3} {seal_x + 3},{seal_y - 4} {seal_x + 15},{seal_y + 5}"/>'
+    elif found != "missing":
+        body += "".join(
+            f'<line class="thin" x1="{x + 10}" x2="{x + w - (30 if r == 2 else 12)}" y1="{y + 40 + r * 12}" y2="{y + 40 + r * 12}"/>'
+            for r in range(4)
+        )
+        if edited:  # the newline added at the end of the file
+            body += f'<line class="accent" x1="{x + 10}" x2="{x + 34}" y1="{y + 88}" y2="{y + 88}"/>'
+    if found:
+        body += _text(
+            mid,
+            y + h + 26,
+            FOUND[found],
+            "t-strong" if found == "match" else "t-bad",
+            "middle",
+        )
+    return body
+
+
+def file_check(
+    label: str,
+    found: dict[str, str],
+    reference: str,
+    edited: bool = False,
+    stacked: bool = False,
+) -> str:
+    """The two files of a practice copy and, set apart, the reference they are checked against.
+
+    ``label`` names what the dashed frame holds ("saved practice run", "practice
+    copy 2"). ``found`` maps a file name to what the check found ("match",
+    "mismatch", "unreadable", "missing"); a file left out was not checked.
+    ``reference`` is the line under the reference (its short fingerprint).
+    ``edited``: one newline has been added to the episode file. ``stacked``: the
+    reference under the files, not beside them (a phone: 278 units wide instead
+    of 420, so the labels stay 12 px or more).
+    """
+    top = 38
+    body = '<rect class="dash" x="4" y="4" width="270" height="206" rx="6"/>' + _text(
+        16, 26, label, "t-dim"
+    )
+    for x, name in ((16, "episodes.csv"), (148, "summary.json")):
+        body += _sheet(x, top, name, found.get(name), edited and name == "episodes.csv")
+    # the reference: a sheet of its own, outside the frame of the files it is compared with
+    if stacked:
+        rx, ry, width, height = 79, 252, 278, 402
+        body += (
+            f'<line class="dash" x1="139" x2="139" y1="214" y2="{ry - 12}"/>'
+            + _head(139, ry - 2, "down")
+            + _text(147, ry - 12, "kept apart", "t-dim")
         )
     else:
-        seal = (
-            f'<circle class="paper" cx="{seal_x}" cy="{seal_y}" r="15"/>'
-            f'<circle class="thin" cx="{seal_x}" cy="{seal_y}" r="10"/>'
-            f'<polyline class="ln" points="{seal_x - 5},{seal_y} {seal_x - 1},{seal_y + 4} {seal_x + 6},{seal_y - 4}"/>'
+        rx, ry, width, height = 294, top, 420, 214
+        body += (
+            f'<line class="dash" x1="278" x2="{rx - 8}" y1="{ry + 56}" y2="{ry + 56}"/>'
+            + _head(rx - 2, ry + 56, "right")
+            + _text(rx, ry - 12, "kept apart", "t-dim")
         )
-    width = int(32 + len(files) * (w + gap) - gap)
-    label = (
-        "The run as three files tied to one seal: the single runs, their summary, and the fingerprints of both. "
-        + ("An altered file has broken the seal." if broken else "The seal is intact.")
+    body += (
+        f'<path class="paper" d="M{rx} {ry} L{rx + 104} {ry} L{rx + 120} {ry + 16} L{rx + 120} {ry + 112} L{rx} {ry + 112} Z"/>'
+        + f'<path class="ln" d="M{rx + 104} {ry} L{rx + 104} {ry + 16} L{rx + 120} {ry + 16}"/>'
+        + "".join(
+            f'<line class="thin" x1="{rx + 10}" x2="{rx + 108}" y1="{ry + 40 + r * 12}" y2="{ry + 40 + r * 12}"/>'
+            for r in range(4)
+        )
+        + _text(rx + 10, ry + 24, "reference", "t-strong")
+        + _text(rx + 10, ry + 102, "manifest.json", "t-dim")
+        + _text(rx + 60, ry + 138, reference, "t-mono", "middle")
     )
-    return _svg(width, int(seal_y + 22), body + seal, label, "sealed-run")
+    said = "; ".join(
+        f"{SHEETS[name][0]} {FOUND[state]}"
+        for name, state in found.items()
+        if name in SHEETS
+    )
+    aria = (
+        f"{label}: the episode file and the summary"
+        + (f" ({said})" if said else "")
+        + f". Set apart: the reference manifest, fingerprint {reference}."
+    )
+    return _svg(
+        width, height, body, aria, "file-check stacked" if stacked else "file-check"
+    )
 
 
 def splits() -> str:

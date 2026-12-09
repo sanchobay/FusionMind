@@ -1,4 +1,4 @@
-/* The bench frame: scope, thrust gauge, Mars example, pickers, fader bank, run key.
+/* The bench frame: scope, output gauge, Mars example, pickers, fader bank, run key.
    From direction B (design/variants/b-instrument/src/page.html). Tokens only. */
 
 html { -webkit-text-size-adjust: 100%; }
@@ -27,7 +27,7 @@ button, select, input, summary { touch-action: manipulation; }
 .chn { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border: 2px solid currentColor; border-radius: 4px; font: 600 var(--f14)/1 var(--sans); }
 .lcd .ch-a { color: var(--ch-a); }
 .lcd .ch-b { color: var(--ch-b); }
-.lcd .mock-tag { color: var(--lcd-ink); }
+.lcd .tag { color: var(--lcd-ink); }
 .trace { width: 28px; height: 4px; flex: none; }
 .trace line { stroke-width: 2.5; }
 .lcd .trace-a line { stroke: var(--ch-a); }
@@ -47,7 +47,7 @@ button, select, input, summary { touch-action: manipulation; }
 .views-pair .soft:first-child { border-radius: 4px 0 0 4px; }
 .views-pair .soft + .soft { margin-left: -1px; border-radius: 0 4px 4px 0; }
 
-/* the display: the scope and the thrust gauge, or the Mars example */
+/* the display: the scope and the output gauge, or the Mars example */
 .pane { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; margin-top: var(--s1); }
 .plotrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 50%); gap: var(--s3); min-height: 210px; }
 .chart, .gauges, .m-plot { position: relative; min-width: 0; min-height: 0; }
@@ -69,7 +69,7 @@ button, select, input, summary { touch-action: manipulation; }
 .s-ghost { stroke: var(--lcd-dim); stroke-width: 1.5; }
 .s-ghost-b { stroke-dasharray: 6 4; }
 
-/* the thrust gauge: one dial per controller, drawn as a panel instrument */
+/* the output gauge: one dial per controller, drawn as a panel instrument */
 .g-bezel, .g-arc { fill: none; stroke: var(--lcd-dim); stroke-width: 1; }
 .g-tick { stroke: var(--lcd-dim); stroke-width: 1; }
 .g-major { stroke: var(--lcd-ink); stroke-width: 1.5; }
@@ -154,7 +154,7 @@ button, select, input, summary { touch-action: manipulation; }
 .readouts thead th, .readouts thead td { font-size: var(--f14); font-weight: 500; line-height: 1.25; color: var(--lcd-dim); border-bottom: 1px solid var(--lcd-grat); vertical-align: bottom; }
 .readouts tbody td { font: 400 var(--f18)/1.3 var(--mono); font-stretch: 87.5%; white-space: nowrap; }
 .readouts caption { caption-side: top; text-align: left; padding-bottom: var(--s1); font-size: var(--f14); font-weight: 500; color: var(--lcd-dim); }
-.readouts caption .mock-tag { margin-left: var(--s2); }
+.readouts caption .tag { margin-left: var(--s2); }
 .readouts .rh { display: inline-flex; align-items: center; gap: var(--s2); }
 .readouts .rn { font-size: var(--f14); font-weight: 500; line-height: 1.25; white-space: nowrap; }
 .readouts td [data-metric] { display: inline-block; padding: 0 var(--s1); border-radius: 2px; }
@@ -237,7 +237,8 @@ button, select, input, summary { touch-action: manipulation; }
 .bank { display: flex; flex-direction: column; gap: var(--s1); padding: var(--s3) 0 0; border-top: 1px solid var(--edge); }
 .bank-head { display: flex; align-items: center; gap: var(--s3); }
 .bank-head .key { margin-left: auto; }
-.bank .mock-tag { color: var(--ink); }
+.bank-tag { display: flex; }
+.bank .tag { color: var(--ink); }
 .hint { min-height: 1.3em; font: 400 var(--f14)/1.3 var(--sans); color: var(--ink-2); }
 .faders { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; margin-top: var(--s1); }
 .fader { display: flex; flex-direction: column; align-items: center; gap: var(--s1); text-align: center; min-width: 0; }
@@ -280,6 +281,14 @@ html.fit .m-plot { min-height: 0; }
 html.fit .bank, html.fit .faders { flex: 1; }
 html.fit .slot { flex: 1 1 0; height: auto; min-height: 88px; max-height: 320px; }
 
+/* what a visitor sees (html.solo, set by bench.js): one controller, so one dial beside a wider scope,
+   the Mars drawing across the whole display, and the sentence about the run set a size larger */
+@media (min-width: 1101px) {
+  html.solo .plotrow { grid-template-columns: minmax(0, 1fr) clamp(200px, 30%, 320px); }
+}
+html.solo .m-row { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "title" "plot"; }
+html.solo .verdict { min-height: calc(2 * 1.35 * var(--f18) + 6px); font-size: var(--f18); }
+
 /* a tall frame: the dials stack beside a wider scope */
 @media (min-width: 1100px) and (min-height: 780px) {
   .plotrow { grid-template-columns: minmax(0, 1fr) clamp(224px, 27%, 320px); }
@@ -318,8 +327,8 @@ html.fit .slot { flex: 1 1 0; height: auto; min-height: 88px; max-height: 320px;
   .verdict { flex-wrap: wrap; }
   .v-lead { font-size: var(--f20); }
   .v-rest { flex: 1 1 100%; }
-  .readouts caption .mock-tag, .mock-tag { white-space: normal; }
-  .readouts caption .mock-tag { margin-left: 0; }
+  .readouts caption .tag, .tag { white-space: normal; }
+  .readouts caption .tag { margin-left: 0; }
   .adv[open] .adv-what { visibility: visible; }
   .adv-row { position: static; padding-bottom: var(--s1); }
   .lcd-inputs { grid-template-columns: minmax(0, 1fr); gap: var(--s2) 0; justify-items: start; }

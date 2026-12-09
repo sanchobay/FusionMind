@@ -1,12 +1,20 @@
-"""Results: exactly one of four states, decided by backend.results.
+"""Results: the outcome of the final comparison, shown only from a verified run.
 
-No number is typed here. NO_RESULTS, INFRA_ONLY and INVALID show no readout at
-all (one calm line says what will appear, and when); EVIDENCE shows numbers
-taken from the verified run only.
+The screen is in the developer view only: a visitor (the jury view) never
+reaches it (ui/page.py keeps it out of the top bar, and its address opens the
+Overview). With ``EVIDENCE`` from ``backend.results``, exactly one final-test
+run that passed every check, it shows ONE comparison,
+cross-entropy search against the equal-budget grid search, tracking error only:
+one of four fixed sentences (``claims.OUTCOME_*``, chosen by ``results.decide``),
+the numbers behind it, and the line ``claims.RESULT_SCOPE``. No number is typed
+here; every one is read from the run's verified ``summary.json``. There is no
+table of the controllers' own scores: side by side they would read as a
+ranking, and a paired difference is never derived from pooled medians.
 
-``FM_DEMO_STATES=1`` (off by default, never set by the launcher) lets a
-designer look at the other states with ``?demo=infra|invalid|evidence``. A demo
-is stamped as a design preview and shows digit placeholders, never numbers.
+The other states (nothing recorded, a rejected record) have a screen only in
+the developer view (backend/mode.py). There, ``FM_DEMO_STATES=1`` also lets a
+designer look at them with ``?demo=infra|invalid|evidence``. A demo is stamped
+as a design preview and shows digit placeholders, never numbers.
 """
 
 from __future__ import annotations
@@ -16,11 +24,12 @@ from html import escape
 
 import streamlit as st
 
-from dashboard.backend import claims
+from dashboard.backend import claims, mode
 from dashboard.backend import results as R
 from dashboard.ui import art, kit, page
 
 DEMO_ENV = "FM_DEMO_STATES"
+DEMO_TAG = "design preview · not a result"
 
 # Plain words for the eight checks of the loader (same order as R.CHECK_NAMES).
 CHECK_LABELS = dict(
@@ -28,7 +37,7 @@ CHECK_LABELS = dict(
         R.CHECK_NAMES,
         (
             "Record is in the current format",
-            "Test used the unseen data",
+            "Test used the unseen cases",
             "Code matches a saved version",
             "Record names the fixed rules and settings",
             "Record is marked as the final test",
@@ -40,52 +49,52 @@ CHECK_LABELS = dict(
     )
 )
 LAMP = {"pass": "on", "fail": "bad", "not run": "off"}
-# The controllers of a verified run, by the names the bench uses (the summary carries the protocol's codes).
-CONTROLLER_NAMES = {
-    "legacy_ffp": claims.LEGACY,
-    "B1": claims.CLASSIC,
-    "B2": claims.GRID,
-    "C": claims.CEM,
+SENTENCE = {
+    R.Outcome.CROSS_ENTROPY: claims.OUTCOME_CROSS_ENTROPY,
+    R.Outcome.GRID: claims.OUTCOME_GRID,
+    R.Outcome.NO_DIFFERENCE: claims.OUTCOME_NO_DIFFERENCE,
+    R.Outcome.UNCLEAR: claims.OUTCOME_UNCLEAR,
 }
-# The four readouts of a verified final test, in plain words (label, small print).
+# The numbers under the sentence (label, small print). The small print of the
+# last two is completed from the run (cases left out, cases where both failed).
 CELL_LABELS = (
     (
-        "Typical difference in total error",
-        "CEM minus grid; below zero means CEM did better",
+        "Median paired difference",
+        "cross-entropy minus grid, case by case; below zero favours cross-entropy search",
     ),
     (
-        "Likely range of that difference",
-        "95% interval, from resampling the paired runs",
+        "95% interval",
+        f"of that difference; within ±{R.MARGIN:g} counts as no practical difference",
     ),
-    ("Worst case", "largest paired difference"),
-    ("Runs where CEM did worse", "out of all paired runs"),
+    ("Cases", "each run by both searches on identical inputs"),
+    ("Failed runs", "cross-entropy search · grid search"),
 )
 METHOD = (
     (
-        "Four controllers on one simplified model: a legacy controller, a classic formula, "
-        "and two computer searches (grid and CEM)."
+        "Two searches tune the same controller on one simplified model, each with the same "
+        "number of tries: a grid search and cross-entropy search."
     ),
     (
-        "Identical inputs: every controller gets the same model, target, disturbance "
+        "Identical inputs: both get the same model, target, disturbance "
         "and sensor noise. The inputs are fingerprinted."
     ),
     (
-        "Score: total error over the whole run. Lower is better. "
-        "Main comparison: CEM against grid."
+        "Score: tracking error, the gap between the output and its target added up over a run. "
+        "Lower is better."
     ),
-    "Final test: one recorded attempt on runs the searches never saw, shown only after all eight checks pass.",
+    "Final test: one recorded attempt on cases neither search had seen, shown only after all eight file checks pass.",
 )
 LOOKING = {
     R.ResultsState.NO_RESULTS: "where the result of the final test will appear. The final test has not been run yet.",
     R.ResultsState.INFRA_ONLY: "where the result of the final test will appear. The final test has not been run yet.",
     R.ResultsState.INVALID: "a recorded final test that failed a check. None of its numbers is shown.",
-    R.ResultsState.EVIDENCE: "the result of the final test: one recorded attempt on runs the searches never saw, "
-    "shown because every check passed.",
+    R.ResultsState.EVIDENCE: "the result of the final comparison: one test on cases neither search had seen, "
+    "shown because every file check passed.",
 }
 
 
 def _demo() -> str:
-    if os.environ.get(DEMO_ENV) != "1":
+    if mode.jury() or os.environ.get(DEMO_ENV) != "1":
         return ""
     name = st.query_params.get("demo", "")
     return name if name in ("infra", "invalid", "evidence") else ""
@@ -109,94 +118,106 @@ def _demo_view(name: str) -> R.ResultsView:
     )
 
 
-def _cells(values: tuple[str, ...]) -> str:
+def _number(value: object) -> str:
+    """A number of the summary with its sign; what is not a number is said in words.
+
+    Missing (``None``) is "not available". The core's strings stand for a value
+    beyond any number, which a failed run causes: an interval end ("-unbounded",
+    "+unbounded") is "unbounded", a median ("-inf", "+inf") is "no finite value".
+    """
+    if value is None:
+        return "not available"
+    if isinstance(value, str):
+        return "unbounded" if "unbounded" in value else "no finite value"
+    return f"{value:+.3f}".replace("-", "−")  # a true minus sign, as on the bench
+
+
+def _cells(values: tuple[str, ...], notes: tuple[str, ...]) -> str:
     items = "".join(
-        f'<div class="cell"><dt>{label}</dt><dd data-num>{escape(value)}</dd><dd class="unit">{unit}</dd></div>'
-        for (label, unit), value in zip(CELL_LABELS, values, strict=True)
+        f'<div class="cell"><dt>{label}</dt><dd data-num>{escape(value)}</dd>'
+        f'<dd class="unit">{escape(note or unit)}</dd></div>'
+        for (label, unit), value, note in zip(CELL_LABELS, values, notes, strict=True)
     )
     return f'<dl class="cells">{items}</dl>'
 
 
-def _evidence_values(view: R.ResultsView) -> tuple[str, ...] | None:
-    panel = R.evidence_panel(view)
-    if panel is None:
-        return None
-    interval = (
-        f"[{R.fmt_bound(panel.ci95[0])}, {R.fmt_bound(panel.ci95[1])}]"
-        if panel.ci95
-        else "N/A"
+def _result(p: R.Primary) -> str:
+    """The outcome sentence, the numbers behind it, and what the test covers."""
+    left = (
+        f"; {p.omitted_na} more left out, the score does not apply to them"
+        if p.omitted_na
+        else ""
     )
-    worst = R.fmt_bound(panel.worst_case) if panel.worst_case is not None else "N/A"
-    # a true minus sign, as on the bench
-    return tuple(
-        text.replace("-", "\u2212")
-        for text in (
-            R.fmt_bound(panel.median_delta),
-            interval,
-            worst,
-            f"{panel.failures} of {panel.n}",
-        )
+    both = f"; both failed in the same case: {p.both_failed}" if p.both_failed else ""
+    missing = p.low is None and p.high is None
+    # No-break spaces: a long interval wraps only before "to" ("−12.345" over "to +10.678"),
+    # and the two failure counts never part.
+    values = (
+        _number(p.median_delta),
+        _number(None) if missing else f"{_number(p.low)} to {_number(p.high)}",
+        str(p.n),
+        f"{p.ce_only_failed + p.both_failed} · {p.grid_only_failed + p.both_failed}",
     )
-
-
-def _medians(view: R.ResultsView) -> str:
-    if view.summary is None:
-        return ""
-    rows = "".join(
-        f"<tr><td>{escape(CONTROLLER_NAMES.get(str(m['controller']), str(m['controller'])))}</td>"
-        f"<td data-num>{m['metrics']['iae']['lower_median']:.3f}</td>"
-        f"<td data-num>{m['metrics']['iae']['n_failed']}</td></tr>"
-        for m in R.medians(view.summary)
-    )
-    if not rows:
-        return ""
+    notes = ("", "", CELL_LABELS[2][1] + left, CELL_LABELS[3][1] + both)
+    reason = f'<p class="why">{escape(p.reason)}</p>' if p.reason else ""
     return (
-        f'<table class="medians"><caption title="Protocol block {R.PRIMARY_BLOCK}">Per controller, over the runs of the main comparison</caption>'
-        '<thead><tr><th scope="col">Controller</th><th scope="col">Total error, median</th>'
-        f'<th scope="col">Failed runs</th></tr></thead><tbody>{rows}</tbody></table>'
+        f'<p class="say outcome" role="status">{escape(SENTENCE[p.outcome])}</p>{reason}'
+        + _cells(values, notes)
+        + f'<p class="scope-line">{escape(claims.RESULT_SCOPE)}</p>'
     )
 
 
 def _screen(view: R.ResultsView, demo: str) -> str:
     state = view.state
-    body = ""
     if state is R.ResultsState.NO_RESULTS:
         seal = kit.stamp("open", "not sealed", "nothing recorded yet")
-        say = "No final result yet."
-        why = (
-            "It appears here after one recorded attempt on runs the searches never saw, "
-            "once the test rules and the controller settings are fixed."
+        body = (
+            '<p class="say">No final result yet.</p>'
+            '<p class="why">It appears here after one recorded attempt on cases the searches never saw, '
+            "once the test rules and the controller settings are fixed.</p>"
         )
     elif state is R.ResultsState.INFRA_ONLY:
         seal = kit.stamp("open", "pending", "infrastructure only")
-        say = "Experiments pending."
-        why = "This build shows the infrastructure only. No number from the protected data appears anywhere."
+        body = (
+            '<p class="say">Experiments pending.</p>'
+            '<p class="why">This build shows the infrastructure only. No number from the protected data appears anywhere.</p>'
+        )
     elif state is R.ResultsState.INVALID:
         seal = kit.stamp("bad", "seal broken", "attempt rejected")
-        say = "The recorded attempt did not pass the checks."
-        why = "No number from it is shown."
         failed = next((c for c in (view.checks or ()) if c.status == "fail"), None)
         reason = claims.plain_reason(
             view.message, CHECK_LABELS[failed.name] if failed else None
         )
-        body = f'<p class="verifier">{escape(reason)}</p>' if reason else ""
-    else:
-        run_id = view.run_id or ""
-        seal = kit.stamp(
-            "sealed", "sealed · verified", f"run {run_id[-16:]}" if run_id else "run"
+        body = (
+            '<p class="say">The recorded attempt did not pass the checks.</p>'
+            '<p class="why">No number from it is shown.</p>'
+            + (f'<p class="verifier">{escape(reason)}</p>' if reason else "")
         )
-        say = "One recorded final test, verified."
-        why = "Main comparison: computer search (CEM) against computer search (grid)."
-        values = _evidence_values(view)
+    else:
+        # the last part of the run's name: the short code that tells one run from another
+        code = (view.run_id or "").rsplit("__", 1)[-1][-16:]
+        seal = kit.stamp(
+            "sealed", "sealed · file checks passed", f"run {code}" if code else "run"
+        )
+        p = R.primary(view.summary)
         if demo:
-            # digit placeholders show the format; no number is invented
-            values = ("−#.###", "[−#.###, +#.###]", "+#.###", "# of ##")
-        body = (_cells(values) if values else "") + _medians(view)
+            # digit placeholders show the format; no number and no outcome is invented
+            body = (
+                '<p class="say outcome">One of four fixed sentences stands here.</p>'
+                + _cells(("−#.###", "−#.### to +#.###", "##", "# · #"), ("",) * 4)
+                + f'<p class="scope-line">{escape(claims.RESULT_SCOPE)}</p>'
+            )
+        elif (
+            p is None
+        ):  # the loader lets no such run through; said plainly all the same
+            body = '<p class="say">The saved summary holds no main comparison. Nothing is shown.</p>'
+        else:
+            body = _result(p)
     if demo:
-        seal += kit.tag("MOCK · design preview, not a result")
+        seal += kit.tag(DEMO_TAG)
     # the source of what this screen shows: a design preview, a verified run, or nothing
     source = (
-        " data-mock"
+        " data-preview"
         if demo
         else " data-evidence"
         if state is R.ResultsState.EVIDENCE
@@ -204,8 +225,7 @@ def _screen(view: R.ResultsView, demo: str) -> str:
     )
     return (
         f'<div class="bezel fill"><div class="lcd res-lcd"{source}>'
-        f'<div class="res-head">{seal}</div>'
-        f'<p class="say">{say}</p><p class="why">{why}</p>{body}</div></div>'
+        f'<div class="res-head">{seal}</div>{body}</div></div>'
     )
 
 
@@ -216,17 +236,17 @@ def _checks(view: R.ResultsView) -> str:
     ran = sum(c.status != "not run" for c in checks)
     # before anything has run, "passed: 0 of 8" would read as eight failures
     title = (
-        f"Checks passed: {passed} of {len(checks)}"
+        f"File checks passed: {passed} of {len(checks)}"
         if ran
-        else f"Checks run: 0 of {len(checks)}"
+        else f"File checks run: 0 of {len(checks)}"
     )
     note = (
-        "The checks run in this order and stop at the first failure. "
+        "The checks run in this order; after a failure the rest do not run. "
         "A person also checks the change history, outside this page."
     )
     return (
         f'<div class="stack"><h2 class="legend">{title}</h2>'
-        + kit.lamps(rows, "Checks on the final test")
+        + kit.lamps(rows, "File checks on the final test")
         + f'<p class="note">{note}</p></div>'
     )
 
@@ -240,9 +260,10 @@ def _method() -> str:
     )
 
 
-def render() -> None:
+def render(view: R.ResultsView) -> None:
     demo = _demo()
-    view = _demo_view(demo) if demo else R.load_results()
+    if demo:
+        view = _demo_view(demo)
     page.head("results", LOOKING[view.state])
     with st.container(key="fm-res-top"):
         page.html(_screen(view, demo))

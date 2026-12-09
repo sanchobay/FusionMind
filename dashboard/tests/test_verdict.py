@@ -6,6 +6,10 @@ past the new target, the time to settle, the rounding, and the relative line
 of the Mars example. The last tests run the rules on
 real backend runs and compare the browser copy (``ui/assets/sim.js``) with
 Python, sentence by sentence.
+
+The paired sentences belong to the developer view. A visitor's bench prints one
+sentence about one controller (``verdict.story``); its rules are pinned at the
+end of this file, the same way.
 """
 
 from __future__ import annotations
@@ -113,19 +117,19 @@ def test_a_tie_can_be_told_apart_by_the_time_to_settle():
 def test_one_failed_run_loses_whatever_the_other_scored():
     v = V.verdict(FAILED, run(50.0))
     assert (v.winner, v.lead) == ("b", "B did better")
-    assert v.rest == "A lost control (its thrust ran away); B completed the run."
+    assert v.rest == "A lost control (its output ran away); B completed the run."
     v = V.verdict(run(50.0), FAILED)
     assert (v.winner, v.rest) == (
         "a",
-        "B lost control (its thrust ran away); A completed the run.",
+        "B lost control (its output ran away); A completed the run.",
     )
 
 
 def test_both_failed_has_no_winner():
     v = V.verdict(FAILED, FAILED)
     assert (v.winner, v.lead) == ("none", "Both failed")
-    assert v.rest == "A and B lost control; their thrust ran away."
-    assert v.text == "Both failed: A and B lost control; their thrust ran away."
+    assert v.rest == "A and B lost control; their output ran away."
+    assert v.text == "Both failed: A and B lost control; their output ran away."
 
 
 # ---- swing past the new target and time to settle ---------------------------
@@ -255,7 +259,7 @@ def test_the_disturbance_is_not_named_when_nothing_was_measured_before_it():
     )
     assert (
         V.verdict(FAILED, run(1.0), pushed=True).rest
-        == "A lost control (its thrust ran away); B completed the run."
+        == "A lost control (its output ran away); B completed the run."
     )
 
 
@@ -303,18 +307,18 @@ def test_zero_error_against_some_error_is_more_than_100_times():
 # ---- the Mars example: relative only ---------------------------------------
 
 
-def test_wasted_thrust_is_a_ratio_of_the_two_total_errors():
+def test_wasted_output_is_a_ratio_of_the_two_total_errors():
     assert (
         V.wasted(run(1.0), run(3.1))
-        == "B wasted 3.1× as much thrust on corrections as A."
+        == "B wasted 3.1× as much output on corrections as A."
     )
     assert (
         V.wasted(run(3.1), run(1.0))
-        == "A wasted 3.1× as much thrust on corrections as B."
+        == "A wasted 3.1× as much output on corrections as B."
     )
     assert (
         V.wasted(run(1.0), run(1.05))
-        == "A and B wasted about the same thrust on corrections."
+        == "A and B wasted about the same output on corrections."
     )
     assert V.wasted(FAILED, run(1.0)) == "No comparison: a run failed."
 
@@ -334,7 +338,7 @@ def test_wasted_line_agrees_with_the_verdict_and_has_no_absolute_figure():
 def test_reference_verdicts_follow_the_run_numbers():
     """Every sentence in the payload is the rule applied to that run's own scores."""
     seen = set()
-    for case in bench.payload()["reference"]:
+    for case in bench.payload(solo=False)["reference"]:
         runs = case["runs"]
         for pair, said in case["verdicts"].items():
             a, b = (runs[cid] for cid in pair.split(">"))
@@ -352,7 +356,7 @@ def test_reference_verdicts_follow_the_run_numbers():
                 assert f"total error was {V.times(ratio)}× as large as" in said["rest"]
             # the Mars line is the same ratio under another name
             if side != "same":
-                assert f"wasted {V.times(ratio)}× as much thrust" in said["wasted"]
+                assert f"wasted {V.times(ratio)}× as much output" in said["wasted"]
     # the reference runs exercise a win on each side, so the rule is not vacuous
     assert {"a", "b"} <= seen
 
@@ -374,15 +378,25 @@ def test_only_a_run_with_a_disturbance_is_said_to_have_one():
 
 def test_verdict_text_is_plain():
     """No study jargon in any sentence the bench can print for the reference runs."""
-    for case in bench.payload()["reference"]:
+    for case in bench.payload(solo=False)["reference"]:
         for said in case["verdicts"].values():
             for text in (said["lead"], said["rest"], said["wasted"]):
                 assert not JARGON.search(text), text
                 assert "!" not in text
+    for solo in (True, False):
+        for case in bench.payload(solo=solo)["reference"]:
+            for text in case["stories"].values():
+                assert not JARGON.search(text), text
+                assert "!" not in text
 
 
-def test_browser_copy_gives_the_same_sentences():
-    """sim.js repeats every reference run and sentence; any difference fails."""
+@pytest.mark.parametrize("solo", [True, False])
+def test_browser_copy_gives_the_same_sentences(solo):
+    """sim.js repeats every reference run and sentence; any difference fails.
+
+    In both views: a visitor's bench (one sentence per run) and the developer's
+    (one more per pair of controllers).
+    """
     node = shutil.which("node")
     if node is None:
         pytest.skip(
@@ -397,7 +411,7 @@ def test_browser_copy_gives_the_same_sentences():
     )
     done = subprocess.run(
         [node, "-e", script],
-        input=json.dumps(bench.payload()),
+        input=json.dumps(bench.payload(solo=solo)),
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -490,3 +504,159 @@ def test_browser_copy_agrees_on_every_branch_of_the_rule():
     assert len(got) == len(want) > 1000
     different = [(w, g) for w, g in zip(want, got, strict=True) if w != g]
     assert not different, different[:3]
+
+
+# ---- one controller, one sentence: what a visitor's bench prints ---------------
+
+
+def test_story_of_a_run_that_settled():
+    assert V.story(run(1.0, over=0.0, steps=15)) == (
+        "The output took 15 steps to reach the new target and stay there, without swinging past it."
+    )
+    assert V.story(run(1.0, over=17.2, steps=15)) == (
+        "The output took 15 steps to reach the new target and stay there, "
+        "after swinging past it by 17% of the change."
+    )
+    assert V.story(run(1.0, over=0.2, steps=1)) == (
+        "The output took 1 step to reach the new target and stay there, barely swinging past it."
+    )
+
+
+def test_story_of_a_run_that_did_not_settle():
+    assert V.story(run(1.0, over=76.3, steps=48, settled=False)) == (
+        "The output swung past the new target by 76% of the change and did not settle on it."
+    )
+    # no swing to speak of and not settled: the output stopped short of the target
+    assert V.story(run(1.0, over=0.0, steps=48, settled=False)) == (
+        "The output did not settle on the new target: it ended the run short of it."
+    )
+    assert V.story(run(1.0, over=0.4, steps=48, settled=False)) == (
+        "The output did not settle on the new target: it ended the run short of it."
+    )
+
+
+def test_story_says_which_part_of_the_run_it_is_about():
+    """With a disturbance the measured stretch ends when it arrives; the sentence says so."""
+    assert V.story(run(1.0, over=0.0, steps=15), pushed=True) == (
+        "Before the disturbance, the output took 15 steps to reach the new target and stay there, "
+        "without swinging past it."
+    )
+    assert V.story(run(1.0, over=0.0, steps=19, settled=False), pushed=True) == (
+        "Before the disturbance, the output did not settle on the new target: it was still short of it."
+    )
+    assert V.story(run(1.0, over=9.6, steps=19, settled=False), pushed=True) == (
+        "Before the disturbance, the output swung past the new target by 9.6% of the change "
+        "and did not settle on it."
+    )
+
+
+def test_story_of_a_failed_run_and_of_one_with_nothing_measured():
+    assert V.story(FAILED) == "The controller lost control: its output ran away."
+    assert V.story(FAILED, pushed=True) == V.story(FAILED)
+    blank = RunScore(total_error=1.0, overshoot=None, settle_steps=None, settled=None)
+    assert (
+        V.story(blank)
+        == V.story(blank, pushed=True)
+        == "The controller completed the run."
+    )
+
+
+def test_story_compares_nothing_and_gives_no_score():
+    """One controller, no name of another, no total error, no word of praise or blame."""
+    scores = [
+        run(e, over=o, steps=n, settled=s)
+        for e in (0.5, 40.0)
+        for o in (0.0, 0.04, 0.2, 6.0, 250.0)
+        for n, s in ((1, True), (20, True), (48, False))
+    ]
+    for score in [*scores, FAILED]:
+        for pushed in (False, True):
+            said = V.story(score, pushed)
+            assert said.endswith(".") and "!" not in said
+            assert not re.search(r"\b[AB]\b", said), said
+            for word in (
+                "better",
+                "worse",
+                "error",
+                "×",
+                "good",
+                "bad",
+                "best",
+            ):
+                assert word not in said, (word, said)
+            assert not JARGON.search(said), said
+            # the total error of the run plays no part in the sentence
+            twin = RunScore(
+                total_error=None if score.failed else 999.0,
+                overshoot=score.overshoot,
+                settle_steps=score.settle_steps,
+                settled=score.settled,
+                failed=score.failed,
+            )
+            assert V.story(twin, pushed) == said
+
+
+def test_browser_copy_tells_the_same_story_on_every_branch():
+    """The two copies get the same made-up scores; each sentence must be the same, character for character."""
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is not installed")
+    swings = (None, 0.0, 0.04, 0.05, 0.2, 0.49, 0.5, 6.0, 9.96, 76.3, 98.6, 250.0)
+    settles = ((1, True), (20, True), (48, False), (None, None))
+    scores = [
+        RunScore(total_error=1.0, overshoot=o, settle_steps=n, settled=s)
+        for o in swings
+        for n, s in settles
+    ]
+    scores.append(FAILED)
+    cases = [(s, pushed) for s in scores for pushed in (False, True)]
+    want = [V.story(s, pushed) for s, pushed in cases]
+    told = {
+        text
+        for said in want
+        for text in (
+            "1 step ",
+            " steps ",
+            "without swinging",
+            "barely swinging",
+            "after swinging",
+            "and did not settle",
+            "still short",
+            "ended the run short",
+            "lost control",
+            "completed the run",
+            "more than 100%",
+            "Before the disturbance",
+        )
+        if text in said
+    }
+    assert len(told) == 12, told  # every branch is reached by the cases above
+
+    def js(s: RunScore) -> dict:
+        return {
+            "total_error": s.total_error,
+            "overshoot": s.overshoot,
+            "settle_steps": s.settle_steps,
+            "settled": s.settled,
+            "failed": s.failed,
+        }
+
+    script = (
+        "const fs = require('fs');"
+        "const cases = JSON.parse(fs.readFileSync(0, 'utf8'));"
+        f"require({json.dumps(str(SIM_JS))});"
+        "const S = globalThis.FMSim;"
+        "process.stdout.write(JSON.stringify(cases.map(([run, pushed]) => S.story(run, pushed))));"
+    )
+    done = subprocess.run(
+        [node, "-e", script],
+        input=json.dumps([[js(s), pushed] for s, pushed in cases]),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=120,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr
+    got = json.loads(done.stdout)
+    assert got == want
