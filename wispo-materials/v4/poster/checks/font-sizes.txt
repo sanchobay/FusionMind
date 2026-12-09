@@ -1,0 +1,103 @@
+315 text runs; smallest 17 pt, largest 90 pt
+
+    pt  section  element                    sample
+  17.0  header   logo-slot                  Event logo | WISPO 2026
+  17.5  method   svg                        eff
+  17.7  method   mrm                        eff
+  18.0  data     tag                        Legacy demo · illustrative · not evidence
+  18.0  refs     rn                         [1] | [2]
+  18.0  refs     refs                       Rivera, D. E., Morari, M., and Skogestad, S. (19 | Industrial & Engineering Chemistry Process Desig
+  18.0  strip    team                       1 | 1
+  18.0  strip    aff                        1 | 2
+  19.0  data     tbl                        Stage | Status
+  19.0  intro    tbl                        A search could win by… | The benchmark’s answer
+  19.0  method   svg                        gain 1 | gain 2
+  19.0  qr       meta                       Team FusionMind | Team ID KAZ-WISPO-2026-0001
+  19.5  method   svg                        target | disturbance
+  20.0  data     cap                        Figure 4. | Legacy demo · illustrative · not evidence. The s
+  20.0  data     tcap                       Table 2. | Implementation and evaluation status.
+  20.0  intro    kicker                     Research question
+  20.0  intro    tcap                       Table 1. | Four ways a search could win unfairly, and the b
+  20.0  method   svg                        error · accumulated error · | filtered derivative
+  20.0  method   cap                        Figure 1. | One-state feedback loop. The PID controller uses
+  20.6  data     tt                         6de9fde
+  21.0  data     checknote                  They test the infrastructure, not which search t
+  21.0  data     check                      local pytest tests passed at revision | (7 December engineering record). Earlier compati
+  21.0  data     nw                         SHA-256
+  21.0  data     tbl                        Simulator, PID, both tuners and evaluation harne | Implemented and exercised in engineering checks
+  21.0  data     pend                       Formal acceptance and sign-off pending | Pending
+  21.0  data     repnote                    Limits of the checks. | Exact repeats cover the exercised synthetic fixt
+  21.0  method   svg                        1 | 2
+  21.0  strip    aff                        National School of Physics and Mathematics, Alma | Innoverse, Taldykorgan, Kazakhstan
+  22.0  concl    ask                        to run the offline legacy demo | how the budgets are matched
+  22.0  intro    tbl                        More tries | equal budget
+  22.0  method   mit                        d | w
+  22.0  method   mrm                        [ | ]
+  22.0  method   defs                       dimensionless state; the controller sees it plus | clipped command, delayed by
+  22.0  method   held                       controller structure and gain bounds | tuning objective: mean episode tracking error
+  22.0  method   svg                        Now | Freeze rules
+  22.0  qr       qrcap                      Code · demo video · materials
+  23.0  header   country                    Kazakhstan
+  23.0  method   f2grid                     Grid search | Cross-entropy search
+  23.0  method   held                       Held identical for both
+  23.8  method   mit                        k | i
+  23.8  method   mrm                        CE | grid
+  24.0  concl    concl vb                   Plasma, reactor, nozzle, thrust, hardware and en
+  24.0  intro    alead                      FusionMind provides a dimensionless benchmark fo
+  24.0  intro    intro                      A search can appear stronger when it gets more s
+  24.0  intro    test                       The planned test asks whether any reduction in t
+  24.0  intro    scope                      The registered title names the long-term researc
+  24.0  method   svg                        PID controller | Clip and delay
+  24.0  method   eqno                       (1) | (2)
+  24.0  method   s3c                        Both searches tune the same PID controller (Figu | Failed episodes consume budget and give the cand
+  24.0  method   s3 m4                      Integrated absolute tracking error over the full | is the sampling interval,
+  24.0  rec      r2                         Potential applications include teaching fair con
+  24.0  strip    st                         Research prototype | no fusion or plasma simulation
+  24.0  strip    sep                        · | ·
+  24.0  strip    st pend                    experiments pending
+  24.0  strip    team                       Sanzhar Kuralbay | ,
+  24.2  method   mit                        d | α
+  24.2  method   mrel                       ≥ | <
+  24.2  method   mrm                        0 | 0
+  25.0  concl    lead-c                     The simulator, PID controller, tuners and evalua
+  25.0  data     u                          tests | run pairs
+  25.0  method   svg                        r | [
+  25.0  rec      steps                      Freeze the rules before tuning. | Lock the gains before the reserved test.
+  25.3  method   mit                        x | u
+  26.4  method   mit                        d | t
+  27.0  concl    concl vb                   Limitations
+  27.0  concl    ask                        At the booth, ask us
+  27.0  data     data                       Recorded engineering checks
+  27.0  intro    intro                      Why a fair comparison is hard
+  27.0  method   s12                        Simplified one-state model · state update at ste
+  27.0  method   s3c                        Controller and tuning
+  27.0  method   s3 m4                      Score | Planned contrast
+  27.0  rec      apph                       Potential applications
+  28.0  method   mrm                        eff
+  28.5  concl    no                         4
+  28.5  data     no                         3
+  28.5  intro    no                         1
+  28.5  method   no                         2
+  28.5  rec      no                         5
+  29.7  method   mit                        k
+  30.0  header   subtitle                   A reduced-order, fusion-propulsion-inspired cont
+  30.0  rec      sn                         1 | 2
+  34.0  method   mrm                        IAE | |
+  34.0  method   mrel                       = | =
+  34.0  method   mit                        d | t
+  34.0  method   mbin                       ⋅ | −
+  34.0  method   msum2                      ∑
+  40.0  method   mit                        x | k
+  40.0  method   mrm                        [ | 1
+  40.0  method   mbin                       + | +
+  40.0  method   mrel                       =
+  40.0  strip    lead                       A fair, checkable way to compare two methods of 
+  42.0  intro    question                   Can cross-entropy search find PID settings with  | the same budget
+  44.0  refs     sec-h                      References
+  46.0  concl    sec-h                      Conclusion
+  46.0  data     sec-h                      Data and discussion
+  46.0  intro    sec-h                      Introduction
+  46.0  method   sec-h                      Method
+  46.0  rec      sec-h                      Recommendation
+  72.0  data     n                          331 | 3
+  90.0  header   title                      FusionMind: AI-Driven Optimization and | Intelligent Control of Fusion Propulsion

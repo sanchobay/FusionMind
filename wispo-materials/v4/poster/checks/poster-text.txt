@@ -1,0 +1,220 @@
+K A Z A K H STA N
+
+Event logo WISPO 2026
+
+FusionMind: AI-Driven Optimization and
+
+Organizer logo
+
+Intelligent Control of Fusion Propulsion
+
+Systems for Deep Space Exploration
+
+A reduced-order, fusion-propulsion-inspired control and optimization study.
+
+A fair, checkable way to compare two methods of tuning a controller, shown on a one-equation model.
+Research prototype · no fusion or plasma simulation · controller tuners implemented · experiments pending Sanzhar Kuralbay1, Turatbek Yelzhan1, Mukhametkaliev Akhmad2 · 1National School of Physics and Mathematics, Almaty, Kazakhstan · 2Innoverse, Taldykorgan, Kazakhstan
+
+1 Introduction
+RESEARCH QUESTION
+Can cross-entropy search find PID settings with lower tracking error than a grid search with the same budget, when both are judged on simulated cases they have not seen?
+
+FusionMind provides a dimensionless benchmark for comparing cross-entropy search and grid search as ways to tune the same proportional–integral–derivative (PID) controller.
+Why a fair comparison is hard
+A search can appear stronger when it gets more simulator calls or when the evaluation reuses tuning cases. The benchmark matches the search budgets and the tuning inputs, keeps a separate set for evaluation, and records the inputs and outputs for checks.
+The planned test asks whether any reduction in tracking error meets the decision rule, which also accounts for failures. The comparison is pending.
+
+Table 1. Four ways a search could win unfairly, and the benchmark’s answer.
+
+A search could win
+
+by…
+
+The benchmark’s answer
+
+More tries
+
+equal budget
+
+A test seen before
+
+separate unseen cases, used once
+
+The best of many runs
+
+one registered final run, every attempt logged
+
+An edited result fingerprints and a recomputation
+
+file
+
+check
+
+The registered title names the long-term research direction. This study covers a single dimensionless feedback equation and simulates no plasma, reactor or physical engine.
+
+2 Method
+
+back-calculation: applied − requested
+
+disturbance w[k]
+
+r[k]
+target
+
+PID controller
+
+u[k] Clip and delay ueff[k] One-state model x[k]
+
+error · accumulated error ·
+
+clip the command,
+
+state update,
+
+filtered derivative
+
+then delay d steps
+
+equation (1)
+
+noisy measurement returns to the PID
+
+measurement noise
+Figure 1. One-state feedback loop. The PID controller uses the error, the accumulated error and a filtered derivative; the command is clipped, then delayed by d steps. Disturbance w[k]
+enters the model; the noisy measurement returns to the PID.
+
+Simplified one-state model · state update at step k
+x[k + 1] = x[k] + α(K ⋅ ueff[k] − x[k]) + w[k]
+x dimensionless state; the controller sees it plus measurement noise ueff clipped command, delayed by d ≥ 0 integer steps α, K speed of response (0 < α ≤ 1) and gain (K > 0)
+w disturbance
+
+Controller and tuning
+(1) Both searches tune the same PID controller (Figure 1). The nominal-model internal model control (IMC) PID is a supporting reference based on [1].
+Failed episodes consume budget and give the candidate an infinite score.
+
+gain 2 gain 2
+
+Grid search
+
+Held identical for both controller structure and gain bounds tuning objective: mean episode tracking error simulator-call budget ordered tuning cases reserved test cases with the same plant parameters, disturbance and noise in each pair
+
+Cross-entropy search
+
+gain 1 fixed grid, each point scored once
+
+early round
+
+gain 1 later round last round
+
+Figure 2. Two searches tune the same PID. Grid search scores a fixed set of gain combinations. Cross-entropy search scores sampled gains and refits its sampling distribution to the topranked candidates [2]. Schematic of the search principles · two gains shown · not data.
+
+Score
+
+IAE = dt ⋅ ∑ |r[k] − y[k]|
+
+(2)
+
+k
+
+Integrated absolute tracking error over the full
+episode; lower means less tracking error. dt is the sampling interval, r the target and y the true
+state before each update.
+
+Planned contrast
+
+Δi = IAEiCE − IAEigrid
+
+(3)
+
+The planned primary contrast is cross-entropy (CE) IAE minus grid-search IAE on each
+reserved pair i.
+
+Failures and decision rule
+The lower median summarizes all paired differences under the defined failure treatment. Failures stay in the report with paired and percontroller counts and a bootstrap interval. The reviewed preregistration will fix the decision rule before the comparison.
+
+protected steps · pending
+
+1
+
+2
+
+3
+
+4
+
+Now
+
+Freeze rules
+
+Tune
+
+Freeze gains
+
+Held-out test
+
+Figure 3. Planned workflow · protected steps pending. Now: harness implemented, engineering checks recorded; the current position is before step 1.
+
+5 Verify and report
+
+3 Data and discussion
+Recorded engineering checks
+They test the infrastructure, not which search tracks better.
+
+331 tests
+local pytest tests passed at revision 6de9fde (7 December engineering
+record). Earlier compatibility checks matched all 42 legacy golden cases exactly.
+
+3 run pairs
+synthetic pairs from two test fixtures. Ordered input hashes, candidate CSVs
+and summary JSONs matched within each pair.
+
+1 host
+An offline Python rebuild reproduced the
+environment fingerprint on the same Mac
+and macOS build.
+
+1 newline
+A verifier accepted a disposable copy of a saved practice run unchanged and
+rejected it after one newline was added to its episode CSV, relative to a trusted SHA-256 manifest.
+
+Legacy demo · illustrative · not evidence
+
+Table 2. Implementation and evaluation status. Stage
+Simulator, PID, both tuners and evaluation harness
+Foundational engineering approvals Simulation-core acceptance and infrastructure exhibition acceptance Research protocol approval, controller-settings freeze approval and held-out comparison
+
+Status
+Implemented and exercised in engineering checks
+Recorded
+Formal acceptance and sign-off pending
+Pending
+
+Figure 4. Legacy demo · illustrative · not evidence. The shaded interval is a temporary disturbance. The solid response dips below the dashed target and returns toward it.
+
+Limits of the checks. Exact repeats cover the exercised synthetic fixtures on one Mac and macOS build. Full operating-system restoration and cross-platform repeatability remain undemonstrated.
+
+4 Conclusion
+The simulator, PID controller, tuners and evaluation harness are implemented. The engineering checks demonstrate specific repeatability and file verification behaviors under the conditions stated in Section 3. A comparative tracking conclusion depends on the preregistered held-out evaluation, which is pending.
+Limitations
+Plasma, reactor, nozzle, thrust, hardware and energy modeling are outside scope. Physical modeling and hardware evidence are future work. Someone with the relevant files or seeds could bypass the safeguards, so operator discipline, recorded attempts and teammate review matter.
+At the booth, ask us
+→to run the offline legacy demo →how the budgets are matched →why failures stay in the score →what the file check can and cannot detect
+
+5 Recommendation
+1 Freeze the rules before tuning. 2 Lock the gains before the reserved test.
+References
+
+3 Record every attempt.
+4 Report the paired tracking difference,
+uncertainty and failure counts under the frozen decision rule.
+
+Potential applications
+Potential applications include teaching fair controller comparisons and screening tuning methods in simplified feedback models. These uses remain to be evaluated.
+
+[1] Rivera, D. E., Morari, M., and Skogestad, S. (1986). Internal Model Control. 4. PID Controller Design. Industrial & Engineering Chemistry Process Design and Development, 25(1), 252–265. DOI 10.1021/i200032a041.
+[2] de Boer, P.-T., Kroese, D. P., Mannor, S., and Rubinstein, R. Y. (2005). A Tutorial on the Cross-Entropy Method. Annals of Operations Research, 134(1), 19–67. DOI 10.1007/s10479-005-5724-z.
+
+Code · demo video · materials
+Team FusionMind Team ID KAZ-WISPO-2026-0001 Supervisor: None
+
+

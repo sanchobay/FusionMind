@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FusionMind A0 · Concept A · Aerospace Laboratory</title>
+<!-- Editable source. Units are millimetres; page is portrait A0 (841 x 1189 mm). Print with Chrome (see Design-comparison.md). -->
+<style>
+@font-face { font-family: "Display"; src: url("fonts/BigShoulders-Regular.ttf"); }
+@font-face { font-family: "Display"; font-weight: 700; src: url("fonts/BigShoulders-Bold.ttf"); }
+@font-face { font-family: "Text"; src: url("fonts/Outfit-Regular.ttf"); }
+@font-face { font-family: "Text"; font-weight: 700; src: url("fonts/Outfit-Bold.ttf"); }
+@font-face { font-family: "Mono"; src: url("fonts/GeistMono-Regular.ttf"); }
+@font-face { font-family: "Mono"; font-weight: 700; src: url("fonts/GeistMono-Bold.ttf"); }
+@page { size: 841mm 1189mm; margin: 0; }
+:root {
+  --void: #060B13; --deep: #0B1726; --line: #22384E; --grid: #12233A;
+  --text: #E9EFF5; --dim: #A6B6C6; --cyan: #4FCBDC; --orange: #F29A4E; --hold: #F6C38E;
+  --m: 40mm; --g: 16mm;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 841mm; height: 1189mm; }
+body { background: var(--void); color: var(--text); font-family: "Text"; font-size: 25pt; line-height: 1.36;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; position: relative; overflow: hidden; }
+.page { position: absolute; inset: 0; padding: 22mm var(--m) 0; }
+.cols { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--g); }
+.ph { color: var(--hold); }
+p + p { margin-top: 3.2mm; }
+.ref { font-family: "Mono"; font-size: .72em; color: var(--cyan); }
+
+.strip { display: grid; grid-template-columns: 100mm 1fr 100mm; gap: var(--g); height: 18mm; font-family: "Mono"; font-size: 13.5pt; color: var(--dim); }
+.slot { border: .35mm dashed #3B5570; display: flex; align-items: center; justify-content: center; text-align: center; }
+
+header { position: relative; margin-top: 9mm; }
+#orbit { position: absolute; right: -40mm; top: -6mm; width: 330mm; height: 260mm; }
+h1 { position: relative; font-family: "Display"; font-weight: 700; line-height: .82; }
+h1 .mark { display: block; font-size: 262pt; letter-spacing: -.01em; margin-left: -3mm; }
+h1 .rest { display: block; font-weight: 400; font-size: 70pt; line-height: 1.02; margin-top: 5mm; max-width: 640mm; }
+.sub { position: relative; margin-top: 6mm; font-size: 31pt; color: var(--dim); }
+.claim { position: relative; margin-top: 4mm; font-size: 37pt; line-height: 1.18; font-weight: 700; max-width: 640mm; }
+.status { position: relative; margin-top: 7mm; display: flex; font-family: "Mono"; font-size: 20.5pt; border-top: .35mm solid var(--line); border-bottom: .35mm solid var(--line); padding: 3.6mm 0; }
+.status span { display: flex; align-items: center; gap: 3mm; }
+.status span + span::before { content: ""; width: 9mm; }
+.status i { width: 3.4mm; height: 3.4mm; border-radius: 50%; background: var(--cyan); display: inline-block; }
+.status .pend i { background: var(--orange); }
+.team { margin-top: 3.6mm; font-family: "Mono"; font-size: 18pt; color: var(--dim); }
+
+h2 { font-family: "Display"; font-weight: 700; font-size: 60pt; line-height: 1; letter-spacing: .005em; margin-bottom: 4mm; }
+h3 { font-family: "Text"; font-weight: 700; font-size: 27pt; line-height: 1.2; margin-bottom: 3mm; }
+.sec { margin-top: 11mm; }
+.question { font-size: 45pt; line-height: 1.12; font-weight: 700; text-wrap: balance; }
+h1 .rest, .claim { text-wrap: balance; }
+.question em { font-style: normal; color: var(--cyan); }
+.note { color: var(--dim); }
+.small { font-size: 20pt; line-height: 1.35; }
+
+.plate { background: var(--deep); border: .35mm solid var(--line); position: relative; padding: 7mm 10mm 6mm; margin-top: 0;
+  background-image: linear-gradient(var(--grid) .25mm, transparent .25mm), linear-gradient(90deg, var(--grid) .25mm, transparent .25mm);
+  background-size: 10mm 10mm; background-position: -.25mm -.25mm; }
+.plate .cap { font-family: "Mono"; font-size: 17pt; color: var(--dim); }
+svg text { font-family: "Text"; }
+.eq { display: grid; grid-template-columns: 1fr 1fr; gap: var(--g); align-items: center; margin-top: 2mm; border-top: .35mm solid var(--line); padding-top: 5mm; }
+.eq .formula { font-family: "Mono"; font-size: 37pt; white-space: nowrap; }
+.eq .formula b { color: var(--cyan); font-weight: 400; }
+.eq dl { display: grid; grid-template-columns: auto 1fr; column-gap: 4mm; row-gap: 1mm; font-size: 19pt; line-height: 1.3; color: var(--dim); }
+.eq dt { font-family: "Mono"; color: var(--text); }
+
+ul.match { list-style: none; }
+ul.match li { padding-left: 8mm; position: relative; }
+ul.match li::before { content: ""; position: absolute; left: 0; top: 4.2mm; width: 4mm; height: .5mm; background: var(--cyan); }
+.metric { margin-top: 5mm; padding-top: 5mm; border-top: .35mm solid var(--line); }
+.metric .f { font-family: "Mono"; font-size: 28pt; margin: 1mm 0 2mm; }
+
+.read { border-top: .6mm solid var(--cyan); padding-top: 3mm; }
+.read .n { font-family: "Display"; font-weight: 700; font-size: 100pt; line-height: .9; }
+.read .n small { font-size: 46pt; font-weight: 400; margin-left: 2mm; color: var(--dim); }
+.read p { font-size: 21pt; line-height: 1.33; margin-top: 2mm; }
+.tag { display: inline-block; font-family: "Mono"; font-size: 17pt; color: #1A0E02; background: var(--orange); padding: .8mm 3mm; margin-bottom: 3mm; }
+.fig { position: relative; width: 100%; overflow: hidden; border: .35mm solid var(--line); background: #fff; }
+.fig img { position: absolute; }
+
+.booth { border: .35mm solid var(--line); padding: 6mm 7mm; background: var(--deep); }
+.booth ul { list-style: none; margin-top: 2mm; }
+.booth li { padding-left: 7mm; position: relative; font-size: 21pt; }
+.booth li + li { margin-top: 1.6mm; }
+.booth li::before { content: "→"; position: absolute; left: 0; color: var(--cyan); font-family: "Mono"; }
+.qr { margin-top: 5mm; width: 46mm; height: 46mm; border: .35mm dashed #3B5570; display: flex; align-items: center; justify-content: center; text-align: center; font-family: "Mono"; font-size: 13pt; color: var(--hold); padding: 3mm; }
+
+footer { position: absolute; left: var(--m); right: var(--m); bottom: 18mm; border-top: .35mm solid var(--line); padding-top: 4mm; font-size: 16.5pt; line-height: 1.38; color: var(--dim); }
+footer b { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="strip">
+    <div class="slot ph">[Event logo · confirm]</div>
+    <div class="slot ph">[Flag · country of origin · confirm]</div>
+    <div class="slot ph">[Organizer logo · confirm]</div>
+  </div>
+
+  <header>
+    <svg id="orbit" viewBox="0 0 330 260" aria-hidden="true"></svg>
+    <h1><span class="mark">FusionMind</span><span class="rest">AI-Driven Optimization and Intelligent Control of Fusion Propulsion Systems for Deep Space Exploration</span></h1>
+    <p class="sub">A reduced-order, fusion-propulsion-inspired control and optimization study.</p>
+    <p class="claim">A fair, checkable way to compare two methods of tuning a controller, shown on a one-equation model.</p>
+    <div class="status">
+      <span><i></i>Research prototype</span><span><i></i>no fusion or plasma simulation</span><span><i></i>controller tuners implemented</span><span class="pend"><i></i>experiments pending</span>
+    </div>
+    <div class="team">Team FusionMind · WISPO 2026 · <span class="ph">[authors, school, city, country and team code to confirm] · [supervisor, if applicable]</span></div>
+  </header>
+
+  <section class="sec cols">
+    <div style="grid-column: 1 / span 7">
+      <h2>Introduction</h2>
+      <p class="question">Can cross-entropy search find PID settings with lower tracking error than a grid search with <em>the same budget</em>, when both are judged on simulated cases <em>they have not seen</em>?</p>
+    </div>
+    <div style="grid-column: 8 / span 5; padding-top: 21mm">
+      <h3>Why a fair comparison is hard</h3>
+      <p>A search can appear stronger when it gets more simulator calls or when the evaluation reuses tuning cases. The benchmark matches the search budgets and the tuning inputs, keeps a separate set for evaluation, and records the inputs and outputs for checks.</p>
+      <p class="note">Hypothesis: cross-entropy search will reduce tracking error by a practically important amount while meeting the failure conditions in the decision rule. The final comparison is pending.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Method</h2>
+    <div class="plate">
+      <svg id="loop" viewBox="0 0 741 82" style="display:block;width:100%"></svg>
+      <div class="eq">
+        <div><div class="cap">One-state model <span class="ref">[S]</span> · state update at step k</div>
+          <div class="formula">x[k+1] = x[k] + <b>α</b>(<b>K</b>·u<sub style="font-size:.55em">eff</sub>[k] − x[k]) + w[k]</div></div>
+        <dl>
+          <dt>x</dt><dd>dimensionless state; the controller sees it plus measurement noise</dd>
+          <dt>u<sub>eff</sub></dt><dd>clipped command, delayed by d ≥ 0 integer steps</dd>
+          <dt>α, K</dt><dd>speed of response (0 &lt; α ≤ 1) and gain (K &gt; 0)</dd>
+          <dt>w</dt><dd>disturbance</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="cols" style="margin-top: 7mm">
+      <div style="grid-column: 1 / span 7">
+        <h3>Two searches tune the same PID</h3>
+        <svg id="search" viewBox="0 0 405 118" style="display:block;width:100%"></svg>
+        <p class="small note" style="margin-top:2mm">Grid search scores a fixed set of gain combinations. Cross-entropy search scores sampled gains and refits its sampling distribution to the top-ranked candidates <span class="ref">[2]</span>. Schematic of the search principles · two gains shown · not data.</p>
+      </div>
+      <div style="grid-column: 8 / span 5">
+        <h3>Held identical for both</h3>
+        <ul class="match">
+          <li>controller structure and gain bounds</li>
+          <li>tuning objective: mean episode tracking error</li>
+          <li>simulator-call budget</li>
+          <li>ordered tuning cases</li>
+          <li>reserved test cases with the same plant parameters, disturbance and noise in each pair</li>
+        </ul>
+        <div class="metric">
+          <h3>Score</h3>
+          <div class="f">IAE = dt · Σ |r[k] − y[k]|</div>
+          <p class="small">Integrated absolute tracking error over the full episode; lower means less tracking error. The planned primary contrast is cross-entropy IAE minus grid-search IAE on each reserved pair. Failures stay in the report with paired and per-controller counts and a bootstrap interval.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 6mm">
+      <h3>Planned workflow · protected steps pending</h3>
+      <svg id="flow" viewBox="0 0 761 46" style="display:block;width:100%"></svg>
+    </div>
+  </section>
+
+  <section class="sec cols">
+    <div style="grid-column: 1 / span 12"><h2>Data and discussion</h2></div>
+    <div style="grid-column: 1 / span 5">
+      <div class="tag">Legacy demo · illustrative · not evidence</div>
+      <div class="fig" id="fig"><img src="assets/legacy-disturbance.png" alt="Legacy demo: response dips during a shaded disturbance and returns toward the dashed target"></div>
+      <p class="small note" style="margin-top:2.5mm">The shaded interval is a temporary disturbance. The solid response dips below the dashed target and returns toward it.</p>
+    </div>
+    <div style="grid-column: 6 / span 7">
+      <h3 style="margin-bottom:4mm">Recorded engineering checks</h3>
+      <div class="cols" style="grid-template-columns: 1fr 1fr; row-gap: 5mm">
+        <div class="read"><div class="n">331</div><p>local pytest tests passed at revision 6de9fde (7 December engineering record). Earlier compatibility checks matched all 42 legacy golden cases exactly.</p></div>
+        <div class="read"><div class="n">3<small>run pairs</small></div><p>synthetic pairs from two test fixtures. Ordered input hashes, candidate CSVs and summary JSONs matched within each pair.</p></div>
+        <div class="read"><div class="n">1<small>host</small></div><p>An offline Python rebuild reproduced the environment fingerprint on the same Mac and macOS build.</p></div>
+        <div class="read"><div class="n">1<small>newline</small></div><p>A verifier accepted a disposable copy of a saved practice run unchanged and rejected it after one newline was added to its episode CSV, relative to a trusted SHA-256 manifest.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec cols">
+    <div style="grid-column: 1 / span 4">
+      <h2>Conclusion</h2>
+      <p>The simulator, PID controller, tuners and evaluation harness are implemented. The engineering checks do not establish which search produces lower tracking error; that depends on the preregistered held-out evaluation, which is pending.</p>
+      <p class="small note">Limits: plasma, reactor, nozzle, thrust, hardware and energy modeling are outside scope <span class="ref">[F]</span>. Exact repeats cover the exercised fixtures on one Mac and macOS build; cross-platform repeatability is undemonstrated. Someone with the relevant files or seeds could bypass the safeguards, so operator discipline, recorded attempts and teammate review matter.</p>
+    </div>
+    <div style="grid-column: 5 / span 4">
+      <h2>Recommendation</h2>
+      <p>Freeze the rules before tuning and lock the gains before the reserved test. Record every attempt. Report the paired tracking difference, uncertainty and failure counts under the frozen decision rule.</p>
+      <p class="small note">Potential applications include teaching fair controller comparisons and screening tuning methods in simplified feedback models. These uses remain to be evaluated.</p>
+    </div>
+    <div style="grid-column: 9 / span 4">
+      <div class="booth">
+        <h3>At the booth, ask us</h3>
+        <ul>
+          <li>to run the offline legacy demo</li>
+          <li>how the budgets are matched</li>
+          <li>why failures stay in the score</li>
+          <li>what the file check can and cannot detect</li>
+        </ul>
+        <div class="qr">[QR · destination to confirm]</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <b>References</b> [1] Rivera, Morari &amp; Skogestad (1986). Internal Model Control. 4. PID Controller Design. Ind. Eng. Chem. Process Des. Dev. 25(1), 252–265. DOI 10.1021/i200032a041.
+    [2] de Boer, Kroese, Mannor &amp; Rubinstein (2005). A Tutorial on the Cross-Entropy Method. Ann. Oper. Res. 134(1), 19–67. DOI 10.1007/s10479-005-5724-z.
+    &nbsp;[S] Simplifying assumption. [F] Future work.
+  </footer>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const el = (n, a, p, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; p.appendChild(e); return e; };
+const C = { text: "#E9EFF5", dim: "#A6B6C6", line: "#3A5672", cyan: "#4FCBDC", orange: "#F29A4E", deep: "#0B1726" };
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const gauss = () => { let u = 0; for (let i = 0; i < 6; i++) u += rnd(); return (u - 3) / 1.1; };
+
+/* orbit sketch: central body, two circular orbits, dashed transfer arc, tick ring */
+(() => {
+  const s0 = document.getElementById("orbit"), cx = 190, cy = 130;
+  const s = el("g", { transform: `rotate(120 ${cx} ${cy})` }, s0);
+  [62, 118].forEach((r, i) => el("circle", { cx, cy, r, fill: "none", stroke: "#1F3550", "stroke-width": i ? .45 : .35 }, s));
+  for (let k = 0; k < 120; k++) { const a = k / 120 * 2 * Math.PI, r1 = 124, r2 = r1 + (k % 10 ? 2.5 : 6);
+    el("line", { x1: cx + r1 * Math.cos(a), y1: cy + r1 * Math.sin(a), x2: cx + r2 * Math.cos(a), y2: cy + r2 * Math.sin(a), stroke: "#2A4563", "stroke-width": .35 }, s); }
+  const a = (62 + 118) / 2, c = (118 - 62) / 2, b = Math.sqrt(a * a - c * c);
+  el("path", { d: `M ${cx + 62} ${cy} A ${a} ${b} 0 0 0 ${cx - 118} ${cy}`, fill: "none", stroke: C.cyan, "stroke-width": .6, "stroke-dasharray": "3 2" }, s);
+  el("circle", { cx, cy, r: 9, fill: "none", stroke: C.orange, "stroke-width": .6 }, s);
+  el("circle", { cx, cy, r: 3.2, fill: C.orange }, s);
+  el("circle", { cx: cx - 118, cy, r: 2.6, fill: C.cyan }, s);
+})();
+
+/* feedback loop */
+(() => {
+  const s = document.getElementById("loop");
+  el("defs", {}, s).innerHTML = `<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="${C.cyan}"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="${C.orange}"/></marker>`;
+  const B = [["Target", "r[k]"], ["PID controller", "error · accumulated error · filtered derivative"], ["Clip and delay", "clip the command, then delay d steps"], ["One-state model", "x[k+1] update below"]];
+  const w = 150, gap = (741 - 4 * w) / 3, y = 18, h = 34;
+  B.forEach(([t, sub], i) => {
+    const x = i * (w + gap), hot = i === 1;
+    el("rect", { x, y, width: w, height: h, fill: hot ? "#0F3440" : C.deep, stroke: hot ? C.cyan : C.line, "stroke-width": hot ? .7 : .5 }, s);
+    el("text", { x: x + 6, y: y + 14, "font-size": 9.4, "font-weight": 700, fill: C.text }, s, t);
+    el("text", { x: x + 6, y: y + 26, "font-size": 6.2, fill: C.dim }, s, sub);
+    if (i < 3) el("line", { x1: x + w + 2, y1: y + h / 2, x2: x + w + gap - 2, y2: y + h / 2, stroke: C.cyan, "stroke-width": .7, "marker-end": "url(#a)" }, s);
+  });
+  const mx = 3 * (w + gap) + w / 2;
+  el("line", { x1: mx, y1: 2, x2: mx, y2: y - 1.5, stroke: C.orange, "stroke-width": .7, "marker-end": "url(#o)" }, s);
+  el("text", { x: mx - 4, y: 8.5, "text-anchor": "end", "font-size": 6.6, fill: C.orange }, s, "Disturbance w[k] enters the model");
+  const px = 1 * (w + gap) + w / 2;
+  el("polyline", { points: `${mx},${y + h} ${mx},${y + h + 18} ${px},${y + h + 18} ${px},${y + h + 1.5}`, fill: "none", stroke: C.cyan, "stroke-width": .7, "stroke-dasharray": "2.4 1.6", "marker-end": "url(#a)" }, s);
+  el("text", { x: (mx + px) / 2, y: y + h + 15.5, "text-anchor": "middle", "font-size": 6.6, fill: C.dim }, s, "Noisy measurement returns to the PID");
+  el("text", { x: 0, y: 8.5, "font-size": 6.6, fill: C.dim, "font-family": "Mono" }, s, "Figure 1 · one-state feedback loop");
+})();
+
+/* search schematic: same bounds, same number of evaluations (48 each) */
+(() => {
+  const s = document.getElementById("search"), P = 100, top = 14;
+  const panel = (x0, title) => {
+    el("rect", { x: x0, y: top, width: 180, height: P, fill: C.deep, stroke: C.line, "stroke-width": .5 }, s);
+    el("text", { x: x0, y: 9, "font-size": 8, "font-weight": 700, fill: C.text }, s, title);
+    el("text", { x: x0 + 90, y: top + P - 3, "text-anchor": "middle", "font-size": 5.6, fill: C.dim, "font-family": "Mono" }, s, "gain 1 →");
+    el("text", { x: x0 + 4, y: top + 8, "font-size": 5.6, fill: C.dim, "font-family": "Mono" }, s, "↑ gain 2");
+    el("rect", { x: x0 + 14, y: top + 12, width: 152, height: 76, fill: "none", stroke: "#557391", "stroke-width": .4, "stroke-dasharray": "1.5 1.5" }, s);
+  };
+  panel(0, "Grid search"); panel(225, "Cross-entropy search");
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 6; j++)
+    el("circle", { cx: 14 + 152 * (i + .5) / 8, cy: top + 12 + 76 * (j + .5) / 6, r: 1.7, fill: C.cyan }, s);
+  const gens = [[316, 52, 34, 17, "#5D7894"], [335, 45, 17, 9, "#4E9FB0"], [344, 42, 7, 4.2, C.cyan]];
+  gens.forEach(([mx, my, sx, sy, col], g) => {
+    el("ellipse", { cx: mx, cy: top + my, rx: sx * 2, ry: sy * 2, fill: "none", stroke: col, "stroke-width": .5, "stroke-dasharray": g < 2 ? "2 1.5" : "none" }, s);
+    for (let n = 0; n < 16; n++) {
+      const x = Math.min(Math.max(mx + gauss() * sx, 241), 389), y = Math.min(Math.max(my + gauss() * sy, 14), 86);
+      el("circle", { cx: x, cy: top + y, r: 1.7, fill: col }, s);
+    }
+  });
+  el("text", { x: 405, y: 9, "text-anchor": "end", "font-size": 5.6, fill: C.dim, "font-family": "Mono" }, s, "rounds 1 → 2 → 3, refit to top-ranked");
+  ["same", "bounds", "& budget"].forEach((t, i) => el("text", { x: 202.5, y: top + P / 2 + 8 * i, "text-anchor": "middle", "font-size": 7, fill: C.dim, "font-family": "Mono" }, s, t));
+})();
+
+/* workflow timeline */
+(() => {
+  const s = document.getElementById("flow"), y = 14, names = ["Freeze rules", "Tune", "Freeze gains", "Held-out test", "Verify and report"];
+  const x0 = 140, step = (761 - x0 - 60) / 4;
+  el("line", { x1: 6, y1: y, x2: x0, y2: y, stroke: C.cyan, "stroke-width": .9 }, s);
+  el("line", { x1: x0, y1: y, x2: x0 + 4 * step, y2: y, stroke: "#557391", "stroke-width": .6, "stroke-dasharray": "3 2" }, s);
+  el("circle", { cx: 6, cy: y, r: 4.2, fill: C.cyan }, s);
+  el("text", { x: 0, y: y + 15, "font-size": 7.6, "font-weight": 700, fill: C.text }, s, "Now");
+  el("text", { x: 0, y: y + 24, "font-size": 6.4, fill: C.dim }, s, "harness implemented,");
+  el("text", { x: 0, y: y + 32, "font-size": 6.4, fill: C.dim }, s, "engineering checks recorded");
+  names.forEach((n, i) => {
+    const x = x0 + i * step;
+    el("circle", { cx: x, cy: y, r: 5.2, fill: C.deep, stroke: C.orange, "stroke-width": .7 }, s);
+    el("text", { x, y: y + 2.3, "text-anchor": "middle", "font-size": 6.2, fill: C.orange, "font-family": "Mono" }, s, i + 1);
+    el("text", { x, y: y + 15, "text-anchor": "middle", "font-size": 7.6, "font-weight": 700, fill: C.text }, s, n);
+  });
+})();
+
+/* crop the legacy figure exactly as the verified package does: (60,228)-(1410,788) of 1440x810 */
+(() => {
+  const f = document.getElementById("fig"), img = f.querySelector("img"), W = f.getBoundingClientRect().width, k = W / 1350;
+  f.style.height = (560 * k) + "px"; img.style.width = (1440 * k) + "px"; img.style.left = (-60 * k) + "px"; img.style.top = (-228 * k) + "px";
+})();
+</script>
+</body>
+</html>

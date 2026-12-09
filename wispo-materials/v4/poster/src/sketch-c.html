@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FusionMind A0 · sketch C · organizer template</title>
+<style>
+
+@font-face { font-family: "Text"; src: url("fonts/InstrumentSans-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "Text"; src: url("fonts/InstrumentSans-Bold.ttf"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "Text"; src: url("fonts/InstrumentSans-Italic.ttf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Barlow"; src: url("fonts/Barlow-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Barlow"; src: url("fonts/Barlow-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "Barlow"; src: url("fonts/Barlow-SemiBold.ttf"); font-weight: 600 700; }
+@font-face { font-family: "KMain"; src: url("fonts/KaTeX_Main-Regular.ttf"); font-weight: 400; font-style: normal; }
+@font-face { font-family: "KMain"; src: url("fonts/KaTeX_Main-Bold.ttf"); font-weight: 700; font-style: normal; }
+@font-face { font-family: "KMain"; src: url("fonts/KaTeX_Main-Italic.ttf"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "KMath"; src: url("fonts/KaTeX_Math-Italic.ttf"); }
+@font-face { font-family: "KSize1"; src: url("fonts/KaTeX_Size1-Regular.ttf"); }
+@font-face { font-family: "KSize2"; src: url("fonts/KaTeX_Size2-Regular.ttf"); }
+@font-face { font-family: "KTT"; src: url("fonts/KaTeX_Typewriter-Regular.ttf"); }
+
+
+@page { size: 841mm 1189mm; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 841mm; height: 1189mm; }
+body { background: var(--paper); color: var(--ink); font-family: var(--tf); font-size: 24pt; line-height: 1.3;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; overflow: hidden; font-kerning: normal;
+  text-rendering: geometricPrecision; hyphens: manual; }
+.page { position: relative; width: 841mm; height: 1189mm; display: flex; flex-direction: column; }
+b, strong { font-weight: 700; }
+em { font-style: normal; color: var(--accent); }
+sup { font-size: .62em; line-height: 0; vertical-align: .62em; }
+.t { font-family: var(--tf); }
+.tt { font-family: "KTT"; font-size: .98em; }
+/* math */
+.math { font-family: "KMain"; white-space: nowrap; font-style: normal; font-size: 1.1em; line-height: 1; }
+.mit { font-family: "KMath"; font-style: normal; }
+.mrm { font-family: "KMain"; font-style: normal; }
+.mbin { font-family: "KMain"; margin: 0 .2222em; }
+.mrel { font-family: "KMain"; margin: 0 .2778em; }
+.math sub.ms, .math sup.ms { font-size: .7em; line-height: 0; }
+.math sub.ms { vertical-align: -.25em; }
+.math sup.ms { vertical-align: .5em; }
+.mss { display: inline-block; font-size: .7em; line-height: 1.05; vertical-align: -.36em; margin-left: .04em; text-align: left; }
+.mss > span { display: block; }
+.msum1 { font-family: "KSize1"; }
+.msum2 { font-family: "KSize2"; line-height: 1.05; }
+.mlim { display: inline-flex; flex-direction: column; align-items: center; vertical-align: baseline; margin: 0 .1667em 0 .1em; }
+.mlimb { font-size: .7em; line-height: 1; margin-top: .25em; }
+.eqn { display: flex; align-items: center; justify-content: space-between; gap: 6mm; }
+.eqn .eq .math { font-size: 1em; }
+.eqno { font-family: "KMain"; color: var(--ink2); font-size: 24pt; }
+svg.fig { display: block; overflow: visible; }
+svg .t { font-family: var(--tf); }
+.slot { display: flex; align-items: center; justify-content: center; text-align: center; color: var(--mute);
+  font-size: 15pt; letter-spacing: .02em; border: .35mm dashed var(--rule); }
+.status .pend { color: var(--pend); font-weight: 700; }
+.status .sep { color: var(--mute); }
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th { text-align: left; font-weight: 700; vertical-align: bottom; }
+.tbl td { vertical-align: top; }
+.tbl td.pend { color: var(--pend); font-weight: 700; }
+.cap { color: var(--ink2); }
+.cap b { color: var(--ink); }
+.legacy { position: relative; }
+.legacy img { display: block; border: .3mm solid var(--hair); }
+.legacy .tag { display: inline-block; background: var(--pendFill); color: var(--pend); font-weight: 700; }
+.qr-slot { width: var(--qr); height: var(--qr); background: #FFFFFF; border: .35mm solid var(--rule); position: relative; flex: none; }
+.qr-slot .qz { position: absolute; inset: calc(var(--qr) * .1); border: .3mm dashed #9AA1AC; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; color: #5F6672; font-family: var(--tf); font-size: 15pt; font-weight: 700; letter-spacing: .04em; }
+.qr-slot .qz small { font-weight: 400; font-size: 13pt; letter-spacing: 0; }
+.refs { list-style: none; }
+.refs .rn { font-weight: 700; color: var(--accent); }
+
+:root { --paper: #FFFFFF; --ink: #14161B; --ink2: #434956; --mute: #666D79; --rule: #B8BFCA; --hair: #D8DCE2; --plate: #F3F5F8; --accent: #1E3F9A; --tint: #EAF0FB; --pend: #9A4200; --pendFill: #FBE7D1; --pendLine: #C25F14; --tf: "Text"; --qr: 64mm; --bar: #1B1D22; }
+body { font-size: 24pt; line-height: 1.3; }
+.page { width: 995.27mm; height: 1407.10mm; zoom: 0.845; padding: 18mm 26.0mm 16mm; }
+.thead { display: grid; grid-template-columns: 150mm 1fr 150mm; border-top: 3mm solid var(--bar); border-bottom: 3mm solid var(--bar); }
+.thead .slot { border: 0; border-right: 3mm solid var(--bar); }
+.thead .slot:last-child { border-right: 0; border-left: 3mm solid var(--bar); }
+.thead .centre { padding: 5mm 8mm 6mm; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.flag { width: 64mm; height: 32mm; border: .35mm dashed var(--rule); display: flex; align-items: center; justify-content: center; color: var(--mute); font-size: 15pt; }
+.country { font-size: 22pt; letter-spacing: .12em; color: var(--mute); margin: 2.5mm 0 2mm; border-bottom: .35mm solid var(--rule); padding: 0 6mm 2mm; }
+h1 { font-size: 90pt; line-height: 1.0; font-weight: 700; letter-spacing: -.02em; }
+.under { display: grid; grid-template-columns: 1fr auto; column-gap: 10mm; align-items: end; margin-top: 4mm; }
+.subtitle { font-size: 30pt; font-style: italic; color: var(--ink2); }
+.lead { font-size: 38pt; line-height: 1.12; font-weight: 700; color: var(--accent); margin-top: 2mm; }
+.status { font-size: 22pt; margin-top: 2.5mm; }
+.authors { font-size: 24pt; text-align: right; }
+.affil { font-size: 19pt; color: var(--ink2); text-align: right; }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: 357.77mm 571.50mm; column-gap: 14.0mm; row-gap: 0;
+  margin-top: 5mm; align-content: start; overflow: hidden; }
+.cell { padding: 0 0 7mm; }
+.cell > h2 { font-size: 26pt; letter-spacing: .1em; font-weight: 700; text-transform: uppercase; margin: 0 0 4mm; padding-top: 4mm; border-top: 3mm solid var(--bar); }
+.vbar { border-left: 3mm solid var(--bar); padding-left: 11.0mm; margin-left: -14.0mm; }
+h3 { font-size: 26pt; font-weight: 700; margin-bottom: 1.6mm; }
+p + p { margin-top: 2.4mm; }
+.small { font-size: 22pt; color: var(--ink2); }
+.cap { font-size: 19.5pt; line-height: 1.26; margin-top: 2mm; }
+.question { font-size: 40pt; line-height: 1.12; font-weight: 700; margin-bottom: 5mm; }
+.intro .test { margin-top: 2mm; font-style: italic; }
+.tbl { font-size: 21pt; line-height: 1.22; }
+.tbl th { border-top: .7mm solid var(--ink); border-bottom: .35mm solid var(--ink); padding: 1.4mm 2mm 1.4mm 0; font-size: 19pt; color: var(--ink2); }
+.tbl td { border-bottom: .25mm solid var(--hair); padding: 1.6mm 3mm 1.6mm 0; }
+.tbl tr:last-child td { border-bottom: .7mm solid var(--ink); }
+.tblcap { font-size: 19.5pt; color: var(--ink2); margin: 5mm 0 1mm; }
+.tblcap b { color: var(--ink); }
+.scope { margin-top: 5mm; font-size: 22pt; color: var(--ink2); }
+.hero { background: var(--plate); padding: 5mm 6mm 4mm; }
+.hero .lbl { font-weight: 700; font-size: 22pt; margin: 1mm 0 1.5mm; }
+.hero .lbl i { font-style: normal; color: var(--accent); margin-right: 2mm; }
+.herorow { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; margin-top: 3mm; }
+.eqn .eq { font-size: 44pt; }
+.eq2 .eq, .eq3 .eq { font-size: 36pt; }
+.defs { display: grid; grid-template-columns: auto 1fr auto 1fr; column-gap: 3.5mm; row-gap: .4mm; font-size: 21pt; margin-top: 2mm; align-items: baseline; }
+.defs dt { text-align: right; } .defs dt .math { font-size: 1.2em; }
+.defs dd { color: var(--ink2); padding-right: 5mm; }
+.mcols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10mm; margin-top: 4mm; }
+.held { list-style: none; font-size: 21pt; line-height: 1.22; }
+.held li { padding-left: 6mm; position: relative; margin-bottom: 1.1mm; }
+.held li::before { content: ""; position: absolute; left: 0; top: 3.3mm; width: 2.8mm; height: 2.8mm; background: var(--accent); }
+.checks { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; row-gap: 4mm; }
+.check { border-top: .6mm solid var(--accent); padding-top: 1.5mm; }
+.check .n { font-size: 66pt; font-weight: 700; line-height: .95; color: var(--accent); }
+.check .u { font-size: 22pt; font-weight: 700; color: var(--ink); margin-left: 2mm; }
+.check p { font-size: 20.5pt; line-height: 1.24; margin-top: 1mm; }
+.checknote { font-size: 21pt; color: var(--ink2); font-style: italic; margin: 3mm 0 4mm; }
+.legacy .tag { font-size: 17pt; padding: .8mm 2.5mm; margin-bottom: 2mm; }
+.concl p { font-size: 24pt; }
+.concl .lim { font-size: 21.5pt; color: var(--ink2); }
+.concl h3 { margin-top: 4mm; }
+.ask { margin-top: 5mm; }
+.ask h3 { font-size: 23pt; }
+.ask ul { list-style: none; font-size: 21pt; line-height: 1.24; }
+.ask li { padding-left: 7mm; position: relative; margin-top: .8mm; }
+.ask li::before { content: "→"; position: absolute; left: 0; color: var(--accent); }
+.full { grid-column: 1 / 3; }
+.recrow { display: grid; grid-template-columns: 1.25fr 1fr; column-gap: 12mm; }
+.recrow .r1 { font-size: 25pt; } .recrow .r2 { font-size: 22pt; color: var(--ink2); }
+.refrow { display: grid; grid-template-columns: 1fr auto; column-gap: 12mm; align-items: start; }
+.refs { font-size: 18pt; line-height: 1.3; }
+.refs li + li { margin-top: 1.5mm; }
+.qrwrap { display: flex; flex-direction: column; align-items: center; gap: 2mm; }
+.qrcap { font-size: 20pt; font-weight: 700; }
+
+</style>
+</head>
+<body>
+
+<div class="page">
+<div class="thead">
+  <div class="slot" id="SLOT-EVENT-LOGO"><span>Event logo</span></div>
+  <div class="centre" data-m="header">
+    <div class="flag" id="SLOT-FLAG">Flag</div>
+    <div class="country" id="SLOT-COUNTRY">COUNTRY OF ORIGIN</div>
+    <h1>FusionMind: AI-Driven Optimization and Intelligent Control of Fusion Propulsion Systems for Deep Space Exploration</h1>
+  </div>
+  <div class="slot" id="SLOT-ORGANIZER-LOGO"><span>Organizer logo</span></div>
+</div>
+<div class="under"><div><p class="subtitle">A reduced-order, fusion-propulsion-inspired control and optimization study.</p><p class="lead">A fair, checkable way to compare two methods of tuning a controller, shown on a one-equation model.</p><p class="status"><span class="st">Research prototype</span><span class="sep"> · </span><span class="st">no fusion or plasma simulation</span><span class="sep"> · </span><span class="st">controller tuners implemented</span><span class="sep"> · </span><span class="st pend">experiments pending</span></p></div><div><p class="authors">Sanzhar Kuralbay<sup>1</sup> · Turatbek Yelzhan<sup>1</sup> · Mukhametkaliev Akhmad<sup>2</sup></p><p class="affil"><sup>1</sup>NSPM, Almaty · <sup>2</sup>Innoverse, Taldykorgan · Team ID KAZ-WISPO-2026-0001</p></div></div>
+<main>
+  <section class="cell intro" data-m="intro">
+    <h2>Introduction</h2>
+    <p class="question">Can cross-entropy search find PID settings with lower tracking error than a grid search with <em>the same budget</em>, when both are judged on simulated cases <em>they have not seen</em>?</p>
+    <h3>Why a fair comparison is hard</h3>
+    <p>A search can appear stronger when it gets more simulator calls or when the evaluation reuses tuning cases. The benchmark matches the search budgets and the tuning inputs, keeps a separate set for evaluation, and records the inputs and outputs for checks.</p>
+    <p class="test">We will test whether the two searches differ under these conditions.</p>
+    <p class="tblcap"><b>Table 1.</b> Unfair ways to win and the benchmark’s answer.</p>
+    <table class="tbl unfair"><thead><tr><th>A search could win by…</th><th>The benchmark’s answer</th></tr></thead><tbody><tr><td><b>More tries</b></td><td>equal budget</td></tr><tr><td><b>A test seen before</b></td><td>separate unseen cases, used once</td></tr><tr><td><b>The best of many runs</b></td><td>one registered final run, every attempt logged</td></tr><tr><td><b>An edited result file</b></td><td>fingerprints and a recomputation check</td></tr></tbody></table>
+    <p class="scope">The registered title names the long-term research direction. This study covers a single dimensionless feedback equation and simulates no plasma, reactor or physical engine.</p>
+  </section>
+  <section class="cell method vbar" data-m="method">
+    <h2>Method</h2>
+    <h3>Simplified one-state model</h3>
+    <div class="eqn "><div class="eq"><span class="math"><span class="mit">x</span><span class="mrm">[</span><span class="mit">k</span><span class="mbin">+</span><span class="mrm">1</span><span class="mrm">]</span><span class="mrel">=</span><span class="mit">x</span><span class="mrm">[</span><span class="mit">k</span><span class="mrm">]</span><span class="mbin">+</span><span class="mit">α</span><span class="mrm">(</span><span class="mit">K</span><span class="mbin">⋅</span><span class="mit">u</span><sub class="ms"><span class="mrm">eff</span></sub><span class="mrm">[</span><span class="mit">k</span><span class="mrm">]</span><span class="mbin">−</span><span class="mit">x</span><span class="mrm">[</span><span class="mit">k</span><span class="mrm">]</span><span class="mrm">)</span><span class="mbin">+</span><span class="mit">w</span><span class="mrm">[</span><span class="mit">k</span><span class="mrm">]</span></span></div><div class="eqno">(1)</div></div><dl class="defs"><dt><span class="math"><span class="mit">x</span></span></dt><dd>dimensionless state</dd><dt><span class="math"><span class="mit">u</span><sub class="ms"><span class="mrm">eff</span></sub></span></dt><dd>clipped command, delayed by <span class="math"><span class="mit">d</span><span class="mrel">≥</span><span class="mrm">0</span></span> integer steps</dd><dt><span class="math"><span class="mit">α</span></span></dt><dd>speed of response, <span class="math"><span class="mrm">0</span><span class="mrel">&lt;</span><span class="mit">α</span><span class="mrel">≤</span><span class="mrm">1</span></span></dd><dt><span class="math"><span class="mit">K</span></span></dt><dd>gain, <span class="math"><span class="mit">K</span><span class="mrel">&gt;</span><span class="mrm">0</span></span></dd><dt><span class="math"><span class="mit">w</span></span></dt><dd>disturbance</dd></dl>
+    <p class="small" style="margin-top:2mm">The controller sees the state plus measurement noise. The actuator clips its command before the delay. A bounded equilibrium command initializes the delay history.</p>
+    <div class="mcols">
+      <div><h3>Controller and tuning</h3><p class="small">The shared PID controller uses current error, accumulated error and a filtered derivative of the measurement, with back-calculation based on the difference between applied and requested command. The nominal-model internal model control (IMC) PID is a supporting reference based on [1].</p><p class="small">Both searches use the mean episode tracking error as their tuning objective. Failed episodes consume budget and give the candidate an infinite score.</p></div>
+      <div><h3>Held identical for both</h3><ul class="held"><li>controller structure and gain bounds</li><li>tuning objective: mean episode tracking error</li><li>simulator-call budget</li><li>ordered tuning cases</li><li>reserved test cases with the same plant parameters, disturbance and noise in each pair</li></ul></div>
+    </div>
+    <h3 style="margin-top:4mm">Score and planned contrast</h3>
+    <div class="mcols" style="margin-top:0">
+      <div><div class="eqn eq2"><div class="eq"><span class="math"><span class="mrm">IAE</span><span class="mrel">=</span><span class="mit">d</span><span class="mit">t</span><span class="mbin">⋅</span><span class="mlim"><span class="msum2">∑</span><span class="mlimb"><span class="mit">k</span></span></span><span class="mrm">|</span><span class="mit">r</span><span class="mrm">[</span><span class="mit">k</span><span class="mrm">]</span><span class="mbin">−</span><span class="mit">y</span><span class="mrm">[</span><span class="mit">k</span><span class="mrm">]</span><span class="mrm">|</span></span></div><div class="eqno">(2)</div></div><p class="small">Integrated absolute tracking error over the full episode; lower means less tracking error. <span class="math"><span class="mit">d</span><span class="mit">t</span></span> is the sampling interval, <span class="math"><span class="mit">r</span></span> the target and <span class="math"><span class="mit">y</span></span> the true state before each update.</p></div>
+      <div><div class="eqn eq3"><div class="eq"><span class="math"><span class="mrm">Δ</span><sub class="ms"><span class="mit">i</span></sub><span class="mrel">=</span><span class="mrm">IAE</span><span class="mss"><span><span class="mrm">CE</span></span><span><span class="mit">i</span></span></span><span class="mbin">−</span><span class="mrm">IAE</span><span class="mss"><span><span class="mrm">grid</span></span><span><span class="mit">i</span></span></span></span></div><div class="eqno">(3)</div></div><p class="small">The planned primary contrast is cross-entropy IAE minus grid-search IAE on each reserved pair. The lower median summarizes all paired differences under the defined failure treatment. Failures stay in the report with paired and per-controller counts and a bootstrap interval.</p></div>
+    </div>
+  </section>
+  <section class="cell full" data-m="hero">
+    <div class="hero">
+      <p class="lbl"><i>(a)</i>One-state feedback loop</p>
+      <svg class="fig" viewBox="0 0 931.27 118.00" width="931.27mm" height="118.00mm" role="img" aria-label="Figure 1: one-state feedback loop"><defs><marker id="c1-k" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.2" markerHeight="5.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0.6 L10,5 L0,9.4 z" fill="#14161B"/></marker><marker id="c1-a" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.2" markerHeight="5.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0.6 L10,5 L0,9.4 z" fill="#1E3F9A"/></marker><marker id="c1-g" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.2" markerHeight="5.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0.6 L10,5 L0,9.4 z" fill="#434956"/></marker></defs><rect x="79.16" y="29" width="237.47" height="45" fill="#EAF0FB" stroke="#1E3F9A" stroke-width="0.8"/><rect x="392.99" y="29" width="200.22" height="45" fill="#FFFFFF" stroke="#14161B" stroke-width="0.55"/><rect x="669.58" y="29" width="190.91" height="45" fill="#FFFFFF" stroke="#14161B" stroke-width="0.55"/><text x="197.89" y="44.50" font-size="8.11" fill="#14161B" text-anchor="middle"><tspan class="t" font-weight="700">PID controller</tspan></text><text x="197.89" y="57.50" font-size="6.70" fill="#434956" text-anchor="middle"><tspan class="t">error · accumulated error ·</tspan></text><text x="197.89" y="66.50" font-size="6.70" fill="#434956" text-anchor="middle"><tspan class="t">filtered derivative</tspan></text><text x="493.11" y="44.50" font-size="8.11" fill="#14161B" text-anchor="middle"><tspan class="t" font-weight="700">Clip and delay</tspan></text><text x="493.11" y="57.50" font-size="6.70" fill="#434956" text-anchor="middle"><tspan class="t">clip the command,</tspan></text><text x="493.11" y="66.50" font-size="6.70" fill="#434956" text-anchor="middle"><tspan class="t">then delay </tspan><tspan class="mit">d</tspan><tspan class="t"> steps</tspan></text><text x="765.04" y="44.50" font-size="8.11" fill="#14161B" text-anchor="middle"><tspan class="t" font-weight="700">One-state model</tspan></text><text x="765.04" y="57.50" font-size="6.70" fill="#434956" text-anchor="middle"><tspan class="t">state update,</tspan></text><text x="765.04" y="66.50" font-size="6.70" fill="#434956" text-anchor="middle"><tspan class="t">equation (1)</tspan></text><line x1="0" y1="51.50" x2="78.56" y2="51.50" stroke="#14161B" stroke-width="0.55" marker-end="url(#c1-k)"/><text x="1.00" y="48.30" font-size="8.47" fill="#14161B" text-anchor="start"><tspan class="mit">r</tspan><tspan class="mrm">[</tspan><tspan class="mit">k</tspan><tspan class="mrm">]</tspan></text><text x="1.00" y="60.30" font-size="6.53" fill="#434956" text-anchor="start"><tspan class="t">target</tspan></text><line x1="316.63" y1="51.50" x2="392.39" y2="51.50" stroke="#14161B" stroke-width="0.55" marker-end="url(#c1-k)"/><text x="354.81" y="48.30" font-size="8.47" fill="#14161B" text-anchor="middle"><tspan class="mit">u</tspan><tspan class="mrm">[</tspan><tspan class="mit">k</tspan><tspan class="mrm">]</tspan></text><line x1="593.22" y1="51.50" x2="668.98" y2="51.50" stroke="#14161B" stroke-width="0.55" marker-end="url(#c1-k)"/><text x="631.40" y="48.30" font-size="8.47" fill="#14161B" text-anchor="middle"><tspan class="mit">u</tspan><tspan class="mrm" font-size="5.93" dy="2.03">eff</tspan><tspan class="mrm" dy="-2.03">[</tspan><tspan class="mit">k</tspan><tspan class="mrm">]</tspan></text><line x1="860.49" y1="51.50" x2="930.67" y2="51.50" stroke="#14161B" stroke-width="0.55" marker-end="url(#c1-k)"/><text x="897.88" y="48.30" font-size="8.47" fill="#14161B" text-anchor="middle"><tspan class="mit">x</tspan><tspan class="mrm">[</tspan><tspan class="mit">k</tspan><tspan class="mrm">]</tspan></text><circle cx="895.88" cy="51.50" r="1.3" fill="#14161B"/><line x1="765.04" y1="3" x2="765.04" y2="28.4" stroke="#14161B" stroke-width="0.55" marker-end="url(#c1-k)"/><text x="762.04" y="10.50" font-size="6.53" fill="#434956" text-anchor="end"><tspan class="t">disturbance </tspan><tspan class="mit">w</tspan><tspan class="mrm">[</tspan><tspan class="mit">k</tspan><tspan class="mrm">]</tspan></text><path d="M449.06,29 L449.06,18.00 L250.14,18.00 L250.14,28.40" fill="none" stroke="#434956" stroke-width="0.45" stroke-dasharray="2.2 1.6" marker-end="url(#c1-g)"/><text x="349.60" y="14.80" font-size="6.53" fill="#434956" text-anchor="middle"><tspan class="t">back-calculation: applied − requested</tspan></text><path d="M895.88,51.50 L895.88,93.00 L497.31,93.00" fill="none" stroke="#14161B" stroke-width="0.55"/><circle cx="493.11" cy="93.00" r="4.2" fill="#FFFFFF" stroke="#14161B" stroke-width="0.55"/><path d="M490.71,93.00 h4.8 M493.11,90.60 v4.8" stroke="#14161B" stroke-width="0.45"/><path d="M488.91,93.00 L197.89,93.00 L197.89,74.60" fill="none" stroke="#14161B" stroke-width="0.55" marker-end="url(#c1-k)"/><line x1="493.11" y1="114.00" x2="493.11" y2="97.80" stroke="#14161B" stroke-width="0.55" marker-end="url(#c1-k)"/><text x="496.61" y="111.50" font-size="6.53" fill="#434956" text-anchor="start"><tspan class="t">measurement noise</tspan></text><text x="345.50" y="90.00" font-size="6.53" fill="#434956" text-anchor="middle"><tspan class="t">noisy measurement returns to the PID</tspan></text></svg>
+      <div class="herorow">
+        <div><p class="lbl"><i>(b)</i>Two searches, same budget · schematic, not data</p><svg class="fig" viewBox="0 0 461.63 117.00" width="461.63mm" height="117.00mm" role="img" aria-label="Figure 2: grid search and cross-entropy search, same budget, schematic"><defs><marker id="c2-a" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.2" markerHeight="5.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0.6 L10,5 L0,9.4 z" fill="#1E3F9A"/></marker><marker id="c2-k" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.2" markerHeight="5.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0.6 L10,5 L0,9.4 z" fill="#434956"/></marker></defs><rect x="7.50" y="13" width="199.32" height="84.00" fill="#FFFFFF" stroke="#14161B" stroke-width="0.5"/><rect x="13.50" y="19.00" width="187.32" height="72.00" fill="none" stroke="#666D79" stroke-width="0.35" stroke-dasharray="1.6 1.4"/><text x="7.50" y="9.00" font-size="7.76" fill="#14161B" text-anchor="start"><tspan class="t" font-weight="700">Grid search</tspan></text><text x="107.16" y="104.50" font-size="6.35" fill="#434956" text-anchor="middle"><tspan class="t">gain 1</tspan></text><text x="5.30" y="55.00" font-size="6.35" fill="#434956" text-anchor="middle" transform="rotate(-90 5.30 55.00)"><tspan class="t">gain 2</tspan></text><rect x="262.32" y="13" width="199.32" height="84.00" fill="#FFFFFF" stroke="#14161B" stroke-width="0.5"/><rect x="268.32" y="19.00" width="187.32" height="72.00" fill="none" stroke="#666D79" stroke-width="0.35" stroke-dasharray="1.6 1.4"/><text x="262.32" y="9.00" font-size="7.76" fill="#14161B" text-anchor="start"><tspan class="t" font-weight="700">Cross-entropy search</tspan></text><text x="361.97" y="104.50" font-size="6.35" fill="#434956" text-anchor="middle"><tspan class="t">gain 1</tspan></text><text x="260.12" y="55.00" font-size="6.35" fill="#434956" text-anchor="middle" transform="rotate(-90 260.12 55.00)"><tspan class="t">gain 2</tspan></text><circle cx="29.11" cy="25.00" r="1.45" fill="#14161B"/><circle cx="29.11" cy="37.00" r="1.45" fill="#14161B"/><circle cx="29.11" cy="49.00" r="1.45" fill="#14161B"/><circle cx="29.11" cy="61.00" r="1.45" fill="#14161B"/><circle cx="29.11" cy="73.00" r="1.45" fill="#14161B"/><circle cx="29.11" cy="85.00" r="1.45" fill="#14161B"/><circle cx="60.33" cy="25.00" r="1.45" fill="#14161B"/><circle cx="60.33" cy="37.00" r="1.45" fill="#14161B"/><circle cx="60.33" cy="49.00" r="1.45" fill="#14161B"/><circle cx="60.33" cy="61.00" r="1.45" fill="#14161B"/><circle cx="60.33" cy="73.00" r="1.45" fill="#14161B"/><circle cx="60.33" cy="85.00" r="1.45" fill="#14161B"/><circle cx="91.55" cy="25.00" r="1.45" fill="#14161B"/><circle cx="91.55" cy="37.00" r="1.45" fill="#14161B"/><circle cx="91.55" cy="49.00" r="1.45" fill="#14161B"/><circle cx="91.55" cy="61.00" r="1.45" fill="#14161B"/><circle cx="91.55" cy="73.00" r="1.45" fill="#14161B"/><circle cx="91.55" cy="85.00" r="1.45" fill="#14161B"/><circle cx="122.77" cy="25.00" r="1.45" fill="#14161B"/><circle cx="122.77" cy="37.00" r="1.45" fill="#14161B"/><circle cx="122.77" cy="49.00" r="1.45" fill="#14161B"/><circle cx="122.77" cy="61.00" r="1.45" fill="#14161B"/><circle cx="122.77" cy="73.00" r="1.45" fill="#14161B"/><circle cx="122.77" cy="85.00" r="1.45" fill="#14161B"/><circle cx="153.99" cy="25.00" r="1.45" fill="#14161B"/><circle cx="153.99" cy="37.00" r="1.45" fill="#14161B"/><circle cx="153.99" cy="49.00" r="1.45" fill="#14161B"/><circle cx="153.99" cy="61.00" r="1.45" fill="#14161B"/><circle cx="153.99" cy="73.00" r="1.45" fill="#14161B"/><circle cx="153.99" cy="85.00" r="1.45" fill="#14161B"/><circle cx="185.21" cy="25.00" r="1.45" fill="#14161B"/><circle cx="185.21" cy="37.00" r="1.45" fill="#14161B"/><circle cx="185.21" cy="49.00" r="1.45" fill="#14161B"/><circle cx="185.21" cy="61.00" r="1.45" fill="#14161B"/><circle cx="185.21" cy="73.00" r="1.45" fill="#14161B"/><circle cx="185.21" cy="85.00" r="1.45" fill="#14161B"/><ellipse cx="361.97" cy="55.00" rx="93.66" ry="37.44" fill="none" stroke="#434956" stroke-width="0.4" stroke-dasharray="2 1.5"/><circle cx="377.36" cy="58.49" r="1.45" fill="#FFFFFF" stroke="#434956" stroke-width="0.4"/><circle cx="329.04" cy="50.31" r="1.45" fill="#FFFFFF" stroke="#434956" stroke-width="0.4"/><circle cx="345.07" cy="45.76" r="1.45" fill="#FFFFFF" stroke="#434956" stroke-width="0.4"/><circle cx="379.68" cy="28.81" r="1.45" fill="#FFFFFF" stroke="#434956" stroke-width="0.4"/><circle cx="371.07" cy="55.32" r="1.45" fill="#FFFFFF" stroke="#434956" stroke-width="0.4"/><circle cx="393.50" cy="28.31" r="1.45" fill="#FFFFFF" stroke="#434956" stroke-width="0.4"/><circle cx="322.73" cy="51.02" r="1.45" fill="#FFFFFF" stroke="#434956" stroke-width="0.4"/><circle cx="343.66" cy="50.43" r="1.45" fill="#FFFFFF" stroke="#434956" stroke-width="0.4"/><circle cx="291.42" cy="41.84" r="1.45" fill="#FFFFFF" stroke="#434956" stroke-width="0.4"/><circle cx="383.92" cy="58.90" r="1.45" fill="#FFFFFF" stroke="#434956" stroke-width="0.4"/><circle cx="381.09" cy="46.53" r="1.45" fill="#FFFFFF" stroke="#434956" stroke-width="0.4"/><circle cx="389.45" cy="63.53" r="1.45" fill="#FFFFFF" stroke="#434956" stroke-width="0.4"/><ellipse cx="388.20" cy="46.36" rx="48.70" ry="20.16" fill="none" stroke="#666D79" stroke-width="0.4" stroke-dasharray="2 1.5"/><circle cx="387.92" cy="43.63" r="1.45" fill="#666D79" stroke="#666D79" stroke-width="0.4"/><circle cx="393.86" cy="41.71" r="1.45" fill="#666D79" stroke="#666D79" stroke-width="0.4"/><circle cx="415.09" cy="42.42" r="1.45" fill="#666D79" stroke="#666D79" stroke-width="0.4"/><circle cx="393.37" cy="49.50" r="1.45" fill="#666D79" stroke="#666D79" stroke-width="0.4"/><circle cx="393.12" cy="49.85" r="1.45" fill="#666D79" stroke="#666D79" stroke-width="0.4"/><circle cx="354.32" cy="51.90" r="1.45" fill="#666D79" stroke="#666D79" stroke-width="0.4"/><circle cx="382.02" cy="34.49" r="1.45" fill="#666D79" stroke="#666D79" stroke-width="0.4"/><circle cx="398.59" cy="43.33" r="1.45" fill="#666D79" stroke="#666D79" stroke-width="0.4"/><circle cx="409.22" cy="54.65" r="1.45" fill="#666D79" stroke="#666D79" stroke-width="0.4"/><circle cx="395.13" cy="48.21" r="1.45" fill="#666D79" stroke="#666D79" stroke-width="0.4"/><circle cx="385.82" cy="45.74" r="1.45" fill="#666D79" stroke="#666D79" stroke-width="0.4"/><circle cx="393.01" cy="44.02" r="1.45" fill="#666D79" stroke="#666D79" stroke-width="0.4"/><ellipse cx="403.18" cy="40.60" rx="20.60" ry="8.64" fill="none" stroke="#1E3F9A" stroke-width="0.4"/><circle cx="409.59" cy="45.31" r="1.45" fill="#1E3F9A" stroke="#1E3F9A" stroke-width="0.4"/><circle cx="392.00" cy="37.93" r="1.45" fill="#1E3F9A" stroke="#1E3F9A" stroke-width="0.4"/><circle cx="394.77" cy="42.73" r="1.45" fill="#1E3F9A" stroke="#1E3F9A" stroke-width="0.4"/><circle cx="398.56" cy="38.56" r="1.45" fill="#1E3F9A" stroke="#1E3F9A" stroke-width="0.4"/><circle cx="421.54" cy="34.81" r="1.45" fill="#1E3F9A" stroke="#1E3F9A" stroke-width="0.4"/><circle cx="404.56" cy="40.00" r="1.45" fill="#1E3F9A" stroke="#1E3F9A" stroke-width="0.4"/><circle cx="412.42" cy="39.39" r="1.45" fill="#1E3F9A" stroke="#1E3F9A" stroke-width="0.4"/><circle cx="389.81" cy="42.59" r="1.45" fill="#1E3F9A" stroke="#1E3F9A" stroke-width="0.4"/><circle cx="405.68" cy="41.72" r="1.45" fill="#1E3F9A" stroke="#1E3F9A" stroke-width="0.4"/><circle cx="403.85" cy="46.69" r="1.45" fill="#1E3F9A" stroke="#1E3F9A" stroke-width="0.4"/><circle cx="411.88" cy="38.77" r="1.45" fill="#1E3F9A" stroke="#1E3F9A" stroke-width="0.4"/><circle cx="394.35" cy="39.09" r="1.45" fill="#1E3F9A" stroke="#1E3F9A" stroke-width="0.4"/><path d="M361.97,55.00 L388.20,46.36 L403.18,40.60" fill="none" stroke="#1E3F9A" stroke-width="0.6" marker-end="url(#c2-a)"/><line x1="209.82" y1="35.00" x2="253.82" y2="35.00" stroke="#434956" stroke-width="0.45" marker-start="url(#c2-k)" marker-end="url(#c2-k)"/><text x="234.57" y="44.00" font-size="6.70" fill="#14161B" text-anchor="middle"><tspan class="t">same bounds</tspan></text><text x="234.57" y="52.20" font-size="6.70" fill="#14161B" text-anchor="middle"><tspan class="t" font-weight="700">same budget</tspan></text><text x="234.57" y="60.40" font-size="6.70" fill="#14161B" text-anchor="middle"><tspan class="t">same cases</tspan></text><text x="234.57" y="68.60" font-size="6.70" fill="#14161B" text-anchor="middle"><tspan class="t">same objective</tspan></text><text x="7.50" y="114.00" font-size="6.35" fill="#434956" text-anchor="start"><tspan class="t">36 points scored once each</tspan></text><circle cx="263.92" cy="112.00" r="1.45" fill="#FFFFFF" stroke="#434956" stroke-width="0.4"/><text x="266.92" y="114.00" font-size="6.35" fill="#434956" text-anchor="start"><tspan class="t">round 1</tspan></text><circle cx="295.41" cy="112.00" r="1.45" fill="#666D79" stroke="#666D79" stroke-width="0.4"/><text x="298.41" y="114.00" font-size="6.35" fill="#434956" text-anchor="start"><tspan class="t">round 2</tspan></text><circle cx="326.90" cy="112.00" r="1.45" fill="#1E3F9A" stroke="#1E3F9A" stroke-width="0.4"/><text x="329.90" y="114.00" font-size="6.35" fill="#434956" text-anchor="start"><tspan class="t">round 3</tspan></text></svg></div>
+        <div><p class="lbl"><i>(c)</i>Planned workflow · protected steps pending</p><svg class="fig" viewBox="0 0 461.63 51.00" width="461.63mm" height="51.00mm" role="img" aria-label="Figure 3: planned workflow"><defs><marker id="c3-a" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.2" markerHeight="5.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0.6 L10,5 L0,9.4 z" fill="#1E3F9A"/></marker><marker id="c3-p" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.2" markerHeight="5.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0.6 L10,5 L0,9.4 z" fill="#C25F14"/></marker></defs><line x1="5" y1="17.0" x2="81.00" y2="17.0" stroke="#1E3F9A" stroke-width="1.1"/><line x1="81.00" y1="17.0" x2="427.01" y2="17.0" stroke="#C25F14" stroke-width="0.6" stroke-dasharray="2.6 1.8"/><circle cx="5" cy="17.0" r="4.6" fill="#1E3F9A"/><text x="0.00" y="32.00" font-size="7.41" fill="#1E3F9A" text-anchor="start"><tspan class="t" font-weight="700">Now</tspan></text><text x="0.00" y="40.50" font-size="6.53" fill="#434956" text-anchor="start"><tspan class="t">harness implemented,</tspan></text><text x="0.00" y="48.50" font-size="6.53" fill="#434956" text-anchor="start"><tspan class="t">engineering checks recorded</tspan></text><path d="M81.00,5 L81.00,2 L434.01,2 L434.01,5" fill="none" stroke="#C25F14" stroke-width="0.45"/><rect x="223.51" y="-1" width="68" height="6" fill="#FFFFFF"/><text x="257.51" y="3.90" font-size="6.53" fill="#9A4200" text-anchor="middle"><tspan class="t" font-weight="700">protected steps · pending</tspan></text><circle cx="88.00" cy="17.0" r="6.2" fill="#FFFFFF" stroke="#C25F14" stroke-width="0.7"/><text x="88.00" y="19.70" font-size="7.06" fill="#9A4200" text-anchor="middle"><tspan class="t" font-weight="700">1</tspan></text><text x="88.00" y="32.00" font-size="7.41" fill="#14161B" text-anchor="middle"><tspan class="t" font-weight="700">Freeze rules</tspan></text><circle cx="172.75" cy="17.0" r="6.2" fill="#FFFFFF" stroke="#C25F14" stroke-width="0.7"/><text x="172.75" y="19.70" font-size="7.06" fill="#9A4200" text-anchor="middle"><tspan class="t" font-weight="700">2</tspan></text><text x="172.75" y="32.00" font-size="7.41" fill="#14161B" text-anchor="middle"><tspan class="t" font-weight="700">Tune</tspan></text><circle cx="257.51" cy="17.0" r="6.2" fill="#FFFFFF" stroke="#C25F14" stroke-width="0.7"/><text x="257.51" y="19.70" font-size="7.06" fill="#9A4200" text-anchor="middle"><tspan class="t" font-weight="700">3</tspan></text><text x="257.51" y="32.00" font-size="7.41" fill="#14161B" text-anchor="middle"><tspan class="t" font-weight="700">Freeze gains</tspan></text><circle cx="342.26" cy="17.0" r="6.2" fill="#FFFFFF" stroke="#C25F14" stroke-width="0.7"/><text x="342.26" y="19.70" font-size="7.06" fill="#9A4200" text-anchor="middle"><tspan class="t" font-weight="700">4</tspan></text><text x="342.26" y="32.00" font-size="7.41" fill="#14161B" text-anchor="middle"><tspan class="t" font-weight="700">Held-out test</tspan></text><circle cx="427.01" cy="17.0" r="6.2" fill="#FFFFFF" stroke="#C25F14" stroke-width="0.7"/><text x="427.01" y="19.70" font-size="7.06" fill="#9A4200" text-anchor="middle"><tspan class="t" font-weight="700">5</tspan></text><text x="427.01" y="32.00" font-size="7.41" fill="#14161B" text-anchor="middle"><tspan class="t" font-weight="700">Verify and report</tspan></text></svg></div>
+      </div>
+      <p class="cap"><b>Figure 1.</b> The benchmark at a glance. (a) The PID controller acts on the error, the accumulated error and a filtered derivative; the command is clipped, then delayed. (b) Grid search scores a fixed set of gain combinations; cross-entropy search refits its sampling distribution to the top-ranked candidates [2]. (c) Rules and gains are frozen before the held-out test.</p>
+    </div>
+  </section>
+  <section class="cell data" data-m="data">
+    <h2>Data and discussion</h2>
+    <h3>Recorded engineering checks</h3>
+    <div class="checks "><div class="check"><div class="n">331<span class="u">tests</span></div><p>local pytest tests passed at revision <span class='tt'>6de9fde</span> (7 December engineering record). Earlier compatibility checks matched all 42 legacy golden cases exactly.</p></div><div class="check"><div class="n">3<span class="u">run pairs</span></div><p>synthetic pairs from two test fixtures. Ordered input hashes, candidate CSVs and summary JSONs matched within each pair.</p></div><div class="check"><div class="n">1<span class="u">host</span></div><p>An offline Python rebuild reproduced the environment fingerprint on the same Mac and macOS build.</p></div><div class="check"><div class="n">1<span class="u">newline</span></div><p>A verifier accepted a disposable copy of a saved practice run unchanged and rejected it after one newline was added to its episode CSV, relative to a trusted SHA-256 manifest.</p></div></div>
+    <p class="checknote">These checks test the infrastructure, not which search tracks better.</p>
+    <div class="legacy" style="width:300.0mm"><div class="tag">Legacy demo · illustrative · not evidence</div><img src="assets/legacy-disturbance-crop.png" style="width:300.0mm" alt="Legacy demo: the response dips during a shaded disturbance and returns toward the dashed target"></div><p class="cap" style="max-width:300.0mm"><b>Figure 4.</b> Legacy demo · illustrative · not evidence. The shaded interval is a temporary disturbance. The solid response dips below the dashed target and returns toward it.</p>
+    <p class="tblcap"><b>Table 2.</b> Implementation and evaluation status.</p>
+    <table class="tbl status"><thead><tr><th>Part</th><th>Status</th></tr></thead><tbody><tr><td>Simulator, PID controller, both tuners, evaluation harness</td><td>Implemented and exercised in engineering checks</td></tr><tr><td>Formal acceptance of the simulation core and infrastructure</td><td class="pend">Pending team sign-off</td></tr><tr><td>Rules freeze, gains freeze, held-out comparison</td><td class="pend">Pending · not run before WISPO</td></tr></tbody></table>
+  </section>
+  <section class="cell concl vbar" data-m="concl">
+    <h2>Conclusion</h2>
+    <p>The simulator, PID controller, tuners and evaluation harness are implemented. The engineering checks do not establish which search produces lower tracking error; that depends on the preregistered held-out evaluation, which is pending.</p>
+    <h3>Limitations</h3>
+    <p class="lim">Plasma, reactor, nozzle, thrust, hardware and energy modeling are outside the current scope; physical modeling and hardware evidence are future work. Exact repeats cover the exercised fixtures on one Mac and macOS build; cross-platform repeatability is undemonstrated. Someone with the relevant files or seeds could bypass the safeguards, so operator discipline, recorded attempts and teammate review matter.</p>
+    <div class="ask"><h3>At the booth, ask us</h3><ul><li>how the budgets are matched</li><li>why failures stay in the score</li><li>what the file check can and cannot detect</li></ul></div>
+  </section>
+  <section class="cell full rec" data-m="rec">
+    <h2>Recommendation</h2>
+    <div class="recrow"><p class="r1">Freeze the rules before tuning and lock the gains before the reserved test. Record every attempt. Report the paired tracking difference, uncertainty and failure counts under the frozen decision rule.</p><p class="r2">Potential applications include teaching fair controller comparisons and screening tuning methods in simplified feedback models. These uses remain to be evaluated.</p></div>
+  </section>
+  <section class="cell full" data-m="refs">
+    <h2>References</h2>
+    <div class="refrow"><ol class="refs"><li><span class="rn">[1]</span> Rivera, D. E., Morari, M., and Skogestad, S. (1986). Internal Model Control. 4. PID Controller Design. <i>Industrial &amp; Engineering Chemistry Process Design and Development</i>, 25(1), 252–265. DOI 10.1021/i200032a041.</li><li><span class="rn">[2]</span> de Boer, P.-T., Kroese, D. P., Mannor, S., and Rubinstein, R. Y. (2005). A Tutorial on the Cross-Entropy Method. <i>Annals of Operations Research</i>, 134(1), 19–67. DOI 10.1007/s10479-005-5724-z.</li></ol><div class="qrwrap"><div class="qr-slot" id="QR-SLOT" data-layer="QR-SLOT"><div class="qz"><span>QR-SLOT</span><small>file pending</small></div></div><p class="qrcap">Code · demo video · materials</p></div></div>
+  </section>
+</main>
+</div>
+
+<script>
+document.fonts.ready.then(() => {
+  const mm = px => Math.round(px * 25.4 / 96 * 10) / 10;
+  const out = {};
+  const main = document.querySelector('main');
+  out.main = { top: mm(main.getBoundingClientRect().top), h: mm(main.clientHeight), need: mm(main.scrollHeight) };
+  document.querySelectorAll('[data-m]').forEach(el => {
+    const r = el.getBoundingClientRect();
+    let content = 0;
+    for (const c of el.children) { const cr = c.getBoundingClientRect(); content = Math.max(content, cr.bottom - r.top); }
+    out[el.dataset.m] = { top: mm(r.top), h: mm(r.height), content: mm(content), w: mm(r.width) };
+  });
+  const over = [];
+  document.querySelectorAll('h1,h2,h3,p,li,td,th,dd,.n').forEach(el => { if (el.scrollWidth > el.clientWidth + 2) over.push(el.textContent.trim().slice(0, 50)); });
+  out.overflowX = over;
+  const page = document.querySelector('.page');
+  out.pageNeed = mm(page.scrollHeight);
+  document.body.setAttribute('data-measure', JSON.stringify(out));
+});
+</script>
+</body>
+</html>

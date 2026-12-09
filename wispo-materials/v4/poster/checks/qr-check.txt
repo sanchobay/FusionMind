@@ -1,0 +1,8 @@
+PNG FusionMind-WISPO2026-poster-A0-150dpi.png: 4967 x 7022 px
+decode at scale 1.0: 'https://fusionmind-wispo.vercel.app'
+decode at scale 0.5: 'https://fusionmind-wispo.vercel.app'
+decode at scale 0.25: 'https://fusionmind-wispo.vercel.app'
+expected: 'https://fusionmind-wispo.vercel.app'
+printed size: 74.0 mm square with the 4-module quiet zone; code itself 60.8 mm (37 of 45 modules)
+module size: 1.64 mm
+RESULT: PASS

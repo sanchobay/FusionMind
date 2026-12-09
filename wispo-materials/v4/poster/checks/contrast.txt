@@ -1,0 +1,17 @@
+use                                                                    fg       bg       ratio  need  result
+body text, headings, table text                                        #14161B  #FFFFFF  18.10   4.5  AA
+secondary text, captions, figure labels, affiliations                  #434956  #FFFFFF   9.03   4.5  AA
+separators, placeholder logo text                                      #666D79  #FFFFFF   5.21   4.5  AA
+accent text: main line, section numbers, check numbers, 'Now'          #1E3F9A  #FFFFFF   9.41   4.5  AA
+pending text: 'experiments pending', status cells, Figure 3 steps      #9A4200  #FFFFFF   6.66   4.5  AA
+'Legacy demo · illustrative · not evidence' tag                        #9A4200  #FBE7D1   5.53   4.5  AA
+PID box title in Figure 1                                              #14161B  #EAF0FB  15.82   4.5  AA
+PID box text in Figure 1                                               #434956  #EAF0FB   7.89   4.5  AA
+QR modules on white                                                    #000000  #FFFFFF  21.00   3.0  AA
+graphic: Figure 3 pending circles and dashes                           #C25F14  #FFFFFF   4.25   3.0  AA
+graphic: accent bars, CE points, Figure 3 'Now' line                   #1E3F9A  #FFFFFF   9.41   3.0  AA
+graphic: template separator bars                                       #1B1D22  #FFFFFF  16.86   3.0  AA
+graphic: grey 'later round' points in Figure 2                         #666D79  #FFFFFF   5.21   3.0  AA
+decorative hairlines (#B8BFCA, #D8DCE2) carry no information; WCAG 1.4.11 does not apply to them
+the legacy demo screenshot is an unchanged raster from the team package; its internal labels are not counted
+RESULT: PASS (WCAG 2.x AA)

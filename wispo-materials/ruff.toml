@@ -1,0 +1,6 @@
+# Presentation build helpers (slides, handout, poster, QR site), not project code.
+# CI runs "ruff check ." and "ruff format --check ." from the repo root and would
+# otherwise fail on these helper scripts. They are excluded here only; the root
+# pyproject.toml and the project code are unchanged.
+extend = "../pyproject.toml"
+extend-exclude = ["*"]

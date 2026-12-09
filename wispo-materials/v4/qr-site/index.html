@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="description" content="A fair, checkable way to compare two methods of tuning a controller, shown on a one-equation model."><meta name="theme-color" content="#060B13"><title>FusionMind · WISPO 2026</title><style>
+@font-face { font-family: "Display"; font-weight: 400; src: url("fonts/BigShoulders-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Display"; font-weight: 700; src: url("fonts/BigShoulders-Bold.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Text"; font-weight: 400; src: url("fonts/Outfit-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Text"; font-weight: 700; src: url("fonts/Outfit-Bold.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Mono"; font-weight: 400; src: url("fonts/GeistMono-Regular.ttf") format("truetype"); font-display: swap; }
+:root { --void: #060B13; --deep: #0B1726; --line: #22384E; --text: #E9EFF5; --dim: #A6B6C6; --cyan: #4FCBDC; --orange: #F29A4E; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--void); color: var(--text); font: 400 17px/1.5 "Text", system-ui, sans-serif; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 18px 20px 36px; }
+.strip { margin: 0; padding-bottom: 10px; border-bottom: 1px solid var(--line); font: 400 12px/1.5 "Mono", ui-monospace, monospace;
+         color: var(--dim); }
+.nw { white-space: nowrap; }
+h1 { font: 700 clamp(68px, 18vw, 150px)/0.86 "Display", sans-serif; margin: 22px 0 8px; }
+.title { font: 400 clamp(25px, 6.2vw, 42px)/1.06 "Display", sans-serif; margin: 0 0 12px; max-width: 900px; }
+.sub { color: var(--dim); margin: 0 0 14px; }
+.main { font-weight: 700; font-size: clamp(19px, 4.8vw, 25px); line-height: 1.28; margin: 0 0 18px; max-width: 900px; }
+.status { list-style: none; margin: 0; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+          display: flex; flex-wrap: wrap; gap: 6px 20px; font: 400 13px/1.4 "Mono", ui-monospace, monospace; }
+.status i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); margin-right: 8px; }
+.status .pend i { background: var(--orange); }
+.actions { display: grid; gap: 12px; margin: 28px 0 0; }
+.btn { display: block; position: relative; min-height: 116px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 4px;
+       background: var(--deep); color: var(--text); text-decoration: none; }
+a.btn:hover, a.btn:focus-visible { border-color: var(--cyan); outline: none; }
+a.btn:focus-visible { box-shadow: 0 0 0 2px var(--cyan); }
+.btn .k { display: block; font: 700 32px/1 "Display", sans-serif; }
+.btn .d { display: block; margin-top: 8px; color: var(--dim); font-size: 15px; line-height: 1.4; }
+.btn .go { position: absolute; right: 18px; top: 18px; color: var(--cyan); font: 400 20px/1 "Mono", ui-monospace, monospace; }
+.btn.off { border-style: dashed; }
+.badge { display: inline-block; margin-top: 10px; padding: 5px 8px; background: var(--orange); color: #1A0E02;
+         font: 400 12px/1 "Mono", ui-monospace, monospace; }
+.soon { margin: 10px 0 0; color: var(--dim); font-size: 15px; }
+section { margin-top: 44px; }
+h2 { font: 700 clamp(32px, 8vw, 46px)/1 "Display", sans-serif; margin: 0 0 14px; }
+.films { display: grid; gap: 26px; }
+figure { margin: 0; }
+video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--line); }
+figcaption { margin-top: 10px; color: var(--dim); font-size: 15px; line-height: 1.45; }
+figcaption b { display: block; margin-bottom: 2px; color: var(--text); font-weight: 700; }
+.stands p { margin: 0 0 10px; max-width: 760px; }
+.stands b { font-weight: 700; }
+.team ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.team li b { display: block; font-weight: 700; }
+.team li span { color: var(--dim); font-size: 15px; }
+footer { margin-top: 44px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--dim);
+         font: 400 12px/1.6 "Mono", ui-monospace, monospace; }
+footer p { margin: 0 0 4px; }
+@media (min-width: 760px) {
+  .wrap { padding: 28px 40px 48px; }
+  .actions, .team ul { grid-template-columns: repeat(3, 1fr); }
+  .films { grid-template-columns: 1fr 1fr; }
+}
+</style></head><body><main class="wrap"><p class="strip"><span class="nw">WISPO 2026</span> · <span class="nw">Team FusionMind</span> · <span class="nw">KAZ-WISPO-2026-0001</span> · <span class="nw">Kazakhstan</span></p><h1>FusionMind</h1><p class="title">AI-Driven Optimization and Intelligent Control of Fusion Propulsion Systems for Deep Space Exploration</p><p class="sub">A reduced-order, fusion-propulsion-inspired control and optimization study.</p><p class="main">A fair, checkable way to compare two methods of tuning a controller, shown on a one-equation model.</p><ul class="status" aria-label="Status"><li><i></i>Research prototype</li><li><i></i>no fusion or plasma simulation</li><li><i></i>controller tuners implemented</li><li class="pend"><i></i>experiments pending</li></ul><nav class="actions" aria-label="Main links"><div class="btn off" aria-disabled="true"><span class="k">Code</span><span class="d">github.com/sanchobay/FusionMind</span><span class="badge">opens Dec 10</span></div><a class="btn" href="#video"><span class="k">Demo video</span><span class="d">The offline demo and the file check, on this page</span><span class="go" aria-hidden="true">↓</span></a><a class="btn" href="FusionMind-WISPO-handout-A4.pdf"><span class="k">Materials</span><span class="d">Handout, one A4 page (PDF)</span><span class="go" aria-hidden="true">→</span></a></nav><p class="soon">Paper and abstract: coming soon.</p><section id="video"><h2>Demo video</h2><div class="films"><figure><video controls muted playsinline preload="metadata" poster="media/offline-demo.jpg"><source src="media/offline-demo.mp4" type="video/mp4"></video><figcaption><b>Offline demo · 90 seconds</b>The research question, a practice run with a temporary disturbance, the file check and the exact repeats. Practice data only; no comparison result.</figcaption></figure><figure><video controls muted playsinline preload="metadata" poster="media/try-to-cheat.jpg"><source src="media/try-to-cheat.mp4" type="video/mp4"></video><figcaption><b>Try to cheat · 30 seconds</b>An unchanged demo copy of a practice run matches its reference. After one newline is added, the file check rejects it: the fingerprint does not match.</figcaption></figure></div></section><section class="stands"><h2>Where it stands</h2><p><b>Built:</b> the simulator, the PID controller, both searches and the paired test harness. The engineering checks are recorded.</p><p><b>Not yet:</b> the rules are drafted, not frozen, and the final comparison is pending. We present no comparative result. The outcome will be reported whatever it shows.</p></section><section class="team"><h2>Team</h2><ul><li><b>Sanzhar Kuralbay</b><span>National School of Physics and Mathematics, Almaty · scientific decisions</span></li><li><b>Turatbek Yelzhan</b><span>National School of Physics and Mathematics, Almaty · scientific decisions</span></li><li><b>Mukhametkaliev Akhmad</b><span>Innoverse, Taldykorgan · presentation, poster, pitch and exhibition materials</span></li></ul></section><footer><p>FusionMind · research prototype · experiments pending</p></footer></main></body></html>
