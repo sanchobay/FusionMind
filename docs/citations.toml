@@ -220,7 +220,7 @@ year = 1993
 tag = "E"
 status = "unverified"
 record_check = "not-checked"
-required_by = "G2"
+required_by = "G2 until the C-20 substitution is adopted; optional background thereafter"
 [[sources.claims]]
 id = "C-09.1"
 text = "Bootstrap percentile confidence intervals."
@@ -459,29 +459,32 @@ pages = "1-35"
 doi = "10.2333/bhmk.12.17_1"
 url = "https://doi.org/10.2333/bhmk.12.17_1"
 tag = "E"
-status = "unverified"
+status = "verified"
+verified_by = "Sanzhar Kuralbay"
+verified_on = "2026-12-07"
 record_check = "crossref"
 record_checked_on = "2026-12-02"
-record_note = "Proposed on 2026-12-02 as an openly accessible primary source for the bootstrap methods in ADR-008 §5, because C-09 (1993 book, Chapter 13) could not be accessed. Separate from C-09, which stays unverified and is not replaced until the team approves. Full text NOT opened for this register: the publisher PDF (https://link.springer.com/content/pdf/10.2333/bhmk.12.17_1.pdf) was identified by ChatGPT Work (AI), which also reported the proposed locators below. No teammate has checked any claim."
-required_by = "G2 (only if the team approves it as the bootstrap source)"
+checked_copy = "Springer publisher PDF, https://link.springer.com/content/pdf/10.2333/bhmk.12.17_1.pdf (35 pages, printed journal pp. 1–35), identified by Sanzhar Kuralbay on 2026-12-08 as the copy personally inspected for his 2026-12-07 attestation."
+record_note = "[2026-12-02 provenance] Proposed on 2026-12-02 as an openly accessible primary source for the bootstrap methods in ADR-008 §5, because C-09 (1993 book, Chapter 13) could not be accessed. Separate from C-09, which stays unverified and is not replaced until the team approves. Full text NOT opened for this register: the publisher PDF (https://link.springer.com/content/pdf/10.2333/bhmk.12.17_1.pdf) was identified by ChatGPT Work (AI), which also reported the proposed locators below. No teammate has checked any claim. [2026-12-07 attestation] In his direct written FusionMind conversation attestation on 2026-12-07, Sanzhar Kuralbay confirmed that he personally reviewed the relevant printed pages for C-20.1–C-20.3. [2026-12-08 confirmation] Sanzhar Kuralbay identified the publisher PDF in checked_copy. The attested scope is general methodology; exact interval coverage for the FusionMind design remains unestablished."
+required_by = "G2 upon repository adoption of the proposed substitution"
+# Historical proposed_locator: Section 2, pp. 3-4 (reported by ChatGPT Work, 2026-12-02; not checked)
 [[sources.claims]]
 id = "C-20.1"
 text = "Bootstrap resampling of paired observations: each resample draws whole pairs with replacement."
-status = "pending"
-locator = ""
-proposed_locator = "Section 2, pp. 3-4 (reported by ChatGPT Work, 2026-12-02; not checked)"
+status = "verified"
+locator = "Section 2, printed pp. 3–4, equation (2.1), figure 1 and the sampling description"
 used_by = ["proposed: docs/ADR-008.md §5 (resampling unit = paired episode key)"]
+# Historical proposed_locator: Section 5, pp. 14-15 (reported by ChatGPT Work, 2026-12-02; not checked)
 [[sources.claims]]
 id = "C-20.2"
 text = "When data come from separate groups, the bootstrap resamples each group separately, with replacement and with that group's sample size."
-status = "pending"
-locator = ""
-proposed_locator = "Section 5, pp. 14-15 (reported by ChatGPT Work, 2026-12-02; not checked)"
-used_by = ["proposed: docs/ADR-008.md §5 (stratified by primary family)"]
+status = "verified"
+locator = "Section 5, printed pp. 14–15, equations (5.1)–(5.2), subsequent sampling description and figure 8"
+used_by = ["proposed: docs/ADR-008.md §5 (independent groups by analogy; unused in the single-stratum E-P contrast)"]
+# Historical proposed_locator: Section 7, p. 23, equations 7.1-7.2 (reported by ChatGPT Work, 2026-12-02; not checked)
 [[sources.claims]]
 id = "C-20.3"
 text = "Percentile confidence interval: the interval endpoints are percentiles of the bootstrap distribution of the statistic."
-status = "pending"
-locator = ""
-proposed_locator = "Section 7, p. 23, equations 7.1-7.2 (reported by ChatGPT Work, 2026-12-02; not checked)"
+status = "verified"
+locator = "Section 7, printed p. 23, equations (7.1)–(7.2)"
 used_by = ["proposed: docs/ADR-008.md §5 (95% CI from the 2.5% and 97.5% replicate quantiles)"]
