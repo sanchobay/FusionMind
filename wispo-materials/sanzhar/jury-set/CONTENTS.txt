@@ -1,0 +1,18 @@
+FusionMind: AI-Driven Optimization and Intelligent Control of Fusion Propulsion
+Systems for Deep Space Exploration
+A reduced-order, fusion-propulsion-inspired control and optimization study.
+Research prototype · no fusion or plasma simulation · controller tuners implemented · experiments pending
+
+WISPO 2026 · Team ID KAZ-WISPO-2026-0001 · Kazakhstan
+Sanzhar Kuralbay, Turatbek Yelzhan (National School of Physics and Mathematics, Almaty)
+Mukhametkaliev Akhmad (Innoverse, Taldykorgan) · Supervisor: None
+
+01-Poster-A0/FusionMind-A0-Poster.pdf         A0 poster, portrait 841 x 1189 mm
+02-Manuscript/FusionMind-Manuscript.pdf       Scientific manuscript, 5 pages A4
+03-Abstract/FusionMind-Abstract-250-words.pdf Standalone abstract, 250 words, A4
+04-Offline-demo/Open-offline-demo.html        Offline demonstration. Opens in any web
+                                              browser, no network connection needed
+04-Offline-demo/Demo-fallback.pdf             The same demonstration as a PDF
+04-Offline-demo/Recorded-fallback.mp4         90-second silent recording of the demonstration
+
+Integrity check: run  shasum -a 256 -c SHA256SUMS  in this folder.

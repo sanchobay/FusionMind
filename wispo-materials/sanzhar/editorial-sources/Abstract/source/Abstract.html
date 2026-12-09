@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FusionMind — Abstract (250 words)</title>
+<!--
+  Editable source for ../FusionMind-Abstract-250-words.pdf. Wording must match Abstract.md exactly.
+  Team names, affiliations and team ID follow ../../06-Team-attribution/Team-attribution.md.
+  Hyphenation is off so that text extracted from the PDF gives the same 250-word count as Abstract.md.
+  Render: Chrome headless print to PDF at A4, no margins, no header/footer (see ../../START-HERE.md).
+  Fonts: Crimson Pro and Instrument Sans, SIL Open Font License (../../_shared-assets/fonts/*-OFL.txt).
+-->
+<style>
+  @font-face { font-family: "Crimson Pro"; src: url("../../_shared-assets/fonts/CrimsonPro-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "Crimson Pro"; src: url("../../_shared-assets/fonts/CrimsonPro-Italic.ttf"); font-weight: 400; font-style: italic; }
+  @font-face { font-family: "Crimson Pro"; src: url("../../_shared-assets/fonts/CrimsonPro-Bold.ttf"); font-weight: 700; }
+  @font-face { font-family: "Instrument Sans"; src: url("../../_shared-assets/fonts/InstrumentSans-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "Instrument Sans"; src: url("../../_shared-assets/fonts/InstrumentSans-Italic.ttf"); font-weight: 400; font-style: italic; }
+  @font-face { font-family: "Instrument Sans"; src: url("../../_shared-assets/fonts/InstrumentSans-Bold.ttf"); font-weight: 700; }
+
+  :root {
+    --ink: #15171C;
+    --muted: #535A66;
+    --rule: #D5D9E0;
+    --cobalt: #1E3FB8;
+    --orange: #B4400C;
+    --serif: "Crimson Pro", Georgia, serif;
+    --sans: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; }
+  body { color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .page {
+    width: 210mm; height: 297mm; position: relative; overflow: hidden;
+    padding: 24mm 26mm 20mm 26mm;
+    display: flex; flex-direction: column;
+  }
+
+  /* Identity block */
+  .kicker { display: flex; justify-content: space-between; font: 400 8.6pt/1.3 var(--sans); color: var(--muted); letter-spacing: .01em; }
+  .kicker b { color: var(--ink); font-weight: 700; }
+  h1 {
+    margin-top: 7mm;
+    font: 700 21pt/1.14 var(--serif); letter-spacing: -.004em; color: var(--ink);
+    text-wrap: balance; max-width: 152mm;
+  }
+  .subtitle { margin-top: 3mm; font: italic 400 13pt/1.3 var(--serif); color: var(--ink); }
+  .status {
+    margin-top: 5mm; padding: 2.1mm 0 2.1mm 3.2mm;
+    border-left: 1.1mm solid var(--orange);
+    font: 700 8.3pt/1.35 var(--sans); color: var(--ink); white-space: nowrap;
+  }
+  .byline { margin-top: 4.5mm; font: 400 9.6pt/1.4 var(--sans); color: var(--ink); }
+  .byline .names { font-weight: 700; }
+  .byline sup { font-size: .68em; line-height: 0; vertical-align: .5em; margin-left: .3mm; }
+  .byline .aff { margin-top: .8mm; font-size: 8.6pt; color: var(--muted); }
+  .byline .aff sup { margin: 0 .6mm 0 0; }
+
+  .divider { margin: 9mm 0 7mm; height: 0; border-top: .3mm solid var(--ink); }
+
+  /* Abstract */
+  h2 { font: 700 10.5pt/1 var(--sans); color: var(--cobalt); letter-spacing: .01em; margin-bottom: 4.5mm; }
+  .abstract p {
+    font: 400 12.2pt/1.47 var(--serif); color: var(--ink);
+    text-align: left; hyphens: manual; -webkit-hyphens: manual;
+  }
+  .abstract p + p { margin-top: 3.4mm; }
+  .abstract strong { font-weight: 700; hyphens: manual; -webkit-hyphens: manual; }
+
+  /* Footer */
+  .foot {
+    margin-top: auto; padding-top: 3mm; border-top: .2mm solid var(--rule);
+    display: flex; justify-content: space-between; gap: 8mm;
+    font: 400 7.8pt/1.4 var(--sans); color: var(--muted); white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <p class="kicker"><span><b>WISPO 2026</b> &ensp;Standalone abstract</span><span><b>Kazakhstan</b> &ensp;Team ID KAZ-WISPO-2026-0001</span></p>
+
+  <h1>FusionMind: AI-Driven Optimization and Intelligent Control of Fusion Propulsion Systems for Deep Space Exploration</h1>
+  <p class="subtitle">A reduced-order, fusion-propulsion-inspired control and optimization study.</p>
+  <p class="status">Research prototype · no fusion or plasma simulation · controller tuners implemented · experiments pending</p>
+  <div class="byline">
+    <p><span class="names">Sanzhar Kuralbay<sup>1</sup>, Turatbek Yelzhan<sup>1</sup>, Mukhametkaliev Akhmad<sup>2</sup></span> &ensp;Team FusionMind</p>
+    <p class="aff"><sup>1</sup>National School of Physics and Mathematics, Almaty, Kazakhstan<br><sup>2</sup>Innoverse, Taldykorgan, Kazakhstan</p>
+  </div>
+
+  <div class="divider" role="presentation"></div>
+
+  <section class="abstract" aria-labelledby="abs">
+    <h2 id="abs">Abstract</h2>
+    <p>Can cross-entropy search find PID settings with lower tracking error than a grid search with the same budget, when both are judged on simulated cases they have not seen? <strong>A fair, checkable way to compare two methods of tuning a controller, shown on a <span style="white-space:nowrap">one-equation</span> model.</strong> The proportional–integral–derivative (PID) controller uses current error, accumulated error and a filtered derivative of the measurement. Grid search scores a fixed set of gain combinations. Cross-entropy search scores sampled gains and refits its sampling distribution to the top-ranked candidates. The benchmark uses a dimensionless feedback model with a limit on the command, delay, disturbance and measurement noise. It simulates no plasma, reactor or physical engine. The planned evaluation gives both searches the same controller structure, gain bounds, objective, budget and ordered tuning cases. It pairs their tuned controllers on identical reserved cases and measures total absolute tracking error while retaining failures.</p>
+    <p>The simulator, PID controller, tuners and evaluation harness are implemented. An offline Python rebuild reproduced the environment fingerprint on the same Mac and macOS build. Across three synthetic run pairs from two test fixtures, ordered input hashes matched and the candidate logs and summaries were byte-identical. A verifier rejected a disposable copy of a saved practice run after one newline was added to its episode file.</p>
+    <p>The benchmark could help teach fair comparisons in control engineering. Full <span style="white-space:nowrap">operating-system</span> restoration and cross-platform repeatability remain undemonstrated. The protocol freeze and held-out experiment are pending. The project reports no comparative tracking outcome or physical propulsion claim.</p>
+  </section>
+
+  <footer class="foot">
+    <span>Abstract body · 250 words</span><span>Supervisor: None</span><span>AI-tool disclosure in the manuscript</span>
+  </footer>
+</main>
+</body>
+</html>
