@@ -332,8 +332,9 @@ def status_table():
 
 
 def checks_html():
+    nw = '<span class="nw">SHA-256</span>'
     cells = "".join(f'<div class="check"><div class="n">{n}<span class="u">{u}</span></div>'
-                    f'<p>{t.replace("SHA-256", '<span class="nw">SHA-256</span>')}</p></div>'
+                    f'<p>{t.replace("SHA-256", nw)}</p></div>'
                     for n, u, t in B.CHECKS)
     return f'<div class="checks">{cells}</div>'
 
