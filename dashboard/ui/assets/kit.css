@@ -20,9 +20,11 @@
 .lcd p, .lcd h1, .lcd h2 { margin: 0; color: inherit; }
 .legend { margin: 0; font: 500 var(--f14)/1.45 var(--sans); color: var(--ink-2); text-transform: lowercase; letter-spacing: 0.02em; }
 .note { margin: 0; font: 400 var(--f14)/1.45 var(--sans); color: var(--ink-2); }
-.mock-tag {
+/* the label on everything made from practice data ("development practice run · illustrative · not evidence"),
+   as written. One line wherever it fits; in a column narrower than the label it wraps inside its frame */
+.tag {
   display: inline-flex; align-items: center; padding: 0 var(--s2); border: 1px solid currentColor; border-radius: 3px;
-  font: 600 var(--f12)/1.6 var(--sans); letter-spacing: 0.04em; white-space: nowrap;   /* as written: only MOCK is in capitals */
+  font: 600 var(--f12)/1.6 var(--sans); letter-spacing: 0.04em;
 }
 
 /* status lamps: lamp plus words, never colour alone */
@@ -68,6 +70,7 @@
 .art .t-dim { opacity: 0.78; }
 .art .t-ext { font-size: var(--f16); opacity: 0.78; }
 .art .t-mono { font: 400 var(--f14) var(--mono); font-stretch: 87.5%; }
+.art .t-bad { font-weight: 600; fill: var(--bad); }
 /* the wide loop is shown smaller than drawn (about 0.75 at 1366x768), so its labels are set larger */
 .art.loop-wide text { font-size: var(--f18); }
 .art.loop-wide .t-strong { font-size: var(--f20); }
@@ -77,11 +80,4 @@
 .nameplate { margin: 0; padding: var(--s3) 0 0; border-top: 1px solid var(--edge); font: 400 var(--f14)/1.45 var(--sans); color: var(--ink-2); }
 .nameplate p { margin: 0; font: inherit; color: inherit; }
 .nameplate .np-title { color: var(--ink); font-weight: 600; }
-.status { display: flex; flex-wrap: wrap; list-style: none; padding: 0; margin: 0; gap: 0 var(--s3); }
-.status li { margin: 0; padding: 0; }
-.status li + li { border-left: 1px solid var(--edge); padding-left: var(--s3); }
-.pending { border-bottom: 1px dashed var(--ink-2); }
-@media (max-width: 599px) {
-  .status { display: block; }
-  .status li + li { border-left: 0; padding-left: 0; }
-}
+.status span { display: inline-block; }

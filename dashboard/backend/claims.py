@@ -1,7 +1,9 @@
-"""Claims banner, gate rows and controller labels (ADR-003/004, TRD §9).
+"""Claims banner, progress rows, labels and outcome sentences (ADR-003/004, TRD §9).
 
 One place for every sentence that makes a claim about the project, so the
-wording can be reviewed and changed in one file.
+wording can be reviewed and changed in one file. Several lines here are also
+on the slides and the handout (the status line, the progress rows, the four
+outcome sentences): change them in all three places or in none.
 """
 
 from __future__ import annotations
@@ -11,54 +13,140 @@ TITLE = (
     "Propulsion Systems for Deep Space Exploration"
 )
 SUBTITLE = "A reduced-order, fusion-propulsion-inspired control and optimization study."
+# The team's main line, word for word (the science owner's canon of 8 December
+# 2026). The Overview opens with it.
+MAIN_LINE = (
+    "A fair, checkable way to compare two methods of tuning a controller, "
+    "shown on a one-equation model."
+)
 
-# Status line (UI_RULES R-07). The third item is a marked placeholder: grid search
-# and CEM are in the code but not evaluated on held-out data. The final wording
-# is the science owner's (GAPS_FOR_SANZHAR.md item 7); change it only here.
-STATUS = (
+# Status line (UI_RULES R-07). Two states, chosen by the results loader alone:
+# the second one is shown when, and only when, one final-test run is loaded and
+# passes every check of backend/results.py.
+STATUS_PENDING = (
     "Research prototype",
     "no fusion or plasma simulation",
-    "tuning methods implemented; not yet evaluated on held-out data",
-    "finals deliverable: Tier 1 only",
+    "controller tuners implemented",
+    "experiments pending",
 )
-STATUS_PENDING_INDEX = 2
-STATUS_PENDING = "[wording pending Sanzhar]"
-STATUS_LINE = " · ".join(STATUS)
+STATUS_EVALUATED = (
+    "Research prototype",
+    "no fusion or plasma simulation",
+    "controller tuners implemented and evaluated on unseen cases",
+)
 
-# Shown with the thrust gauge and wherever the example quantity is named
-# (UI_RULES R-09 as amended in round 4). The wording is the owner's.
+
+def status(evaluated: bool = False) -> tuple[str, ...]:
+    """The items of the status line. ``evaluated``: a verified final result is loaded."""
+    return STATUS_EVALUATED if evaluated else STATUS_PENDING
+
+
+def status_line(evaluated: bool = False) -> str:
+    return " · ".join(status(evaluated))
+
+
+# Shown with the output gauge and wherever the example quantity is named
+# (UI_RULES R-09). The wording is the owner's.
 HONEST_CAPTION = "Simplified model: no plasma or engine is simulated."
-# Always visible on the Mars example (round 4 brief, section 1b).
+# Always visible on the Mars example.
 MISSION_CAPTION = "Illustrative example. The mission is not simulated; only the controller's response is real."
-# The tag on every number that is not verified evidence (UI_RULES R-10), in plain words.
-MOCK_TAG = "MOCK · practice data, not the final result"
-# Every screen opens with its name and one sentence that starts with these words
-# (round 4 brief, section 3). The bench frame prints the same words (assets/bench.html).
+# The label next to every chart or number made from practice data, and the one
+# on the sliders that change the conditions (the science owner's wording; his
+# wording sheet of 8 December 2026 says "dev" as "development practice run").
+PRACTICE_RUN = "development practice run"
+PRACTICE_TAG = f"{PRACTICE_RUN} · illustrative · not evidence"
+WHATIF_TAG = "what-if · illustrative · not evidence"
+
+# Try to cheat: the file check of the science owner's live-demo checklist ("File
+# integrity demonstration review") and his wording sheet for the offline demo,
+# both of 8 December 2026. CHECK_SAY is the checklist's "Say:" sentence, word
+# for word. CHECK_SCOPE is its scope, word for word but for the first words
+# ("Its scope is" stands alone as "Scope:"). The heading and the two status
+# sentences are the wording sheet's, word for word.
+CHECKER = (
+    "This checker compares the file’s SHA-256 fingerprint with a value in a "
+    "trusted manifest."
+)
+CHECK_SAY = f"{CHECKER} The edited copy has a different fingerprint."
+CHECK_SCOPE = (
+    "Scope: the listed files and the chosen manifest. The check cannot establish "
+    "who changed the file, authenticate an untrusted manifest or prevent edits. "
+    "The example is practice data and provides no comparison result."
+)
+CHANGE_DETECTED = "Change detected in a practice file"
+COPY_MATCHES = "Unchanged practice copy: matches the reference."
+COPY_MISMATCH = "Edited practice copy: episode file fingerprint mismatch."
+# Every screen opens with its name and one sentence that starts with these words.
+# The bench frame prints the same words (assets/bench.html).
 LOOKING = "What you're looking at:"
 
-# Project gates on the Overview, in plain words. Hand-maintained: update a row
-# when its gate passes. In the project's own terms the rows are: Core merged,
-# Protocol freeze (G2), Gains freeze (G2b). The final-test row is NOT here; it
-# comes from the results loader.
-GATES = (
-    ("Simulator and scoring code", "done", "on"),
-    ("Test rules fixed in advance", "not yet", "half"),
-    ("Controller settings fixed in advance", "not yet", "half"),
+# Where the study stands, on the Overview: (words, lamp). Hand-maintained. The
+# rules are written and NOT signed: nothing here may say that anybody accepted
+# or signed anything. The row of the final comparison is chosen by the results
+# loader (FINAL_* below).
+PROGRESS = (
+    ("Test bench built", "on"),
+    ("Rules written, not signed", "half"),
+)
+FINAL_NOT_RUN = ("Final comparison not run", "off")
+FINAL_RUN = ("Final comparison run, once, on unseen cases", "on")
+# A final-test folder exists and fails a file check: "not run" would be untrue.
+FINAL_REJECTED = ("Final comparison: the saved record failed a file check", "bad")
+
+# The small panel on the Overview: what the model assumes, what is claimed and
+# what is not, and the two limits of the checks (exact repeats on one computer;
+# safeguards of the unseen cases that rest on procedure). The science owner's
+# scope section in plain words: no codes, no number, true in every state the
+# loader can find (it names no result and no outcome).
+LIMITS_TITLE = "Assumptions and claims"
+LIMITS = (
+    (
+        "Assumed:",
+        "one dimensionless quantity, one equation. No plasma, reactor or engine is simulated.",
+    ),
+    ("Claimed:", "the bench and its checks work as shown."),
+    (
+        "Not claimed:",
+        "which tuning method leaves less error, or how a real engine would behave.",
+    ),
+    (
+        "Limits:",
+        (
+            "exact repeats were checked on one computer only; anyone with the files "
+            "could get round the safeguards on the unseen cases."
+        ),
+    ),
 )
 
-# Controller names in plain words (round 4; DECISIONS D-042). Only these four may
-# be shown before G2b (D-016). pid_fixed is never shown as a baseline (FR-T1-02).
-# In the project's own terms: Legacy FFP (feedforward plus proportional law with
-# one fixed gain), a PID with the visitor's gains, a PID tuned by grid search and
-# a PID tuned by CEM. The two searches ran on the practice runs themselves.
+# Controller names in plain words. A visitor is offered the first two only
+# (backend/mode.py). In the project's own terms: Legacy FFP (feedforward plus
+# proportional law with one fixed gain) and a PID with the visitor's gains.
 # "(unchanged)", not "(fixed)": on a screen called "Break the controller" a
-# controller marked "fixed" reads as "repaired" (critique pass 2).
+# controller marked "fixed" reads as "repaired".
 LEGACY = "Legacy controller (unchanged)"
 YOU = "Your own settings"
-GRID = "Computer search (grid)"
-CEM = "Computer search (CEM)"
-# The analytical PID rule (B1). Named on the Overview and on Results, not on the bench.
+# Developer view only: a PID tuned by grid search and one tuned by cross-entropy
+# search, both on the practice cases themselves. pid_fixed is never shown.
+GRID = "Grid search"
+CEM = "Cross-entropy search"
+# The analytical PID rule (B1). Developer view only.
 CLASSIC = "Classic formula"
+
+# The result of the final comparison, in one sentence. Chosen by
+# ``results.decide`` from the numbers of the verified run; never typed in.
+# The same four sentences are on the slides: keep them word for word.
+OUTCOME_CROSS_ENTROPY = (
+    "Cross-entropy search gave lower tracking error than the equal-budget grid search."
+)
+OUTCOME_GRID = (
+    "The equal-budget grid search gave lower tracking error than cross-entropy search."
+)
+OUTCOME_NO_DIFFERENCE = (
+    "No practical difference in tracking error between the two searches."
+)
+OUTCOME_UNCLEAR = "The test does not settle the question."
+# Under the outcome sentence, always.
+RESULT_SCOPE = "One final test, on unseen cases. Tracking error only."
 
 # Phrases that must not appear in dashboard text (TRD §9.2 / T-UI-04). The
 # registered TITLE is exempt because it is always shown with SUBTITLE and
@@ -72,10 +160,12 @@ FORBIDDEN_PHRASES = (
     "machine learning",
     "neural",
     "final tracking error",
+    "tamper-proof",
+    "pre-registered",
+    "preregistered",
 )
-# Single words banned by UI_RULES R-08 (matched as whole words). "thrust" left
-# this list in round 4: the owner's brief names the example quantity "engine
-# thrust" (gauge and Mars example), always next to HONEST_CAPTION.
+# Single words banned by UI_RULES R-08 (matched as whole words). "thrust" is
+# back on the list: the example quantity is called "output" everywhere.
 FORBIDDEN_WORDS = (
     "rocket",
     "spacecraft",
@@ -84,6 +174,7 @@ FORBIDDEN_WORDS = (
     "realistic",
     "learns",
     "flight-ready",
+    "thrust",
 )
 
 
@@ -106,6 +197,18 @@ def plain_reason(raw: str, check: str | None = None) -> str:
         return "The summary does not match the single runs it was computed from."
     if "runs found" in low:
         return "More than one final-test run was found; exactly one is allowed."
+    if "no primary comparison" in low:
+        return "The summary holds no main comparison of the two searches."
+    if "folder name" in low:
+        return "The folder's name does not match the name recorded with the run."
+    if "not a practice run" in low:
+        return "The record is not marked as a practice run."
+    if "lock fields" in low:
+        return "The record does not fit the kind of run it says it is."
+    if "unsaved code" in low:
+        return "The record was made from code with unsaved changes."
+    if "schema" in low:
+        return "The record is not in the current format."
     if not text:
         return ""
     return f"Failed check: {check}." if check else "The check failed."

@@ -1,4 +1,4 @@
-"""Payload for the "Break the controller" bench (scope, thrust gauge, Mars example, faders).
+"""Payload for the "Break the controller" bench (scope, output gauge, Mars example, faders).
 
 The bench runs in the browser (``dashboard/ui/assets/bench.*`` and ``sim.js``)
 so that the vertical faders need no custom Streamlit component. The browser code is a line-by-line
@@ -9,10 +9,14 @@ port of the core recurrence (``sim.runner.run_episode``, ``controllers.pid``,
 Everything the port needs comes from here, from the real backend:
 
 - the dev step episodes (inputs sampled by the core, split 0 only);
-- the four controllers with their real gains (legacy Kp from the committed
-  config, grid search and CEM from :func:`tuning.run_demo_tuning`);
+- the controllers with their real gains. A visitor gets two (the jury view,
+  :mod:`mode`): the legacy law with its Kp from the committed config, and a
+  PID with the visitor's own gains. The developer view adds the two PIDs that
+  :func:`tuning.run_demo_tuning` tunes on the practice cases; the jury view
+  never runs that tuning and never sends those gains to the page;
 - ``reference``: runs made by :func:`whatif.run_whatif` for a fixed list of
-  fader settings, with the verdict sentence of every pair of controllers. The
+  fader settings, with the sentence of every controller (:func:`verdict.story`)
+  and, in the developer view, of every pair (:func:`verdict.verdict`). The
   browser repeats them on load and shows numbers only if its traces, scores
   and sentences are identical, so the screen never shows an unchecked port.
 
@@ -26,7 +30,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from itertools import permutations
 
-from . import tuning, verdict, whatif
+from . import mode, tuning, verdict, whatif
 from .claims import CEM, GRID, LEGACY, YOU
 from .episodes import ControllerSpec, DevEpisode, family_episodes, legacy_kp, suite
 
@@ -59,7 +63,7 @@ def faders() -> tuple[Fader, ...]:
             1,
             0,
             "steps",
-            "Delay: extra steps before the thrust responds.",
+            "Delay: extra steps before the output responds.",
         ),
         # From "as the controller expects" (x1) upward only, so that "up is harder"
         # holds on this fader too. The what-if accepts factors below 1 as well.
@@ -71,7 +75,7 @@ def faders() -> tuple[Fader, ...]:
             0.05,
             1.0,
             "x",
-            "Model mismatch: the thrust reacts more strongly than the controller expects.",
+            "Model mismatch: the output reacts more strongly than the controller expects.",
         ),
         Fader(
             "disturbance",
@@ -91,7 +95,7 @@ def faders() -> tuple[Fader, ...]:
             0.25,
             1.0,
             "x",
-            "Sensor noise: how shaky the thrust reading is.",
+            "Sensor noise: how shaky the output reading is.",
         ),
         # Upper stop = tightest limit, so "up" is harder on all five.
         Fader(
@@ -125,21 +129,30 @@ def change_for(values: Mapping[str, float], base_u_max: float) -> whatif.WhatIf:
 
 def specs(
     your_gains: tuple[float, float, float] | None = None,
+    *,
+    solo: bool = False,
 ) -> dict[str, ControllerSpec]:
-    """The four controllers that may be shown before G2b (DECISIONS D-016)."""
-    demo = tuning.run_demo_tuning()
-    return {
+    """The controllers of the bench.
+
+    ``solo`` (the jury view): the legacy controller and the visitor's own
+    settings, nothing else; the demo tuning is not run. Otherwise the two
+    search-tuned PIDs of the practice cases follow (DECISIONS D-016).
+    """
+    table = {
         "legacy": ControllerSpec(LEGACY, "legacy"),
         "you": ControllerSpec(YOU, "pid", your_gains or tuning.SETTINGS.start),
-        "grid": ControllerSpec(GRID, "pid", tuning.gains_tuple(demo.grid)),
-        "cem": ControllerSpec(CEM, "pid", tuning.gains_tuple(demo.cem)),
     }
+    if not solo:
+        demo = tuning.run_demo_tuning()
+        table["grid"] = ControllerSpec(GRID, "pid", tuning.gains_tuple(demo.grid))
+        table["cem"] = ControllerSpec(CEM, "pid", tuning.gains_tuple(demo.cem))
+    return table
 
 
-def _controller_rows() -> list[dict]:
+def _controller_rows(solo: bool) -> list[dict]:
     s = tuning.SETTINGS
     rows = []
-    for cid, spec in specs().items():
+    for cid, spec in specs(solo=solo).items():
         row: dict = {"id": cid, "label": spec.label, "kind": spec.kind}
         if spec.kind == "legacy":
             row["kp"] = legacy_kp()
@@ -193,8 +206,13 @@ def score(run: Mapping) -> verdict.RunScore:
     )
 
 
+def story_for(run: Mapping, pushed: bool = False) -> str:
+    """The sentence the bench prints for one controller's run of one case."""
+    return verdict.story(score(run), pushed)
+
+
 def verdict_for(a: Mapping, b: Mapping, pushed: bool = False) -> dict:
-    """The sentences the bench prints for controllers ``a`` and ``b`` of one case."""
+    """The sentences the developer view prints for controllers ``a`` and ``b`` of one case."""
     v = verdict.verdict(score(a), score(b), pushed)
     return {
         "winner": v.winner,
@@ -220,10 +238,16 @@ def run_case(
     ep: DevEpisode,
     values: Mapping[str, float],
     your_gains: tuple[float, float, float] | None = None,
+    *,
+    solo: bool = False,
 ) -> dict:
-    """One reference case: all four controllers on the same what-if inputs."""
+    """One reference case: every controller of the view on the same what-if inputs.
+
+    ``solo`` (the jury view): two controllers, one sentence each, and no
+    sentence that compares them.
+    """
     change = change_for(values, ep.inputs.plant_params.u_max)
-    table = specs(your_gains)
+    table = specs(your_gains, solo=solo)
     inputs, window, runs = whatif.run_whatif(tuple(table.values()), ep, change)
     was_pushed = pushed(inputs, window)
     out: dict = {
@@ -248,10 +272,14 @@ def run_case(
             "sat": int(run.trace.sat.sum()),
             "failure": m.failure,
         }
-    out["verdicts"] = {
-        f"{a}>{b}": verdict_for(out["runs"][a], out["runs"][b], was_pushed)
-        for a, b in permutations(table, 2)
+    out["stories"] = {
+        cid: story_for(run, was_pushed) for cid, run in out["runs"].items()
     }
+    if not solo:
+        out["verdicts"] = {
+            f"{a}>{b}": verdict_for(out["runs"][a], out["runs"][b], was_pushed)
+            for a, b in permutations(table, 2)
+        }
     return out
 
 
@@ -264,9 +292,20 @@ def reference_settings() -> tuple[dict[str, float], ...]:
     return (base, calm, hard, worst)
 
 
-@lru_cache(maxsize=1)
-def payload() -> dict:
-    """Everything the bench needs, JSON-ready. Cached for the process."""
+def payload(solo: bool | None = None, *, pending: bool = True) -> dict:
+    """Everything the bench needs, JSON-ready. Cached for the process, per view.
+
+    ``solo``: one controller at a time and no comparison (the jury view). Left
+    out, the view comes from the one switch in :mod:`mode`.
+    ``pending``: no verified final result is loaded, so the bench says
+    "Experiments pending" next to its display. The caller knows (the loader).
+    """
+    data = _payload(mode.jury() if solo is None else solo)
+    return data if pending else {**data, "pending": False}
+
+
+@lru_cache(maxsize=2)
+def _payload(solo: bool) -> dict:
     s = suite()
     eps = family_episodes(FAMILY)
     reference = []
@@ -274,16 +313,18 @@ def payload() -> dict:
         # Every setting on the first sample; the default setting on the others.
         settings = reference_settings() if index == 0 else reference_settings()[:1]
         for values in settings:
-            reference.append({"episode": index, **run_case(ep, values)})
+            reference.append({"episode": index, **run_case(ep, values, solo=solo)})
     start = whatif.WhatIf()
     return {
         "suite": s.version,
         "split": "dev",
+        "solo": solo,
+        "pending": True,
         "family": FAMILY,
         "epsilon": s.epsilon.value,
         "l_min": s.l_min.value,
         "pulse": {"start": start.pulse_start, "length": start.pulse_length},
-        "controllers": _controller_rows(),
+        "controllers": _controller_rows(solo),
         "episodes": [_episode_row(ep) for ep in eps],
         "faders": [
             {

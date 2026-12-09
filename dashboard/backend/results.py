@@ -8,8 +8,13 @@ States (``ResultsState``):
 - ``NO_RESULTS``: no test run is committed -> nothing numeric is shown;
 - ``INFRA_ONLY``: the G4-I fallback tag exists and no test run is committed ->
   milestones only, no comparisons;
-- ``EVIDENCE``: exactly one test run that passes every check below;
+- ``EVIDENCE``: exactly one test run that passes every check below and holds
+  the primary comparison;
 - ``INVALID``: any check fails -> verifier message, no numbers.
+
+The state is the dashboard's one switch for a result: with ``EVIDENCE`` the
+result screen appears, the status line changes and the Overview's last row
+reads "run"; with anything else none of that happens. No setting does it.
 
 Checks run in this order and stop at the first failure (the rest are "not run"):
 manifest schema (``provenance.validate_manifest``), split is test,
@@ -22,16 +27,22 @@ matches the run, ``payload_sha256`` matches the files
 This is NOT ``verify --ancestry`` (it replays tuning and checks Git tags and the
 macOS verification environment; it is a human-only protected operation).
 The dashboard therefore states which checks it ran. Read-only throughout.
+
+The result itself is one comparison (:func:`primary`): cross-entropy search
+against the equal-budget grid search, tracking error only, read from the
+verified ``summary.json`` and put into one of four sentences by :func:`decide`.
 """
 
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import math
 import subprocess
 from dataclasses import dataclass, field
 from enum import StrEnum
+from functools import lru_cache
 from pathlib import Path
 
 from fusionmind.config import canonical_json
@@ -43,8 +54,20 @@ from .paths import RESULTS_DIR, ROOT, SUITE_VERSION
 # G4-I fallback tag name; final tag names are an open question for Sanzhar
 # (GAPS_FOR_SANZHAR.md item 4).
 INFRA_TAG = "infra-v1"
+# The primary comparison in the summary of a final-test run: block E-P, variant
+# "0", cross-entropy search (C) minus the equal-budget grid search (B2), metric
+# IAE (tracking error). A negative difference favours cross-entropy search.
 PRIMARY_BLOCK = "E-P"
+PRIMARY_VARIANT = "0"
+PRIMARY_CONTRAST = ("C", "B2")
 PRIMARY_METRIC = "iae"
+
+# The decision rule of the final comparison (see :func:`decide`).
+# from the team's rule proposal of 2 December 2026; check against the signed rules before the result is shown
+# MARGIN: a difference in tracking error inside it is no practical difference.
+# FAILURE_CAP: a search may fail in at most this share of the cases.
+MARGIN = 0.5
+FAILURE_CAP = 0.05
 
 
 class ResultsState(StrEnum):
@@ -145,6 +168,39 @@ def _attempt_completed(journal: Path, manifest: dict) -> str:
     return ""
 
 
+JOURNAL = "ATTEMPTS.jsonl"
+RUN_FILES = ("manifest.json", "episodes.csv", "summary.json")
+NO_PRIMARY = "summary holds no primary comparison"
+
+
+def _fingerprint(run: Path) -> str:
+    """SHA-256 over every byte the checks read: the run's three files and the journal."""
+    digest = hashlib.sha256()
+    for path in (*(run / name for name in RUN_FILES), run.parent / JOURNAL):
+        try:
+            data = path.read_bytes()
+        except OSError:
+            data = b""
+            digest.update(b"missing ")
+        digest.update(f"{path.name} {len(data)} ".encode())
+        digest.update(data)
+    return digest.hexdigest()
+
+
+@lru_cache(maxsize=4)
+def _checked(
+    run: Path,
+    fingerprint: str,  # unused in the body: it is the cache key (other bytes, other answer)
+) -> tuple[list[Check], dict | None, dict | None, list]:
+    """The checks of one run, done once per content.
+
+    The page reruns on every click and the summary check resamples the paired
+    cases, so the answer is kept for as long as the files are byte for byte the
+    same. Any change to them is a new fingerprint and a fresh run of the checks.
+    """
+    return _run_checks(run)
+
+
 def _run_checks(run: Path) -> tuple[list[Check], dict | None, dict | None, list]:
     checks: list[Check] = []
     manifest = summary = None
@@ -178,7 +234,7 @@ def _run_checks(run: Path) -> tuple[list[Check], dict | None, dict | None, list]
     if manifest.get("evidence_status") != "test":
         return fail(f"evidence_status is {manifest.get('evidence_status')!r}")
     ok()
-    reason = _attempt_completed(run.parent / "ATTEMPTS.jsonl", manifest)
+    reason = _attempt_completed(run.parent / JOURNAL, manifest)
     if reason:
         return fail(reason)
     ok()
@@ -227,7 +283,7 @@ def load_results(
             message=f"{len(runs)} test runs found; exactly one held-out run is allowed",
         )
     run = runs[0]
-    checks, manifest, summary, rows = _run_checks(run)
+    checks, manifest, summary, rows = _checked(run, _fingerprint(run))
     failed = next((c for c in checks if c.status == "fail"), None)
     if failed is not None:
         return ResultsView(
@@ -235,6 +291,14 @@ def load_results(
             run_dir=run,
             checks=tuple(checks),
             message=failed.detail,
+        )
+    if primary(summary) is None:
+        # a sound record with nothing to show: no result screen, no "evaluated"
+        return ResultsView(
+            ResultsState.INVALID,
+            run_dir=run,
+            checks=tuple(checks),
+            message=NO_PRIMARY,
         )
     return ResultsView(
         ResultsState.EVIDENCE,
@@ -337,3 +401,155 @@ def evidence_panel(
         n=m["n"],
         failure_list=tuple(m["failure_list"]),
     )
+
+
+# --------------------------------------------------------------------------
+# The result: the primary comparison and its one sentence
+
+
+class Outcome(StrEnum):
+    CROSS_ENTROPY = "cross-entropy search lower"
+    GRID = "grid search lower"
+    NO_DIFFERENCE = "no practical difference"
+    UNCLEAR = "unclear"
+
+
+def _finite(value: object) -> bool:
+    """A real number. Not None (missing), not a string such as "-unbounded" or "+inf"."""
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+    )
+
+
+def decide(
+    n: int,
+    low: object,
+    high: object,
+    ce_only_failed: int,
+    grid_only_failed: int,
+    both_failed: int,
+    *,
+    margin: float = MARGIN,
+    cap: float = FAILURE_CAP,
+) -> tuple[Outcome, str]:
+    """The outcome of the final comparison, and one plain line when it is "unclear".
+
+    ``low`` and ``high`` are the ends of the 95% interval of the median paired
+    difference in tracking error, cross-entropy minus grid. Tested in this
+    order (c: cases where only cross-entropy search failed, b: only the grid
+    search, j: both; the cap is a share of the n cases):
+
+    1. c + j or b + j above the cap -> unclear (the line names the search);
+    2. an end of the interval missing or unbounded -> unclear;
+    3. high < -margin and c <= b -> cross-entropy search gave lower error;
+    4. low > +margin and b <= c -> the grid search gave lower error;
+    5. low > -margin and high < +margin -> no practical difference;
+    6. anything else -> unclear.
+    """
+    c, b, j = ce_only_failed, grid_only_failed, both_failed
+    share = f"{cap:.0%}"
+    allowed = (
+        cap * n
+    )  # exactly at the cap is allowed, whatever the rounding of the product
+    over = [
+        name
+        for name, failed in (
+            ("Cross-entropy search", c + j),
+            ("The grid search", b + j),
+        )
+        if failed > allowed and not math.isclose(failed, allowed)
+    ]
+    if len(over) == 2:
+        return (
+            Outcome.UNCLEAR,
+            f"Both searches failed in more than {share} of the cases.",
+        )
+    if over:
+        return (
+            Outcome.UNCLEAR,
+            f"{over[0]} failed in more than {share} of the cases.",
+        )
+    if not (_finite(low) and _finite(high)):
+        return Outcome.UNCLEAR, "The 95% interval of the difference has no finite end."
+    if high < -margin and c <= b:
+        return Outcome.CROSS_ENTROPY, ""
+    if low > margin and b <= c:
+        return Outcome.GRID, ""
+    if low > -margin and high < margin:
+        return Outcome.NO_DIFFERENCE, ""
+    if high < -margin or low > margin:
+        return (
+            Outcome.UNCLEAR,
+            "The interval lies on one side, but the failed runs point the other way.",
+        )
+    return (
+        Outcome.UNCLEAR,
+        f"The 95% interval of the difference lies partly inside ±{margin:g} and partly outside.",
+    )
+
+
+@dataclass(frozen=True)
+class Primary:
+    """The primary comparison of a final-test run, as its summary holds it.
+
+    Nothing here is computed by the dashboard except ``outcome`` and ``reason``
+    (:func:`decide`). ``median_delta`` and the interval ends are numbers,
+    ``None`` (missing) or the core's strings ("-inf", "+unbounded"): a failed
+    run counts as an infinitely worse case, it is not left out. Cases where the
+    metric does not apply are not in ``n``; ``omitted_na`` counts them.
+    """
+
+    n: int
+    median_delta: object
+    low: object
+    high: object
+    ce_only_failed: int
+    grid_only_failed: int
+    both_failed: int
+    omitted_na: int
+    outcome: Outcome
+    reason: str
+
+
+def primary(summary: dict | None) -> Primary | None:
+    """The primary comparison from a summary, or None when it is not there.
+
+    It is the summary's own paired comparison. A paired difference is never
+    derived here from the two searches' pooled medians.
+    """
+    if not isinstance(summary, dict):
+        return None
+    found = [
+        comp
+        for comp in summary.get("comparisons") or ()
+        if isinstance(comp, dict)
+        and comp.get("block") == PRIMARY_BLOCK
+        and comp.get("variant") == PRIMARY_VARIANT
+        and comp.get("contrast") == list(PRIMARY_CONTRAST)
+    ]
+    if len(found) != 1:
+        return None
+    try:
+        m = found[0]["metrics"][PRIMARY_METRIC]
+        failures = m["failures"]
+        counts = (
+            m["n"],
+            failures["left_only_failed"],
+            failures["right_only_failed"],
+            failures["both_failed"],
+            m["omitted_na"],
+        )
+        interval = m["ci95"]
+        median = m["median_delta"]
+    except (KeyError, TypeError):
+        return None
+    if not all(isinstance(v, int) and not isinstance(v, bool) for v in counts):
+        return None
+    n, c, b, j, omitted = counts
+    low, high = (
+        interval if isinstance(interval, list) and len(interval) == 2 else (None, None)
+    )
+    outcome, reason = decide(n, low, high, c, b, j)
+    return Primary(n, median, low, high, c, b, j, omitted, outcome, reason)

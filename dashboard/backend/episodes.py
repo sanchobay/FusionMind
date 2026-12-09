@@ -67,11 +67,11 @@ class DevEpisode:
 
     @property
     def plain(self) -> str:
-        """The name shown on screen, e.g. ``practice run 1``.
+        """The name shown on screen, e.g. ``practice case 1``.
 
-        A number, not a letter: on the bench A and B are the two controllers.
+        A number, not a letter: in the developer view A and B are the two controllers.
         """
-        return f"practice run {self.sample_index + 1}"
+        return f"practice case {self.sample_index + 1}"
 
     @property
     def key(self) -> tuple[str, int]:

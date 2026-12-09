@@ -44,13 +44,13 @@ html, body, .stApp { background: var(--bench); }
 }
 .stApp .st-key-fm-topbar .stButton button[kind="primary"]::before { background: var(--ink); border-color: var(--ink); }
 /* the run key: the one orange part */
-.stApp :is(.st-key-cta-break, .st-key-tamper-go) .stButton button,
-.stApp :is(.st-key-cta-break, .st-key-tamper-go) .stButton button:focus {
+.stApp :is(.st-key-cta-break, .st-key-cheat-check) .stButton button,
+.stApp :is(.st-key-cta-break, .st-key-cheat-check) .stButton button:focus {
   min-height: 56px; padding: 0 var(--s5); background: var(--run); color: var(--on-run); border-color: var(--run-edge); border-radius: 8px;
   font: 600 var(--f18)/1.2 var(--sans);
 }
-.stApp :is(.st-key-cta-break, .st-key-tamper-go) .stButton button:hover { background: var(--run); color: var(--on-run); border-color: var(--ink); }
-.stApp :is(.st-key-cta-break, .st-key-tamper-go) .stButton button:active { background: var(--run); color: var(--on-run); transform: translateY(1px); }
+.stApp :is(.st-key-cta-break, .st-key-cheat-check) .stButton button:hover { background: var(--run); color: var(--on-run); border-color: var(--ink); }
+.stApp :is(.st-key-cta-break, .st-key-cheat-check) .stButton button:active { background: var(--run); color: var(--on-run); transform: translateY(1px); }
 .stApp .stButton button:disabled, .stApp .stButton button:disabled:hover { background: var(--key-down); color: var(--ink-2); border-color: var(--edge); cursor: default; transform: none; }
 
 /* top bar: name, screen keys, theme keys */

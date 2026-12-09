@@ -180,5 +180,5 @@ def test_no_vehicle_drawing_is_left():
         text = _read(p).lower()
         for word in ("vehicle", "flight", "nozzle", "exhaust", "lander", "launch"):
             assert word not in text, (p.name, word)
-    # the one craft left is the small mark in the Mars example
+    # the one craft left is the small mark in the Mars example (developer view only)
     assert "data-mission" in _read(DASH / "ui" / "assets" / "bench.html")

@@ -1,10 +1,19 @@
-"""The plain verdict of one bench run: who did better, and by how much.
+"""What the bench says about one run, in plain words.
 
 Everything here is computed from the core's own metrics of that run
 (``fusionmind.metrics.measure``): total error (IAE), overshoot, settling time
 and the failure flag. Nothing is typed in and no new metric is defined.
 
-Rules (ROUND4 brief, section 3):
+Two kinds of sentence:
+
+- :func:`story` is what a visitor reads (the jury view, ``backend/mode.py``):
+  one sentence about ONE controller in ONE run. Did the output reach the new
+  target and stay there, after how many steps, and how far did it swing past
+  it. It compares nothing and names no other controller.
+- :func:`verdict` and :func:`wasted` compare two controllers of one run. They
+  are printed in the developer view only.
+
+Rules of the comparison (ROUND4 brief, section 3):
 
 - Total error is the study's primary score, so it decides who "did better".
   It covers the whole run, the disturbance included.
@@ -25,10 +34,10 @@ Ratios are written "N× as large as" and "N× as far": "N× lower" has no agreed
 arithmetic meaning.
 
 The bench runs in the browser, so ``assets/sim.js`` holds a line-by-line copy
-of :func:`verdict` and :func:`wasted`. The copy is checked on every load
-against the sentences made here for the reference runs (``bench.payload``).
-All arithmetic below is on integers or on a single division, so the two
-languages give the same characters.
+of :func:`story`, :func:`verdict` and :func:`wasted`. The copy is checked on
+every load against the sentences made here for the reference runs
+(``bench.payload``). All arithmetic below is on integers or on a single
+division, so the two languages give the same characters.
 """
 
 from __future__ import annotations
@@ -135,7 +144,7 @@ def verdict(a: RunScore, b: RunScore, pushed: bool = False) -> Verdict:
     """
     if a.failed and b.failed:
         return Verdict(
-            "none", "Both failed", "A and B lost control; their thrust ran away."
+            "none", "Both failed", "A and B lost control; their output ran away."
         )
     if a.failed or b.failed:
         win = "b" if a.failed else "a"
@@ -143,7 +152,7 @@ def verdict(a: RunScore, b: RunScore, pushed: bool = False) -> Verdict:
         return Verdict(
             win,
             f"{won} did better",
-            f"{lost} lost control (its thrust ran away); {won} completed the run.",
+            f"{lost} lost control (its output ran away); {won} completed the run.",
         )
 
     error_side, error_ratio = compare(a.total_error, b.total_error)
@@ -195,9 +204,9 @@ def verdict(a: RunScore, b: RunScore, pushed: bool = False) -> Verdict:
 
 
 def wasted(a: RunScore, b: RunScore) -> str:
-    """The relative line of the Mars example. No absolute figure, ever.
+    """The relative line of the Mars example (developer view). No absolute figure, ever.
 
-    "Thrust wasted on corrections" is TAKEN AS proportional to the run's total
+    "Output wasted on corrections" is TAKEN AS proportional to the run's total
     error (an assumption of the illustration, printed under the view), so the
     ratio is the ratio of the two total errors on the bench.
     """
@@ -205,6 +214,52 @@ def wasted(a: RunScore, b: RunScore) -> str:
         return "No comparison: a run failed."
     side, ratio = compare(a.total_error, b.total_error)
     if side == "same":
-        return "A and B wasted about the same thrust on corrections."
+        return "A and B wasted about the same output on corrections."
     less, more = side.upper(), _other(side).upper()
-    return f"{more} wasted {times(ratio)}× as much thrust on corrections as {less}."
+    return f"{more} wasted {times(ratio)}× as much output on corrections as {less}."
+
+
+def story(run: RunScore, pushed: bool = False) -> str:
+    """One sentence about one controller in one run. No comparison.
+
+    Read from the core's metrics of the measured stretch: from the step where
+    the target changes until a disturbance arrives or the run ends (ADR-008).
+
+    - ``settled``: the output was inside the core's band around the new target
+      (2% of the change) at the end of that stretch; ``settle_steps`` is the
+      number of steps after which it stayed inside.
+    - ``overshoot``: how far the output went past the new target, in percent
+      of the change. Under :data:`SWING_FLOOR` it is far inside the band, so a
+      run that did not settle with so small a swing ended SHORT of the target.
+
+    ``pushed``: a disturbance ended the measured stretch, so the sentence is
+    about the run before it and says so.
+    """
+    if run.failed:
+        return "The controller lost control: its output ran away."
+    if run.overshoot is None or run.settled is None or run.settle_steps is None:
+        return "The controller completed the run."
+    swung = run.overshoot >= SWING_FLOOR
+    if run.settled:
+        steps = "1 step" if run.settle_steps == 1 else f"{run.settle_steps} steps"
+        said = f"the output took {steps} to reach the new target and stay there"
+        if swung:
+            said += f", after swinging past it by {times(run.overshoot)}% of the change"
+        elif run.overshoot < NO_SWING_BELOW:
+            said += ", without swinging past it"
+        else:
+            said += ", barely swinging past it"
+    elif swung:
+        said = (
+            f"the output swung past the new target by {times(run.overshoot)}% of the change "
+            "and did not settle on it"
+        )
+    elif pushed:
+        said = "the output did not settle on the new target: it was still short of it"
+    else:
+        said = (
+            "the output did not settle on the new target: it ended the run short of it"
+        )
+    return (
+        "Before the disturbance, " + said if pushed else said[0].upper() + said[1:]
+    ) + "."

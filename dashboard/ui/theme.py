@@ -8,6 +8,7 @@ from the same tokens, so both sides always agree.
 from __future__ import annotations
 
 import json
+import re
 from functools import cache, lru_cache
 from pathlib import Path
 
@@ -52,8 +53,35 @@ def _json_script(data: object) -> str:
     )
 
 
+# assets/bench.html holds two views. What a visitor gets ("solo": one controller,
+# no comparison) stands between <!--solo--> marks, the developer view between
+# <!--pair--> marks. The other view's markup is cut out, not hidden. So are the
+# words between <!--pending--> marks once a verified final result is loaded.
+_CUT = {
+    True: re.compile(r"<!--pair-->.*?<!--/pair-->", re.DOTALL),
+    False: re.compile(r"<!--solo-->.*?<!--/solo-->", re.DOTALL),
+}
+_PENDING = re.compile(r"<!--pending-->.*?<!--/pending-->", re.DOTALL)
+_MARK = re.compile(r"<!--/?(?:solo|pair|pending)-->")
+
+
+def bench_markup(solo: bool, pending: bool = True) -> str:
+    """The bench's markup for one view; nothing of the other view is left in it.
+
+    ``pending``: no verified final result is loaded, so the bench says that the
+    experiments are pending. With a result the sentence is not in the markup.
+    """
+    markup = _CUT[solo].sub("", asset("bench.html"))
+    if not pending:
+        markup = _PENDING.sub("", markup)
+    return _MARK.sub("", markup)
+
+
 def bench_document(theme: str, payload: dict) -> str:
-    """The bench as one HTML document for ``st.iframe`` (no request but the fonts)."""
+    """The bench as one HTML document for ``st.iframe`` (no request but the fonts).
+
+    The view (one controller, or the developer's two) is the payload's.
+    """
     css = "\n".join(
         (
             tokens.font_css(),
@@ -68,7 +96,7 @@ def bench_document(theme: str, payload: dict) -> str:
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         "<title>FusionMind bench</title>"
         f"<style>{css}</style></head><body>"
-        f"{asset('bench.html')}"
+        f"{bench_markup(payload['solo'], payload['pending'])}"
         f'<script type="application/json" id="fm-data">{_json_script(payload)}</script>'
         f"<script>{asset('sim.js')}</script><script>{asset('bench.js')}</script>"
         "</body></html>"

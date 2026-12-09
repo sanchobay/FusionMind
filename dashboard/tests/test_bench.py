@@ -1,4 +1,9 @@
-"""The bench payload: dev only, reference runs from the real simulator, sane faders."""
+"""The bench payload: dev only, reference runs from the real simulator, sane faders.
+
+The payload has two forms (backend/mode.py): what a visitor gets ("solo": one
+controller at a time, two on offer) and the developer's (two channels, four
+controllers). ``bench.payload()`` gives the one of the current view.
+"""
 
 from __future__ import annotations
 
@@ -6,24 +11,48 @@ import json
 import math
 
 import numpy as np
+import pytest
 
 from dashboard.backend import bench, whatif
 from dashboard.backend import episodes as E
 
+OFFERED = {True: ["legacy", "you"], False: ["legacy", "you", "grid", "cem"]}
 
-def test_payload_is_dev_only_and_serialisable():
-    data = bench.payload()
+
+@pytest.mark.parametrize("solo", [True, False])
+def test_payload_is_dev_only_and_serialisable(solo):
+    data = bench.payload(solo=solo)
+    assert data["solo"] is solo
     assert data["split"] == "dev" and data["family"] == "step"
     assert [e["letter"] for e in data["episodes"]] == ["A", "B", "C", "D"]
     # numbered on screen: on the bench the letters A and B are the two controllers
     assert [e["label"] for e in data["episodes"]] == [
-        f"practice run {n}" for n in (1, 2, 3, 4)
+        f"practice case {n}" for n in (1, 2, 3, 4)
     ]
     assert len({e["key"]["split_id"] for e in data["episodes"]}) == 1  # one split: dev
     text = json.dumps(data, allow_nan=False)  # raises on NaN or infinity
     assert len(text) < 200_000
-    assert [c["id"] for c in data["controllers"]] == ["legacy", "you", "grid", "cem"]
+    assert [c["id"] for c in data["controllers"]] == OFFERED[solo]
     assert all("pid_fixed" not in json.dumps(c) for c in data["controllers"])
+
+
+def test_the_payload_of_the_default_view_is_the_visitors():
+    assert bench.payload() == bench.payload(solo=True)
+    assert bench.payload()["pending"] is True
+    done = bench.payload(pending=False)
+    assert (
+        done["pending"] is False and done["reference"] is bench.payload()["reference"]
+    )
+
+
+def test_the_visitors_payload_never_ran_the_two_searches():
+    """Not hidden in the browser: the searches' settings and runs are not computed for it."""
+    assert list(bench.specs(solo=True)) == ["legacy", "you"]
+    assert list(bench.specs()) == ["legacy", "you", "grid", "cem"]
+    data = bench.payload(solo=True)
+    for case in data["reference"]:
+        assert set(case["runs"]) == {"legacy", "you"}
+        assert "verdicts" not in case and set(case["stories"]) == {"legacy", "you"}
 
 
 def test_faders_stay_inside_the_whatif_ranges():
@@ -65,10 +94,11 @@ def test_default_setting_is_the_plain_episode_plus_one_push():
     assert change.pulse_level == bench.defaults()["disturbance"] > 0
 
 
-def test_reference_runs_are_what_the_backend_computes():
+@pytest.mark.parametrize("solo", [True, False])
+def test_reference_runs_are_what_the_backend_computes(solo):
     """The numbers the browser must reproduce are run_whatif's, bit for bit."""
-    data = bench.payload()
-    specs = bench.specs()
+    data = bench.payload(solo=solo)
+    specs = bench.specs(solo=solo)
     assert len(data["reference"]) == 7
     for case in data["reference"]:
         ep = E.family_episodes("step")[case["episode"]]
@@ -84,8 +114,11 @@ def test_reference_runs_are_what_the_backend_computes():
 
 
 def test_hard_settings_break_the_untuned_gains_more_than_the_tuned():
-    """The demo has a point: under the default push, hand-set gains score worse than CEM."""
-    data = bench.payload()
+    """The demo has a point: under the default push, hand-set gains score worse than CEM.
+
+    Developer view: a visitor's bench does not hold the search-tuned controllers.
+    """
+    data = bench.payload(solo=False)
     base = data["reference"][0]["runs"]
     assert base["you"]["iae"] > base["cem"]["iae"]
 
