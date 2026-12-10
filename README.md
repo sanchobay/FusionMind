@@ -2,12 +2,29 @@
 
 **Registered title:** FusionMind: AI-Driven Optimization and Intelligent Control of Fusion Propulsion Systems for Deep Space Exploration
 **Scope:** *A reduced-order, fusion-propulsion-inspired control and optimization study.*
-**Competition:** WISPO Bali Finals, December 2026 (exact date to be confirmed)
-**Status line:** Research prototype · no fusion or plasma simulation · controller-tuning code implemented · optimization-based tuning comparison: planned, not yet evaluated
+**Competition:** WISPO 2026 Finals, Bali · poster session 11 December 2026
+**Status line:** Research prototype · no fusion or plasma simulation · controller tuners implemented · experiments pending
 
 > The registered title names the research direction. It does **not** mean that an AI controller or a fusion-propulsion simulation has been implemented or validated (ADR-003, ADR-004).
 
-## Project status on 8 December 2026
+## In one minute
+
+FusionMind is a fair, checkable way to compare two methods of tuning the same PID controller on a dimensionless one-equation test bench. Both methods get exactly the same budget: an equal-budget grid search (B2) and a cross-entropy search (candidate C). They are scored by integrated absolute error (IAE) in paired comparisons on cases neither method saw during tuning, and a pre-registered rule with four possible outcomes decides what may be claimed. The rules are frozen before the protected run (gate G2, with an environment fingerprint), and every saved run carries a SHA-256 manifest, so any changed byte is detected.
+
+**No comparative result is presented.** The final protected run has not been published yet; comparative experiments are pending G2.
+
+| Open | Where |
+|---|---|
+| Jury dashboard (offline) | `python dashboard/run.py` → see [Run the dashboard](#run-the-dashboard) |
+| Poster (A0) | [`wispo-materials/v4/poster/FusionMind-WISPO2026-poster-A0.pdf`](wispo-materials/v4/poster/FusionMind-WISPO2026-poster-A0.pdf) · team jury set: [`wispo-materials/sanzhar/jury-set/01-Poster-A0/FusionMind-A0-Poster.pdf`](wispo-materials/sanzhar/jury-set/01-Poster-A0/FusionMind-A0-Poster.pdf) |
+| Manuscript (paper) | [`wispo-materials/sanzhar/jury-set/02-Manuscript/FusionMind-Manuscript.pdf`](wispo-materials/sanzhar/jury-set/02-Manuscript/FusionMind-Manuscript.pdf) |
+| Abstract | [`wispo-materials/sanzhar/jury-set/03-Abstract/FusionMind-Abstract-250-words.pdf`](wispo-materials/sanzhar/jury-set/03-Abstract/FusionMind-Abstract-250-words.pdf) |
+| QR site | https://fusionmind-wispo.vercel.app |
+| Practice-data (dev) analysis — preliminary, not evidence | [`docs/dev-analysis/`](docs/dev-analysis/) |
+| Plug in your own tuning method | [`src/fusionmind_openbench`](src/fusionmind_openbench) |
+| Exploratory Bayesian tuner — exploratory · dev · not evidence | [`src/fusionmind_exploratory`](src/fusionmind_exploratory) |
+
+## Project status
 
 | Item | Status |
 |---|---|
@@ -16,12 +33,13 @@
 | WISPO delivery | Sanzhar reports that he and Yelzhan jointly selected G4-I, the infrastructure-only delivery path, in person on December 8. Formal G4-I sign-off is pending. |
 | Optimization-based controller tuning comparison | Planned under ADR-004 and ADR-006. Candidate C and equal-budget grid search (B2) are implemented. Nominal PID (B1) is a reference. |
 | Machine-learning / neural-network controller | **Not implemented, not planned for the MVP** |
-| Experimental results | **None yet.** Comparative experiments are pending G2. G2b is also pending. Held-out evaluation follows the protocol and gains locks and the attempt recording and disclosure requirements in [TRD §7.6](docs/TRD.md#76-canonical-experimental-workflow-normative-the-single-source-for-adr-007-and-implementation_plan). |
-| Current app (`app.py`) | V0.1 legacy demo of a dimensionless first-order system with a feedforward and proportional controller. |
+| Experimental results | **The final protected run has not been published.** Comparative experiments are pending G2. G2b is also pending. The repository holds practice (dev) data only. Held-out evaluation follows the protocol and gains locks and the attempt recording and disclosure requirements in [TRD §7.6](docs/TRD.md#76-canonical-experimental-workflow-normative-the-single-source-for-adr-007-and-implementation_plan). |
+| Dashboard (`dashboard/`) | M6 dashboard with a jury view (the default): Overview, Break the controller, Try to cheat. |
+| Legacy app (`app.py`) | V0.1 legacy demo of a dimensionless first-order system with a feedforward and proportional controller. Kept for reference; it is **not** the dashboard. |
 | Tier 2 | Optional reduced-order power-to-thrust model with a parametric, uncertain power source. Subject to G3, which defaults to no-go. |
 | Scope C | Deferred 0-D plasma burn modelling. |
 
-The Kazakhstan WISPO roster has three participants, including an exhibition-materials contributor. Scientific sign-off stays with the two teammates under IMPLEMENTATION_PLAN §1.2. Repository access follows ADR-012.
+**G0 PASS (2026-11-24).** Sanzhar approved directly in writing. Yelzhan approved verbally by phone, as reported by Sanzhar. The call date is unspecified. See `docs/IMPLEMENTATION_PLAN.md` §1.2 for the approval policy and `docs/RESEARCH_LOG.md` for the approval record.
 
 ## Scientific disclaimer
 - This project does **not** simulate fusion plasma, a fusion reactor or a fusion engine. Nothing here has been validated against any real device.
@@ -31,10 +49,7 @@ The Kazakhstan WISPO roster has three participants, including an exhibition-mate
 - The current demo's numbers are illustrative. No performance, efficiency or energy claims should be made from it.
 - References listed in `docs/RESEARCH_LOG.md` are **unverified candidates** until marked "Verified".
 
-## Start (V0.1 legacy demo)
-**G0 PASS (2026-11-24).** Sanzhar approved directly in writing. Yelzhan approved verbally by phone, as reported by Sanzhar. The call date is unspecified. See `docs/IMPLEMENTATION_PLAN.md` §1.2 for the approval policy and `docs/RESEARCH_LOG.md` for the approval record.
-
-### Install from the lock
+## Install
 
 From the repository root, create and activate a fresh Python 3.11 virtual environment.
 
@@ -58,17 +73,28 @@ python -m pip install -e . --no-deps
 python -m pip check
 ```
 
-### Launch after installation
-
-The installed demo runs offline with Streamlit telemetry disabled.
+## Run the dashboard
 
 ```bash
-python -m streamlit run app.py
+python dashboard/run.py
 ```
 
-Run the four legacy tests (T-LEG-01..04) with `python -m pytest -v`. Check the source with `python -m ruff check .` and `python -m ruff format --check .`.
+This starts the dashboard offline with telemetry off and opens the jury view: Overview, Break the controller, Try to cheat. Do **not** use `streamlit run app.py` for the jury: that is the V0.1 legacy demo. The developer view is for work on the code only (`FM_DASHBOARD_MODE=developer`); see `dashboard/README.md`.
 
-### Install on an offline machine
+The legacy demo, if you need it: `python -m streamlit run app.py`.
+
+## Reproduce the checks
+
+```bash
+python -m ruff check .
+python -m ruff format --check .
+python -m pytest            # tests/ (the CI suite)
+python -m pytest dashboard/tests
+```
+
+The protected evaluation runs (tune and test splits) are human-only operations under TRD §7.6; they are not part of these checks.
+
+## Install on an offline machine
 
 For a fresh offline install, bring Python 3.11 with pip, the repository, and a wheelhouse. On a connected machine with matching Python, OS, and architecture, download the runtime and development wheels plus the editable build backend. The setuptools pin must match `pyproject.toml`.
 
@@ -105,3 +131,22 @@ python -m pip check
 - Every use of "AI", "intelligent" or "optimization" must point to implemented code, a test and a results run, or be explicitly marked "planned". Result statements say "optimization-based tuning", never "AI".
 - Never present illustrative plots, tuning-split results or single-seed curves as experimental evidence.
 - Report null and negative results.
+
+## Team and contributions
+
+Sanzhar Kuralbay, Turatbek Yelzhan (National School of Physics and Mathematics, Almaty) and Mukhametkaliev Akhmad (Innoverse, Taldykorgan) · Team ID KAZ-WISPO-2026-0001 · Supervisor: none.
+
+- **Sanzhar Kuralbay:** science (scientific decisions; owner of the repository).
+- **Turatbek Yelzhan:** product, dashboard, design.
+- **Mukhametkaliev Akhmad:** see the manuscript (contributions section).
+
+Scientific sign-off stays with the two teammates under IMPLEMENTATION_PLAN §1.2. Repository access follows ADR-012.
+
+## Use of AI tools
+
+Turatbek Yelzhan worked on the dashboard and materials with the help of Claude Code (Anthropic). Decisions, checking and responsibility for the result rest with the team.
+Sanzhar Kuralbay: [to confirm with Sanzhar]. Mukhametkaliev Akhmad: [to confirm with Sanzhar].
+
+## License
+
+MIT, see [`LICENSE`](LICENSE). **The license is proposed; Sanzhar (the repository owner) confirms it.**
