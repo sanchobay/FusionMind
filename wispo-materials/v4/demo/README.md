@@ -1,5 +1,21 @@
 # Запасные ролики дашборда (v4)
 
+## Ролики лабы для QR-сайта (10 декабря)
+
+Записаны 10 декабря с лабы ветки `wispo/integration` (`ec8cb20`): `python dashboard/run_lab.py --headless`, светлая тема, 1920×1080, без звука, H.264 (crf 23, 30 кадров/с, `+faststart`). Записывается только страница в headless Chromium; указатель нарисован скриптом. Запросы не к `localhost:8502` блокируются: заблокировано 0. Скрипт: `v4\_tools\record_lab.js` (Node Playwright). Данные лабы выдуманные (плашка «demonstration · made-up data · not evidence»); в шаге 3 — практический прогон (плашка «exploratory · dev split · not evidence»).
+
+### Lab-steps-1-3.mp4
+
+43,4 с, 1,3 МБ. Шаг 1 «Rig it»: ползунок попыток Method A (50 → 96), «score on the cases it was tuned on», «keep only the luckiest run» — каждый раз CAUGHT и нарушенное правило. «see the fair re-run» → шаг 2: «No practical difference». «next: the certificate» → шаг 3: «random search (the bench's example)» → «Every file matches the certificate» → «change one byte» → CHECK FAILED, «Change detected in openbench-diagnostics.csv.» → «undo the change» → снова совпадает.
+
+### Lab-check-your-own.mp4
+
+29,8 с, 0,9 МБ. Шаг 4 «Check your own», примеры из `dashboard/examples/`: «a fair comparison» (`fair.csv`) → FAIR, «No practical difference»; «more tries for one» (`extra-budget.csv`) → CAUGHT, «Method A used 1000 tries, Method B 100 (rows 3–242, 243–482)»; «scored on tuning data» (`scored-on-tuning-data.csv`) → CAUGHT, «Method A is scored only on cases it was tuned on (rows 3–42)»; раскрыто «More detail: what the judge found»; снова FAIR.
+
+На сайте они заменили `offline-demo.mp4` и `try-to-cheat.mp4` (`build_site.py`: `STEPS_FILM`, `CHECK_FILM`). Ролики ниже не удалены: на них ссылаются слайды, памятка и речь.
+
+## Ролики 9 декабря
+
 Записаны 9 декабря с вида для жюри ветки `feature/jury-mode` (рабочая копия `C:\Projects\FusionMind-wt\feature\jury-mode`, без `FM_DASHBOARD_MODE`), после переделки «Try to cheat» по чек-листу Санжара (D-070). 1920×1080, светлая тема, без звука. Записывается только страница в браузере без окна (headless Chromium), не рабочий стол; указатель нарисован скриптом, чтобы были видны нажатия. Запросы не к localhost заблокированы и посчитаны. Инструменты: `v4\_tools\build\dashboard\film\record.ps1` и `record_cheat.py` (обёртка над `v4\_tools\record_jury.py`, сам он не менялся).
 
 ## Fallback-try-to-cheat.mp4

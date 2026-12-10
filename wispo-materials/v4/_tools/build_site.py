@@ -1,8 +1,8 @@
 """Build the one-page QR site of kit v4 (dark style of poster concept A) into a folder ready for Vercel.
 
-Usage: python build_site.py --site <folder> [--handout <pdf>] [--cheat-film <mp4>]
+Usage: python build_site.py --site <folder> [--handout <pdf>] [--steps-film <mp4>] [--check-film <mp4>]
 
-Files: index.html, fonts (with their OFL licences), media (two silent films and their first frames),
+Files: index.html, fonts (with their OFL licences), media (two silent films of the lab and their first frames),
 the handout PDF. Nothing is fetched from the network by the page. The folder's .vercel link is kept.
 Result box: RESULT = None shows "not run yet". After the results commit, fill RESULT from summary.json
 (wispo/results/RESULT-PAGE.md); the outcome is recomputed with the project's decision rule before the page is written.
@@ -24,15 +24,19 @@ from pathlib import Path
 import team as tm
 
 V4 = Path(__file__).resolve().parents[1]
-# canon b: Sanzhar's package of 8 December, version b (read-only); fonts and the offline film come from it
+# canon b: Sanzhar's package of 8 December, version b (read-only); the fonts come from it. The same font files
+# are in the repository (wispo-materials/sanzhar/editorial-sources/_shared-assets/fonts), used when the package is absent.
 PKG = Path(r"C:\Projects\FusionMind-presentation\sanzhar-2026-12-08b\big\FusionMind-Final-Team-Review")
-FONT_DIR = PKG / "_shared-assets" / "fonts"
+REPO_FONT_DIR = V4.parent / "sanzhar" / "editorial-sources" / "_shared-assets" / "fonts"
+FONT_DIR = PKG / "_shared-assets" / "fonts" if (PKG / "_shared-assets" / "fonts").is_dir() else REPO_FONT_DIR
 FONTS = (
     "BigShoulders-Bold.ttf", "BigShoulders-Regular.ttf", "Outfit-Regular.ttf", "Outfit-Bold.ttf",
     "GeistMono-Regular.ttf", "BigShoulders-OFL.txt", "Outfit-OFL.txt", "GeistMono-OFL.txt",
 )
-OFFLINE_FILM = PKG / "Offline-fallbacks" / "Recorded-fallback.mp4"  # same bytes as the 8 December baseline (Verification-report.md line 16)
-CHEAT_FILM = V4 / "demo" / "Fallback-try-to-cheat.mp4"
+# the lab (dashboard/lab_app.py, light theme), recorded on 10 December: steps 1-3, and step 4 with the examples
+# in dashboard/examples (v4/demo/README.md)
+STEPS_FILM = V4 / "demo" / "Lab-steps-1-3.mp4"
+CHECK_FILM = V4 / "demo" / "Lab-check-your-own.mp4"
 HANDOUT = V4 / "handout" / "Handout-A4.pdf"
 HANDOUT_NAME = "FusionMind-WISPO-handout-A4.pdf"
 
@@ -276,7 +280,7 @@ footer p { margin: 0 0 4px; }
 """
 
 
-def build_html(team: tm.Team, cheat_seconds: int | None, offline_seconds: int | None,
+def build_html(team: tm.Team, steps_seconds: int | None, check_seconds: int | None,
                result: dict | None = None) -> str:
     pend = ' class="pend"'
     shown = STATUS if result is None else (*STATUS[:-1], "final comparison reported")
@@ -291,28 +295,31 @@ def build_html(team: tm.Team, cheat_seconds: int | None, offline_seconds: int | 
     actions = (
         '<nav class="actions" aria-label="Main links">'
         f'<a class="btn" href="{esc(LAB_URL)}" rel="noopener"><span class="k">Open the lab</span>'
-        '<span class="d">Try to rig a comparison and watch the judge catch it</span>'
+        '<span class="d">Try to rig a comparison and watch the judge catch it, or check your own CSV</span>'
         '<span class="go" aria-hidden="true">→</span></a>'
         f"{code}"
         '<a class="btn" href="#video"><span class="k">Demo video</span>'
-        '<span class="d">The offline demo and the file check, on this page</span>'
+        '<span class="d">The lab, steps 1 to 4, recorded on this page</span>'
         '<span class="go" aria-hidden="true">↓</span></a>'
         f'<a class="btn" href="{HANDOUT_NAME}"><span class="k">Materials</span>'
         '<span class="d">Handout, one A4 page (PDF)</span><span class="go" aria-hidden="true">→</span></a>'
         "</nav>"
     )
-    off = f" · {offline_seconds} seconds" if offline_seconds else ""
-    cheat = f" · {cheat_seconds} seconds" if cheat_seconds else ""
+    steps = f" · {steps_seconds} seconds" if steps_seconds else ""
+    check = f" · {check_seconds} seconds" if check_seconds else ""
     films = (
         '<section id="video"><h2>Demo video</h2><div class="films">'
-        '<figure><video controls muted playsinline preload="metadata" poster="media/offline-demo.jpg">'
-        '<source src="media/offline-demo.mp4" type="video/mp4"></video>'
-        f"<figcaption><b>Offline demo{off}</b>The research question, a practice run with a temporary "
-        "disturbance, the file check and the exact repeats. Practice data only; no comparison result.</figcaption></figure>"
-        '<figure><video controls muted playsinline preload="metadata" poster="media/try-to-cheat.jpg">'
-        '<source src="media/try-to-cheat.mp4" type="video/mp4"></video>'
-        f"<figcaption><b>Try to cheat{cheat}</b>An unchanged demo copy of a practice run matches its reference. "
-        "After one newline is added, the file check rejects it: the fingerprint does not match.</figcaption></figure>"
+        '<figure><video controls muted playsinline preload="metadata" poster="media/lab-steps.jpg">'
+        '<source src="media/lab-steps.mp4" type="video/mp4"></video>'
+        f"<figcaption><b>The lab, steps 1\u20133{steps}</b>Three ways to rig a comparison: more tries for one method, "
+        "scoring on the cases it was tuned on, keeping only the luckiest run. The judge catches each one, and the fair "
+        "re-run shows no practical difference. Then one changed byte fails the certificate check. "
+        "Made-up data; not evidence.</figcaption></figure>"
+        '<figure><video controls muted playsinline preload="metadata" poster="media/lab-check.jpg">'
+        '<source src="media/lab-check.mp4" type="video/mp4"></video>'
+        f"<figcaption><b>Step 4: check your own{check}</b>The judge reads a file of per-case errors. The fair example "
+        "is FAIR; the examples with more tries for one method and with scoring on tuning data are CAUGHT, with the "
+        "broken rule and the rows. Made-up data; not evidence.</figcaption></figure>"
         "</div></section>"
     )
     told = STANDS if result is None else (
@@ -365,10 +372,12 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--site", required=True)
     parser.add_argument("--handout", default=str(HANDOUT))
-    parser.add_argument("--cheat-film", default=str(CHEAT_FILM))
+    parser.add_argument("--steps-film", default=str(STEPS_FILM))
+    parser.add_argument("--check-film", default=str(CHECK_FILM))
     args = parser.parse_args(argv)
-    site, handout, cheat_film = Path(args.site), Path(args.handout), Path(args.cheat_film)
-    for need in (handout, cheat_film, OFFLINE_FILM, *(FONT_DIR / f for f in FONTS)):
+    site, handout = Path(args.site), Path(args.handout)
+    steps_film, check_film = Path(args.steps_film), Path(args.check_film)
+    for need in (handout, steps_film, check_film, *(FONT_DIR / f for f in FONTS)):
         if not need.exists():
             print(f"STOPPED: missing {need}")
             return 1
@@ -384,11 +393,11 @@ def main(argv: list[str]) -> int:
     for name in FONTS:
         shutil.copyfile(FONT_DIR / name, site / "fonts" / name)
     shutil.copyfile(handout, site / HANDOUT_NAME)
-    copy_film(OFFLINE_FILM, site / "media" / "offline-demo.mp4", site / "media" / "offline-demo.jpg")
-    copy_film(cheat_film, site / "media" / "try-to-cheat.mp4", site / "media" / "try-to-cheat.jpg")
+    copy_film(steps_film, site / "media" / "lab-steps.mp4", site / "media" / "lab-steps.jpg")
+    copy_film(check_film, site / "media" / "lab-check.mp4", site / "media" / "lab-check.jpg")
 
     team = tm.load()
-    page = build_html(team, film_seconds(cheat_film), film_seconds(OFFLINE_FILM), RESULT)
+    page = build_html(team, film_seconds(steps_film), film_seconds(check_film), RESULT)
     (site / "index.html").write_text(page, encoding="utf-8", newline="\n")
     # never upload the CLI's link folder, token files or git files
     (site / ".vercelignore").write_text(".env*\n.vercel\n.gitignore\n.vercelignore\n", encoding="utf-8", newline="\n")
