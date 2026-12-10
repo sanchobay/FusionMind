@@ -5,7 +5,8 @@ Usage: python build_site.py --site <folder> [--handout <pdf>] [--cheat-film <mp4
 Files: index.html, fonts (with their OFL licences), media (two silent films and their first frames),
 the handout PDF. Nothing is fetched from the network by the page. The folder's .vercel link is kept.
 The page carries no result: the comparison is not run before WISPO.
-Code button: the repository opens on 10 December; until CODE_OPEN is True the button is not a link.
+Code button: until CODE_OPEN is True (the repository is public) the button is not a link.
+Lab button: the lab on Streamlit Cloud (LAB_URL).
 """
 
 from __future__ import annotations
@@ -36,6 +37,7 @@ HANDOUT_NAME = "FusionMind-WISPO-handout-A4.pdf"
 
 CODE_OPEN = False  # set True once https://github.com/sanchobay/FusionMind is public, then rebuild and redeploy
 CODE_URL = "https://github.com/sanchobay/FusionMind"
+LAB_URL = "https://fusionmind-lab.streamlit.app"
 STATUS = ("Research prototype", "no fusion or plasma simulation", "controller tuners implemented", "experiments pending")
 STANDS = (
     "Built: the simulator, the PID controller, both searches and the paired test harness. "
@@ -140,7 +142,8 @@ footer { margin-top: 44px; padding-top: 12px; border-top: 1px solid var(--line);
 footer p { margin: 0 0 4px; }
 @media (min-width: 760px) {
   .wrap { padding: 28px 40px 48px; }
-  .actions, .team ul { grid-template-columns: repeat(3, 1fr); }
+  .team ul { grid-template-columns: repeat(3, 1fr); }
+  .actions { grid-template-columns: repeat(2, 1fr); }
   .films { grid-template-columns: 1fr 1fr; }
 }
 """
@@ -155,9 +158,12 @@ def build_html(team: tm.Team, cheat_seconds: int | None, offline_seconds: int | 
                 f'<span class="d">{esc(code_text)}</span><span class="go" aria-hidden="true">→</span></a>')
     else:
         code = (f'<div class="btn off" aria-disabled="true"><span class="k">Code</span>'
-                f'<span class="d">{esc(code_text)}</span><span class="badge">opens Dec 10</span></div>')
+                f'<span class="d">{esc(code_text)}</span><span class="badge">private for now</span></div>')
     actions = (
         '<nav class="actions" aria-label="Main links">'
+        f'<a class="btn" href="{esc(LAB_URL)}" rel="noopener"><span class="k">Open the lab</span>'
+        '<span class="d">Try to rig a comparison and watch the judge catch it</span>'
+        '<span class="go" aria-hidden="true">→</span></a>'
         f"{code}"
         '<a class="btn" href="#video"><span class="k">Demo video</span>'
         '<span class="d">The offline demo and the file check, on this page</span>'
@@ -165,7 +171,6 @@ def build_html(team: tm.Team, cheat_seconds: int | None, offline_seconds: int | 
         f'<a class="btn" href="{HANDOUT_NAME}"><span class="k">Materials</span>'
         '<span class="d">Handout, one A4 page (PDF)</span><span class="go" aria-hidden="true">→</span></a>'
         "</nav>"
-        '<p class="soon">Paper and abstract: coming soon.</p>'
     )
     off = f" · {offline_seconds} seconds" if offline_seconds else ""
     cheat = f" · {cheat_seconds} seconds" if cheat_seconds else ""
@@ -256,7 +261,7 @@ def main(argv: list[str]) -> int:
     links = re.findall(r'(?:href|src|poster)="([^"#][^"]*)"', page)
     missing = [x for x in links if not x.startswith("https://") and not (site / x).exists()]
     size = sum(p.stat().st_size for p in site.rglob("*") if p.is_file() and ".vercel" not in p.parts)
-    print(f"site: {site} · {size / 1e6:.1f} MB · code button: {'link' if CODE_OPEN else 'opens Dec 10, not a link'}")
+    print(f"site: {site} · {size / 1e6:.1f} MB · code button: {'link' if CODE_OPEN else 'private for now, not a link'}")
     print("banned words on the page:", ", ".join(problems) or "none")
     print("missing files:", ", ".join(missing) or "none")
     return 1 if problems or missing else 0
