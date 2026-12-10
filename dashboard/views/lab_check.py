@@ -20,7 +20,8 @@ from fusionmind_judge import check as judge
 DEMO_KEY = "lab_check_demo"  # the lab_check.CheckDemo of this visit
 LAST_KEY = "lab_check_last"  # the lab_check.Checked shown now
 UPLOAD_KEY = "lab-check-file"
-TEXT_KEY = "lab_check_text"  # (file name, text) of the last upload, for the drawing on the sheet
+TEXT_KEY = "lab_check_text"  # text of the last upload, for the drawing on the sheet
+RUN_KEY = "lab_check_run"  # counts the checks of this visit: the sheet's opening sequence replays on each
 
 
 def _demo() -> lab_check.CheckDemo:
@@ -31,8 +32,13 @@ def _demo() -> lab_check.CheckDemo:
     return demo
 
 
+def _new_run() -> None:
+    st.session_state[RUN_KEY] = st.session_state.get(RUN_KEY, 0) + 1
+
+
 def _pick(key: str) -> None:
     st.session_state[LAST_KEY] = _demo().example(key)
+    _new_run()
 
 
 def _uploaded() -> None:
@@ -41,6 +47,7 @@ def _uploaded() -> None:
         data = file.getvalue()
         st.session_state[LAST_KEY] = _demo().upload(file.name, data)
         st.session_state[TEXT_KEY] = data.decode("utf-8", errors="replace")
+        _new_run()
 
 
 def _current() -> lab_check.Checked:
@@ -114,7 +121,7 @@ def _sheet(c: lab_check.Checked) -> str:
     )
     stamp = f'<p class="sh-stamp is-{kind}" role="status">{escape(word)}</p>'
     return (
-        f'<article class="sh-sheet is-{kind}">'
+        f'<article class="sh-sheet is-{kind} is-run-{st.session_state.get(RUN_KEY, 0) % 2}">'
         '<div class="sh-guilloche" aria-hidden="true"></div>'
         '<div class="sh-head"><p class="sh-kicker">FusionMind judge</p>'
         '<h2 class="sh-title">Certificate of comparison</h2>'

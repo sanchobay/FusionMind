@@ -117,3 +117,8 @@
 }
 /* the slider's value sits above the thumb: room for it under the label */
 .stApp [data-testid="stSlider"] [role="group"] { margin-top: var(--s4); }
+/* the stamp lands again when the verdict turns (Streamlit keeps the element, so the keyframes differ) */
+@media (prefers-reduced-motion: no-preference) {
+  .stApp .stMainBlockContainer .lab-verdict.is-bad .lab-verdict-word { animation-name: lab-stamp-bad; }
+}
+@keyframes lab-stamp-bad { from { opacity: 0; transform: rotate(-9deg) scale(1.6); } to { opacity: 1; transform: rotate(-3deg) scale(1); } }

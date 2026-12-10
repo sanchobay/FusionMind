@@ -131,3 +131,11 @@
 .stApp .st-key-lab-upload-row [data-testid="stFileChip"] { background: var(--paper); color: var(--ink); border: 1px solid var(--edge); border-radius: 4px; }
 .stApp .st-key-lab-upload-row [data-testid="stFileChip"] :is(div, small, span) { color: inherit; }
 .stApp .st-key-lab-upload-row [data-testid="stFileChip"] svg { color: var(--ink-2); }
+/* Streamlit keeps the sheet's elements when the next file is checked, so a running animation would not
+   start again: every other check uses a second copy of the keyframes, and the sequence replays. */
+@media (prefers-reduced-motion: no-preference) {
+  .stApp .stMainBlockContainer .sh-sheet.is-run-1 .lamps li { animation-name: sh-ink-2; }
+  .stApp .stMainBlockContainer .sh-sheet.is-run-1 .sh-stamp { animation-name: sh-land-2; }
+}
+@keyframes sh-ink-2 { from { opacity: 0.12; } to { opacity: 1; } }
+@keyframes sh-land-2 { from { opacity: 0; transform: rotate(-16deg) scale(2); } to { opacity: 0.92; transform: rotate(-9deg) scale(1); } }
