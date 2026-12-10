@@ -3,8 +3,10 @@
 ## Claude Code specifics
 - Reviewer sessions: `claude --permission-mode plan`. Implementer sessions: normal or auto mode (auto mode
   may be used for approved implementation tasks); the project permissions in `.claude/settings.json` apply.
-- `git add`, `git commit` and `git push` are denied in the project permissions. Humans stage, commit and push
-  manually (GitHub Desktop or their own terminal). Offer a proposed commit message instead.
+- Raw `git add`, `git commit` and `git push` remain denied. On `g2/adoption` and `g2/configs` only,
+  approved implementer work may be staged, committed and pushed using the branch-checked helper in
+  AGENTS.md rule 9 without an additional per-command confirmation. On other branches, humans perform
+  these operations manually; offer a proposed commit message instead.
 - Use plan mode before any class S change.
 - Skills in `.claude/skills/` are copies of `.agents/skills/`: edit `.agents/skills/` first, copy, then run
   `diff -r .agents/skills .claude/skills`.
