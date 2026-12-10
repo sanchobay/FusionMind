@@ -1,0 +1,49 @@
+# DRAFT for G2 (prepared 2026-12-10, not approved). Values: docs/ADR-007.md Part B proposal.
+# Replace this header with the final one in the G2 commit.
+[bootstrap]
+dev_resamples = 99
+dev_seed = 912
+test_resamples = 9999   # draft: ADR-007 Part B, interval row
+test_seed = 20261203    # draft
+
+[[blocks]]
+id = "dev"
+split = "dev"
+families = ["step", "pulse"]
+controllers = ["legacy_ffp", "pid_fixed"]
+
+[[blocks]]
+id = "T-tune"
+split = "tune"
+families = ["step"]
+controllers = ["B2", "C", "C_nom", "B1"]
+
+[[blocks]]
+id = "E-P"
+split = "test"
+families = ["step"]
+controllers = ["C", "B2", "B1", "legacy_ffp"]
+contrast = ["C", "B2"]
+
+[[blocks]]
+id = "E-S"
+split = "test"
+families = ["step"]
+controllers = ["C", "B2", "B1"]
+contrast = ["C", "B2"]
+# draft: six ordered one-at-a-time variants (ADR-007 Part B, E-S row)
+variants = [{alpha = 0.15}, {alpha = 0.25}, {K = 0.8}, {K = 1.2}, {d = 0}, {d = 3}]
+
+[[blocks]]
+id = "E-A"
+split = "test"
+families = ["step"]
+controllers = ["C", "C_nom"]
+contrast = ["C", "C_nom"]
+
+[[blocks]]
+id = "E-X"
+split = "test"
+families = ["pulse"]
+controllers = ["C", "B2", "B1", "legacy_ffp"]
+contrast = ["C", "B2"]

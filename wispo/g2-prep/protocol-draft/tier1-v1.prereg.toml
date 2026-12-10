@@ -1,0 +1,31 @@
+# DRAFT, NOT A LOCK. Prepared 2026-12-10 by Claude Code in wispo/g2-prep/protocol-draft/.
+# It shows the fields TRD §7.6 step 1 and src/fusionmind/protocol.py (_verify_prereg) check.
+# Do NOT copy this file into protocol/. Generate the real lock on the recorded Mac with:
+#   python wispo/g2-prep/tools/make_prereg_lock.py [--also src/fusionmind_devanalysis/decision.py]
+# That script fills code_commit, the environment pin and every hash from the committed G2 configs.
+# Every value marked "draft" changes when the configs' final headers are written (P9).
+
+suite_version = "tier1-v1"   # configs/suites/tier1-v1.toml [suite].version
+suite_seed = 103             # draft: ADR-007 Part B proposal (suite seed for the new test stream)
+test_split_id = 2            # draft: Part B; ADR-011 split ids dev 0, tune 1, test 2
+
+# Full 40-hex SHA of the merged G2 config commit on main. It must be an ancestor of tag tier1-v1-prereg,
+# with no change to src/fusionmind, pyproject.toml or requirements-lock.txt after it.
+code_commit = "<FILLED BY make_prereg_lock.py: git rev-parse HEAD on clean main>"
+
+# canonical_sha256(verification_environment()), printed by
+#   python -m fusionmind.cli verify --environment
+# draft: value recorded for the MacBook in the repository; it must be re-measured on that Mac after the
+# TRD §7.3 offline rebuild. This Linux container gives 9b3ea637…5753a and is NOT the canonical host.
+verification_environment_sha256 = "148c36c848406382d24bf31ee0e45e4ec3ead3ad16ec345c62eb80520c222f6c"
+
+[files]
+# SHA-256 of the committed bytes. All four are G2-immutable items (TRD §7.5): suite, plant/profile
+# parameters, controllers incl. [tuning], experiment blocks incl. bootstrap and E-S variants.
+"configs/suites/tier1-v1.toml" = "ee268da165b85ce55cc6a78c5bb2225ab593600802df2045f348311a0622f5f5"        # draft
+"configs/parameters/tier1.toml" = "6c139bac7bf512dab27e317a3c0aa0fa6a1315aa62a6474c32270a0965287e9c"       # unchanged file on main
+"configs/controllers/tier1.toml" = "e8e8b19ba347ae800a4816e1712b749eae1e681bcc5293436fa10c4966349239"      # draft
+"configs/experiments/tier1-v1.toml" = "23e64052b987fd6f6dccdfd3c8b2e6196005bf42e1962eaf2ecb2aad9ecfcdfc"   # draft
+# Optional, only if the team decides P2 = A (pin the outcome rule). Every [files] entry is hash-checked
+# by verify --frozen and by the tune/test guards:
+# "src/fusionmind_devanalysis/decision.py" = "5ffc4a0ea894ec3aa29461aef8dfee3a03d5914caa329a04a2ffec75a63f4b21"  # main a5df440
