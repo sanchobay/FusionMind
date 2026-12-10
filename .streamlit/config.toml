@@ -1,2 +1,7 @@
 [browser]
 gatherUsageStats = false
+
+[server]
+# Serve dashboard/static (the fonts under /app/static/fonts/) also when the app is
+# started with "streamlit run dashboard/lab_app.py", as Streamlit Cloud does, without run.py.
+enableStaticServing = true
