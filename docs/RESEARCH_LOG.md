@@ -686,6 +686,54 @@ Entries are append-only. Corrections are added as new entries that reference the
 - **Gate status** — G2, G2b and G4-E pending.
 - **Experiment configuration, hashes, seeds and run ID for this entry** — Inapplicable.
 
+## 2026-12-10 (Asia/Almaty) — Pre-registration of tier1-v1 (G2 protocol freeze)
+
+- **Type** — Pre-registration (TRD §7.6 step 1).
+- **Research question (U-07 / ADR-007 Part B, transcribed from `docs/ADR-007.md`, frozen without changes per P1)** — Full-horizon IAE on true pre-update output, primary E-P contrast C−B2. Lower median of all paired differences. B1 and legacy_ffp are references; mean IAE is the shared tuning objective. Hypothesis: C improves tracking by a practically important amount while meeting the failure conditions of the exact outcome rule.
+- **Decision rule** — ADR-007 Part B rules 1–6, applied by `decide()` in `src/fusionmind_devanalysis/decision.py` (P2; the file is pinned in the lock). The rule applies only to E-P with n = 400 (P4). Rule 5 is reported as "practical equivalence in tracking", always with c, b and j (P3). E-S, E-A and E-X and all secondary metrics are descriptive.
+- **Sources (register IDs, verified only)**
+  - C-05: B1 baseline (verified in `docs/citations.toml`).
+  - C-18: cross-entropy method for C (verified).
+  - C-20: scoped paired and group-wise bootstrap (C-20.1–C-20.3 verified; adopted in ADR-008 §5(d) by the merged adoption PR #16).
+  - Not cited as support: C-09 (unverified, optional background); C-04 (unverified).
+- **Assumptions (ADR-005 tags)**
+  - [S] Tuning budget M = 1000 objective evaluations each for B2, C and C_nom; grid 10×10×10; CEM population 50, elites 5, σ0 = 0.25, σmin = 0.02; tuning seed 20261201; B2 deterministic; B1 uses no candidate evaluations.
+  - [S] Tuning batch n_T = 32: step family (scenario_index 0), tune samples 0–31, the same ordered inputs for B2 and C; tune split id 1.
+  - [S] Gain bounds Kp [0.05, 2.5], Ki [0.0, 0.6], Kd [0.0, 2.0]; nominal plant α = 0.20, K = 1.0, d = 2, shared by B1 and C_nom.
+  - [S] 400 test cases per family (step primary, pulse supplementary); suite seed 103; test split id 2; equilibrium initialization, ε = 0.000001, L_min = 12.
+  - [S] E-S variants, one override each: α 0.15, α 0.25, K 0.8, K 1.2, d 0, d 3.
+  - [S] Bootstrap B = 9999, seed 20261203, 95 % percentile interval as specified in ADR-007 Part B.
+  - [S] Practical margin δ = 0.5 IAE; inclusive failure-rate cap 5 % (20 of 400) per primary controller, an a priori project choice (P5). Rationale per P7; the reason for d = 2 rather than d = 1 is not recorded.
+  - Plant and profile parameters and the legacy reference gain are carried forward unchanged in `configs/parameters/tier1.toml`, with the evidence tag per parameter recorded in that file.
+- **Experiment configuration**
+  - `configs/suites/tier1-v1.toml` sha256 `0f422aa033cc5164a72320db328d73d19ae96306ddf2bf059637b4fa7a7acc2a`
+  - `configs/parameters/tier1.toml` sha256 `4a24f48eee0364541ca08d82d5dc7f073bae5f90efa74b248f54699505650a65`
+  - `configs/controllers/tier1.toml` sha256 `75fe7d16674a3e694268882dfb8ed28b02323ee78ef82ec3490166529dc905fd`
+  - `configs/experiments/tier1-v1.toml` sha256 `fef74ef4876cfd5dddeac18e579bb6e60ca27caccda2496dd632a8c63bb37a77`
+  - `src/fusionmind_devanalysis/decision.py` sha256 `5ffc4a0ea894ec3aa29461aef8dfee3a03d5914caa329a04a2ffec75a63f4b21`
+  - `code_commit` `11b3df9f058f0a3efcd1d45031ee5d2417024dfc`
+  - `verification_environment_sha256` `148c36c848406382d24bf31ee0e45e4ec3ead3ad16ec345c62eb80520c222f6c`
+  - Lock `protocol/tier1-v1.prereg.toml` sha256 `02440ec14f6201dd85a40038bc6589f428b2024c599a2ef6934e0dfff4d47aca`, written by `wispo/g2-prep/tools/make_prereg_lock.py --also src/fusionmind_devanalysis/decision.py`.
+  - Tag `tier1-v1-prereg`: set by a human on the merge commit after this PR is merged.
+  - Seeds: suite 103, tuning 20261201, bootstrap 20261203. Split ids: tune 1, test 2.
+  - `run_id`: inapplicable (no run at step 1).
+- **Operator statement (Sanzhar Kuralbay, operator, written, 2026-12-10, transcribed verbatim)** — «Я, Санжар, оператор tier1-v1, никогда не генерировал, не читал и не видел ни одного tune- и test-эпизода tier1-v1; split 2 не используется в другой версии протокола. 10.12.2026.» Check run by the operator on main before the lock: `git tag -l '*-prereg'` printed nothing and `ls protocol` reported "No such file or directory".
+- **Environment evidence (TRD §7.3 as adopted in PR #16)**
+  - Preserved on the recorded Mac (macOS 26.6.2, build 25G83) in `~/fusionmind-g2-keep/`: CPython 3.11 archive, 39 wheels, `requirements-lock.txt`, source revision and a SHA-256 list of 44 files.
+  - An offline rebuild from those artifacts gave the fresh-process fingerprint `148c36c8…2f6c`, equal to the lock value. The tuning and fingerprint tests passed in both environments (88 each), and the full suite passed (545).
+  - Synthetic-fixture comparison: tuning runs in disposable fixture repositories with synthetic tune inputs (no tier1-v1 tune or test inputs) for tuning seeds 37, 41 and 53, in the original and the rebuilt environment. `candidates.csv` and `summary.json` were byte-identical in all three pairs, and the manifest input hashes and tuning batch matched. Evidence and hashes: `~/fusionmind-g2-keep/synthetic-comparison/`.
+- **Observation** — Inapplicable (pre-registration; no tune or test data exist).
+- **Interpretation** — Inapplicable.
+- **Limitations (to be stated in materials)**
+  - One tuning batch of 32 step cases (P6). Dev showed batch-to-batch changes of about the size of the margin, so the result is conditional on that batch.
+  - Power with 400 pairs and the exact coverage of the interval for this design are not established. An inconclusive outcome is a reportable result.
+  - The canonical environment is one recorded MacBook and its macOS build. Cross-platform numerical equality is not claimed.
+  - The safeguards are procedural (TRD §7.6): they prevent accidental early access, not deliberate access.
+- **G2 sign-off (IMPLEMENTATION_PLAN §1.2; the teammates fill in this record themselves)**
+  - Sanzhar Kuralbay — form: ______ ; items: ______ ; date: ______
+  - Yelzhan — form: ______ ; items: ______ ; date: ______
+- **Status** — G2 ______ ; G2b pending; G4-E pending. No tune or test data accessed.
+
 ## Template for future entries
 - Date:
 - Type: decision / pre-registration / run / deviation / correction
