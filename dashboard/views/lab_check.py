@@ -1,8 +1,9 @@
-"""Step 4 of the lab: check your own comparison (look 2: verdict and rules side by side).
+"""Step 4 of the lab: check your own comparison, answered as a certificate.
 
-Pick one of three made-up example files or upload a CSV. The judge's answer is on the
-left; the three rules and the certificate of the checked file are on the right. The
-file format and the judge's full findings sit behind "More detail".
+Pick one of three made-up example files or upload a CSV (the rail on the left). The judge's
+answer is a sheet: the three rules, the reason, the error per case of the file, the seal,
+and the verdict stamped on it. The file format and the judge's full findings sit behind
+"More detail".
 """
 
 from __future__ import annotations
@@ -13,11 +14,13 @@ import streamlit as st
 
 from dashboard.backend import lab, lab_check
 from dashboard.ui import kit, page
+from dashboard.views import lab_sheet
 from fusionmind_judge import check as judge
 
 DEMO_KEY = "lab_check_demo"  # the lab_check.CheckDemo of this visit
 LAST_KEY = "lab_check_last"  # the lab_check.Checked shown now
 UPLOAD_KEY = "lab-check-file"
+TEXT_KEY = "lab_check_text"  # (file name, text) of the last upload, for the drawing on the sheet
 
 
 def _demo() -> lab_check.CheckDemo:
@@ -35,7 +38,9 @@ def _pick(key: str) -> None:
 def _uploaded() -> None:
     file = st.session_state.get(UPLOAD_KEY)
     if file is not None:
-        st.session_state[LAST_KEY] = _demo().upload(file.name, file.getvalue())
+        data = file.getvalue()
+        st.session_state[LAST_KEY] = _demo().upload(file.name, data)
+        st.session_state[TEXT_KEY] = data.decode("utf-8", errors="replace")
 
 
 def _current() -> lab_check.Checked:
@@ -52,59 +57,72 @@ def _num(value) -> str:
     return f"<span data-num>{value:+.3f}</span>"
 
 
-def _answer(c: lab_check.Checked) -> str:
-    """The left panel: what the judge says about the file.
+def _text(c: lab_check.Checked) -> str:
+    """The checked file's text: an example from disk, an upload from this visit."""
+    if c.source in lab_check.EXAMPLE_FILES:
+        return lab_check.example_path(c.source).read_text(encoding="utf-8")
+    return st.session_state.get(TEXT_KEY, "")
 
-    A caught file gets a red screen (``is-caught``); the theme picks pale or muted red.
+
+def _exhibit(c: lab_check.Checked, stamp: str) -> str:
+    """The error per case of the file; for a fair file, where the difference lies.
+
+    The verdict's stamp lands on the drawing; without a drawing it stands on the sheet.
     """
-    screen = "lcd lab-lcd"
-    if c.result is None:
-        body = (
-            '<div class="lab-verdict is-bad is-big" role="status">'
-            f'<p class="lab-verdict-word">{kit.lamp("bad")}<span>Cannot check</span></p>'
-            f'<p class="lab-verdict-why">{escape(c.error)}</p></div>'
-        )
-    elif c.result.fair:
-        o = c.result.outcome
-        body = (
-            '<div class="lab-verdict is-fair is-big" role="status">'
-            f'<p class="lab-verdict-word">{kit.lamp("on")}<span>Fair</span></p></div>'
-            f'<p class="lab-check-answer">{escape(o.words)}</p>'
-            f'<p class="lab-dim">{escape(lab_check.fair_terms(c.result))}</p>'
-        )
-    else:
-        whys = "".join(
-            f'<li class="lab-check-where">{escape(line)}</li>'
-            for line in lab_check.where_lines(c.result)
-        )
-        body = (
-            '<div class="lab-verdict is-bad is-big" role="status">'
-            f'<p class="lab-verdict-word">{kit.lamp("bad")}<span>Caught</span></p></div>'
-            f'<ul class="lab-check-list">{whys}</ul>'
-        )
-        screen += f" is-caught on-{page.current_theme()}"
-    return (
-        f'<div class="bezel fill"><div class="{screen}">'
-        '<h2 class="lab-panel-title">The judge says</h2>'
-        f'<p class="lab-check-file"><span class="tag">{escape(c.label)}</span> '
-        f"{escape(c.name)}</p>{body}</div></div>"
+    data = lab_sheet.strips(_text(c), c.result)
+    if not data:
+        return stamp
+    o = c.result.outcome
+    diff = lab_sheet.diff_svg(o, *c.result.methods) if c.result.fair and o else ""
+    note = (
+        "Error per case, lower is better. Red dots are cases the method was tuned on."
+        if any(bad for pts in data.values() for _, bad in pts)
+        else "Error per case, lower is better. A tick marks the middle case."
     )
+    return f'<figure class="sh-exhibit">{lab_sheet.strip_svg(data)}{diff}<figcaption>{note}</figcaption>{stamp}</figure>'
 
 
-def _rules(c: lab_check.Checked) -> str:
+def _sheet(c: lab_check.Checked) -> str:
+    """The judge's answer as a certificate: rules, reason, drawing, seal and the stamp."""
     if c.result is None:
+        word, kind = "Cannot check", "bad"
         rows = [("off", r.name, "not checked") for r in judge.RULES]
-    else:
+        why = escape(c.error)
+    elif c.result.fair:
+        word, kind = "Fair", "fair"
         rows = lab_check.rule_rows(c.result)
-    seal = (
-        kit.stamp("sealed", "Certificate", kit.short_hash(c.seal))
-        if c.seal
-        else kit.stamp("open", "No certificate", "----")
+        terms = lab_check.fair_terms(c.result)
+        why = escape(c.result.outcome.words) + (
+            f'<span class="sh-terms">{escape(terms)}</span>' if terms else ""
+        )
+    else:
+        word, kind = "Caught", "bad"
+        rows = lab_check.rule_rows(c.result)
+        why = "<br>".join(escape(line) for line in lab_check.where_lines(c.result))
+    methods = (
+        f'<span class="sh-methods">{escape(c.result.methods[0])} against {escape(c.result.methods[1])}</span>'
+        if c.result
+        else ""
     )
+    foot = (
+        '<div class="sh-foot">'
+        f"{lab_sheet.print_svg(c.seal)}"
+        f'<dl class="sh-facts"><div><dt>Seal</dt><dd class="sh-hash">{c.seal[:32]}<br>{c.seal[32:]}</dd></div></dl>'
+        f"{lab_sheet.seal_svg(c.seal, word)}</div>"
+        if c.seal
+        else ""
+    )
+    stamp = f'<p class="sh-stamp is-{kind}" role="status">{escape(word)}</p>'
     return (
-        '<div class="lab-paper">'
-        '<h2 class="lab-panel-title">The rules</h2>'
-        f"{kit.lamps(rows, 'The rules the judge checks')}{seal}</div>"
+        f'<article class="sh-sheet is-{kind}">'
+        '<div class="sh-guilloche" aria-hidden="true"></div>'
+        '<div class="sh-head"><p class="sh-kicker">FusionMind judge</p>'
+        '<h2 class="sh-title">Certificate of comparison</h2>'
+        f'<p class="sh-file">{escape(c.name)}{methods}</p>{kit.tag(c.label)}</div>'
+        f"{kit.lamps(rows, 'The rules the judge checks')}"
+        f'<p class="sh-why">{why}</p>'
+        f"{_exhibit(c, stamp) if c.result else stamp}{foot}"
+        "</article>"
     )
 
 
@@ -162,27 +180,25 @@ FORMAT = (
 def render() -> None:
     page.html(f'<p class="lab-headline">{escape(lab.QUESTIONS["check"])}</p>')
     c = _current()
-    with st.container(key="lab-tabs", horizontal=True):
-        for key, title, _ in lab_check.EXAMPLES:
-            st.button(
-                title,
-                key=f"lab-ex-{key}",
-                type="primary" if c.source == key else "secondary",
-                on_click=_pick,
-                args=(key,),
-                width="stretch",
-            )
-    with st.container(key="lab-upload-row"):
-        st.file_uploader(
-            "Or upload your own CSV",
-            type=["csv"],
-            key=UPLOAD_KEY,
-            on_change=_uploaded,
-        )
-    with st.container(key="lab-pair"):
-        page.html(_answer(c))
-        with st.container(key="lab-check-side"):
-            page.html(_rules(c))
+    with st.container(key="lab-desk"):
+        with st.container(key="lab-rail"):
+            with st.container(key="lab-tabs"):
+                for key, title, _ in lab_check.EXAMPLES:
+                    st.button(
+                        title,
+                        key=f"lab-ex-{key}",
+                        type="primary" if c.source == key else "secondary",
+                        on_click=_pick,
+                        args=(key,),
+                        width="stretch",
+                    )
+            with st.container(key="lab-upload-row"):
+                st.file_uploader(
+                    "Or upload your own CSV",
+                    type=["csv"],
+                    key=UPLOAD_KEY,
+                    on_change=_uploaded,
+                )
             if c.seal:
                 st.download_button(
                     "Download the certificate",
@@ -192,4 +208,5 @@ def render() -> None:
                     key="lab-check-download",
                     width="stretch",
                 )
+        page.html(_sheet(c))
     page.html(_found(c) + FORMAT)
