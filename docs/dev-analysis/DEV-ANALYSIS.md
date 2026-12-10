@@ -1,3 +1,5 @@
+> **Preliminary, dev split only. Not the result of the frozen comparison.**
+
 # WIS-19 dev analysis: four-outcome rule, margin and seed sensitivity
 
 > **dev split · preliminary · not the preregistered test.**

@@ -1,3 +1,4 @@
+# Preliminary, dev split only. Not the result of the frozen comparison.
 # dev split · preliminary · not the preregistered test
 run_id,dev_sample,iae,status
 grid-b0,10000,4.195730299407969,ok

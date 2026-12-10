@@ -1,3 +1,4 @@
+# Preliminary, dev split only. Not the result of the frozen comparison.
 # dev split · preliminary · not the preregistered test
 run_id,method,seed,batch,score,candidates,failed_candidates,failed_episodes,episodes,seconds,Kp,Ki,Kd,eval_n,eval_failed,eval_iae.n,eval_iae.min,eval_iae.q1,eval_iae.median,eval_iae.q3,eval_iae.iqr,eval_iae.max,eval_iae.mean,eval_iae.sd
 grid-b0,grid,,0,5.4062931866407915,1000,0,0,32000,4.534185199998319,1.6833333333333336,0.26666666666666666,1.1111111111111112,400,0,400,3.445480812732519,4.296923309875674,4.951894381436361,6.90525611780032,2.608332807924646,14.77474812325432,5.688989479729016,2.051968486512441
