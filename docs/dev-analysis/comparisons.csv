@@ -1,3 +1,4 @@
+# Preliminary, dev split only. Not the result of the frozen comparison.
 # dev split · preliminary · not the preregistered test
 comparison,c_run,b_run,n,c_only_failed,b_only_failed,both_failed,median_delta,ci95_low,ci95_high,outcome,rule,reason,both_ok_deltas.n,both_ok_deltas.min,both_ok_deltas.q1,both_ok_deltas.median,both_ok_deltas.q3,both_ok_deltas.iqr,both_ok_deltas.max,both_ok_deltas.mean,both_ok_deltas.sd,share_abs_below_margin,share_below_minus_margin,share_above_plus_margin
 "C(seed) - B2, batch 0",cem-b0-s20261201,grid-b0,400,0,0,0,-0.014130161529370078,-0.029597710225930385,0.004803524186211661,no practical difference,5,-0.5 < L and U < +0.5,400,-0.5971085584250151,-0.06875749872576842,-0.013603274410942223,0.06511191514619741,0.13386941387196583,0.14240526396416353,-0.017866021012437984,0.10997132969564186,0.995,0.005,0.0

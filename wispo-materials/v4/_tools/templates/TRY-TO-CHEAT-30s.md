@@ -8,10 +8,10 @@
 
 ## До показа (две минуты)
 
-1. Запусти дашборд из папки ветки `feature/jury-mode` (на Mac — как в `dashboard-for-sanzhar\RUN.md`; на этом ПК):
+1. Запусти дашборд из рабочей копии на `main` (режим жюри влит в `main`, PR #11; на Mac — как в `dashboard-for-sanzhar\RUN.md`; на этом ПК, если `C:\Projects\FusionMind` на `main`):
 
    ```powershell
-   $env:PYTHON = 'C:\Projects\FusionMind\.venv\Scripts\python.exe'; C:\Projects\FusionMind-wt\feature\jury-mode\dashboard\run_dashboard.ps1
+   $env:PYTHON = 'C:\Projects\FusionMind\.venv\Scripts\python.exe'; C:\Projects\FusionMind\dashboard\run_dashboard.ps1
    ```
 
 2. Открой `http://localhost:8501/?screen=tamper`. Экран «Try to cheat». Одна оранжевая клавиша ведёт по шагам.

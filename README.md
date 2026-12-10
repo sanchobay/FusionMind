@@ -11,10 +11,11 @@
 
 FusionMind is a fair, checkable way to compare two methods of tuning the same PID controller on a dimensionless one-equation test bench. Both methods get exactly the same budget: an equal-budget grid search (B2) and a cross-entropy search (candidate C). They are scored by integrated absolute error (IAE) in paired comparisons on cases neither method saw during tuning, and a pre-registered rule with four possible outcomes decides what may be claimed. The rules are frozen before the protected run (gate G2, with an environment fingerprint), and every saved run carries a SHA-256 manifest, so any changed byte is detected.
 
-**No comparative result is presented.** The final protected run has not been published yet; comparative experiments are pending G2.
+**No comparative result is presented.** The final protected run has not been run. Comparative experiments are pending G2.
 
 | Open | Where |
 |---|---|
+| Lab: rig a comparison, watch the judge catch it (demonstration · made-up data · not evidence) | `python dashboard/run_lab.py` locally; online once deployed to Streamlit Cloud (main file `dashboard/lab_app.py`) |
 | Jury dashboard (offline) | `python dashboard/run.py` → see [Run the dashboard](#run-the-dashboard) |
 | Poster (A0) | [`wispo-materials/v4/poster/FusionMind-WISPO2026-poster-A0.pdf`](wispo-materials/v4/poster/FusionMind-WISPO2026-poster-A0.pdf) · team jury set: [`wispo-materials/sanzhar/jury-set/01-Poster-A0/FusionMind-A0-Poster.pdf`](wispo-materials/sanzhar/jury-set/01-Poster-A0/FusionMind-A0-Poster.pdf) |
 | Manuscript (paper) | [`wispo-materials/sanzhar/jury-set/02-Manuscript/FusionMind-Manuscript.pdf`](wispo-materials/sanzhar/jury-set/02-Manuscript/FusionMind-Manuscript.pdf) |
@@ -26,6 +27,8 @@ FusionMind is a fair, checkable way to compare two methods of tuning the same PI
 
 ## Project status
 
+Gate status is unchanged since the latest RESEARCH_LOG entry (8 December).
+
 | Item | Status |
 |---|---|
 | Scientific scope | Scope B approved in tiers (ADR-002). |
@@ -33,9 +36,10 @@ FusionMind is a fair, checkable way to compare two methods of tuning the same PI
 | WISPO delivery | Sanzhar reports that he and Yelzhan jointly selected G4-I, the infrastructure-only delivery path, in person on December 8. Formal G4-I sign-off is pending. |
 | Optimization-based controller tuning comparison | Planned under ADR-004 and ADR-006. Candidate C and equal-budget grid search (B2) are implemented. Nominal PID (B1) is a reference. |
 | Machine-learning / neural-network controller | **Not implemented, not planned for the MVP** |
-| Experimental results | **The final protected run has not been published.** Comparative experiments are pending G2. G2b is also pending. The repository holds practice (dev) data only. Held-out evaluation follows the protocol and gains locks and the attempt recording and disclosure requirements in [TRD §7.6](docs/TRD.md#76-canonical-experimental-workflow-normative-the-single-source-for-adr-007-and-implementation_plan). |
-| Dashboard (`dashboard/`) | M6 dashboard with a jury view (the default): Overview, Break the controller, Try to cheat. |
+| Experimental results | **The final protected run has not been run.** Comparative experiments are pending G2. G2b is also pending. The repository holds practice (dev) data only. Held-out evaluation follows the protocol and gains locks and the attempt recording and disclosure requirements in [TRD §7.6](docs/TRD.md#76-canonical-experimental-workflow-normative-the-single-source-for-adr-007-and-implementation_plan). |
+| Dashboard (`dashboard/`) | M6 dashboard with a jury view (the default): Overview, Break the controller, Try to cheat. Merged on 9 December (PRs #15 and #11). It never runs protected (tune/test) work; its runs are labelled illustrative and not evidence (`dashboard/README.md`). |
 | Legacy app (`app.py`) | V0.1 legacy demo of a dimensionless first-order system with a feedforward and proportional controller. Kept for reference; it is **not** the dashboard. |
+| Sibling packages | `src/fusionmind_exploratory` (exploratory search and harder models, PR #8), `src/fusionmind_openbench` (bench for outside tuners on practice cases, PR #9), `src/fusionmind_devanalysis` (four-outcome rule as code and the dev-split analysis in `docs/dev-analysis/`, PR #12). They sit outside the frozen `src/fusionmind`. Dev-split numbers are preliminary and are not the frozen comparison. |
 | Tier 2 | Optional reduced-order power-to-thrust model with a parametric, uncertain power source. Subject to G3, which defaults to no-go. |
 | Scope C | Deferred 0-D plasma burn modelling. |
 

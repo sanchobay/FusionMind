@@ -12,23 +12,24 @@ event = "WISPO 2026"
 # small\Publication-v3\TEAM-ROSTER.md lines 13-15. Roles: the same file, line 17, and his answer Q29
 # (big\FusionMind-Final-Team-Review\Jury-Q29-Q30-EN-RU.md line 7). Supervisor: none (TEAM-ROSTER.md line 9).
 # A personal example per member and Yelzhan's dashboard line wait for each person's confirmation.
+# Contributions (role) below: Sanzhar's instruction of 10 December 2026. Akhmad's line waits for his answer.
 [[member]]
 name = "Sanzhar Kuralbay"
 school = "National School of Physics and Mathematics"
 city = "Almaty"
-role = "scientific decisions"
+role = "science and protocol"
 
 [[member]]
 name = "Turatbek Yelzhan"
 school = "National School of Physics and Mathematics"
 city = "Almaty"
-role = "product, dashboard, design"
+role = "product, dashboard, design (with Claude Code)"
 
 [[member]]
 name = "Mukhametkaliev Akhmad"
 school = "Innoverse"
 city = "Taldykorgan"
-role = "presentation, poster, pitch and exhibition materials"
+role = "[уточнить у Ахмада]"
 
 [links]
 # The address the QR code opens (the one-page site in v4\qr-site, deployed to Vercel on 8 December).
@@ -37,7 +38,10 @@ qr = "https://fusionmind-wispo.vercel.app"
 
 [disclosure]
 # One sentence on the use of AI tools, printed small on slide 11 and on the handout.
-# Empty = the line is left out. The team decides the wording (see STATUS.md, questions to people).
+# Empty = the line is left out. The team decides the wording (see v4/STATUS.md, questions to people).
 # The jury answer on AI tools is Sanzhar's Q30, word for word (Jury-Q29-Q30-EN-RU.md). His disclosure draft
-# (AI-use-disclosure.md) is released only after each participant confirms his own use, so it stays empty here.
-ai_tools = ""
+# (AI-use-disclosure.md) is released only after each participant confirms his own use.
+# Filled on 10 December 2026 by Sanzhar's instruction: Claude Code as he stated it; the other tools only as the
+# repository records them: OpenAI Codex (docs/ADR-014.md, coding agent; RESEARCH_LOG 2026-12-08 readiness
+# review) and ChatGPT Work (RESEARCH_LOG 2026-11-25, independent source recheck).
+ai_tools = "AI tools: Claude Code (dashboard, materials, review); OpenAI Codex (coding agent, repository reviews); ChatGPT Work (independent source rechecks)."

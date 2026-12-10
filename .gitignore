@@ -181,3 +181,7 @@ cython_debug/
 .cursorindexingignore
 # Claude Code personal settings (never committed)
 .claude/settings.local.json
+
+# AI agent configuration and skills (kept locally, not published; untracked 2026-12-10)
+.claude/
+.agents/

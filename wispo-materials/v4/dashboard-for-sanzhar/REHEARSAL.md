@@ -9,7 +9,7 @@ Items 6 and 7 of `Live-demo-review-checklist.md` (package sanzhar-2026-12-08b) c
 | Date and time | |
 | Show machine (model, macOS version) | |
 | Python version (`python --version`) | |
-| Branch and commit (`git log --oneline -1`) | feature/jury-mode, |
+| Branch and commit (`git log --oneline -1`) | main, |
 | Network | off (Wi-Fi off, cable out) |
 | Reviewer (name) | |
 | How the reviewer established trust in the reference manifest | |
