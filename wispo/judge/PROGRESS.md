@@ -202,3 +202,52 @@ README, with where to put each. The principle is "Check first, then trust claims
 whether a comparison is fair and does not prove that a method is superior. The application domains (drones, kilns/furnaces, medical pumps)
 are marked `[source needed]` / `[нужен источник]`: no source from `docs/citations.toml` covers them. No statistics, markets, quotes or
 "already deployed" claims. The QR site and the README were not edited for this item: the texts are in the file.
+
+---
+
+## Round 2 (2026-12-10): look 2, fonts on Streamlit Cloud, jury pass
+
+Instruction: Yelzhan chose design look 2; make it the default, fix fonts for Streamlit Cloud, walk the three steps
+as the jury, take screenshots. Core, configs and existing tests not touched.
+
+### 1. Look 2 is the default: done
+- `dashboard/lab_app.py`: `DEFAULT_LOOK = "2"` (claim and judge side by side). Looks 1 and 3 stay available:
+  `?look=1`, `?look=3` (`?look=2` or no parameter gives look 2).
+- New test `test_look_two_is_the_default` (a fresh app opens on look 2, step 1, with the key "See the fair re-run").
+
+### 2. Fonts without `run.py`: done (pitfall 1 of item A is fixed)
+- `.streamlit/config.toml` (commit `cabc7c4`): `[server] enableStaticServing = true`.
+- Same file (commit `49ab57a`): `[theme] primaryColor = "#F05A0A"`, the run key's orange from `tokens.LIGHT["run"]`.
+  Without it Streamlit's own sliders were red when started without `run.py`. A test keeps the two values in step.
+- Checked as Streamlit Cloud runs it, without `run.py`:
+  `streamlit run dashboard/lab_app.py --server.headless true`
+  - `/app/static/fonts/*.woff2` → 200 `font/woff2` (before: `text/html`);
+  - in Chromium `document.fonts`: Barlow 400/500/600 and Martian Mono "loaded";
+  - the slider is orange; no page errors, no exceptions, on all three steps.
+- Tests: `test_fonts_are_served_without_run_py`, `test_the_accent_of_the_config_is_the_run_key_token`.
+- Note for the deploy: `requirements.txt` is on `deploy/streamlit-cloud`, the lab and this config are on
+  `feature/judge-mode`. Streamlit Cloud needs a branch that has both (main file `dashboard/lab_app.py`, Python 3.11).
+
+### 3. Jury pass: what was simplified (lab files only)
+- Questions: "Can you make one method look better?" / "What does a fair test say?" / "Can a changed file go unnoticed?".
+- "What you're looking at" lines shortened to one sentence each.
+- Step 1: the knob sits right under the cheat keys; claim (left) and judge (right); one orange key
+  "See the fair re-run". The footer about "the same search" was removed (the first line already says it).
+  Knob label for the lucky-run cheat: "Runs of Method A, best one kept (Method B runs once)".
+- Step 2: one big verdict ("No practical difference") with the fair terms in one line
+  ("100 tries each · 200 new cases · seed fixed in advance"); beside it "Your comparison: caught. <reason>"
+  (or "fair") and the judge's rules marked "kept". The per-method error numbers moved into
+  "More detail", so nobody reads them as a result. One orange key "Next: the certificate".
+- Step 3: empty state is one line; the full seal moved into "More detail"; side legends "Pick a method",
+  "Now try to cheat".
+
+### 4. Screenshots (`wispo/judge/screens/`, 2x, launched without `run.py`)
+`lab-v2-step1-rig.png`, `lab-v2-step2-judge.png`, `lab-v2-step3-cert-empty.png`, `lab-v2-step3-cert.png`,
+`lab-v2-step3-cert-tampered.png`.
+
+### Checks
+- `ruff check .` → All checks passed; `ruff format --check .` → 116 files already formatted.
+- `pytest tests` → 585 passed; `pytest dashboard/tests` → 313 passed (was 310; +3 new in `test_lab.py`).
+- `git diff main -- src/fusionmind configs` → empty. Existing tests: unchanged.
+
+Commits: `cabc7c4` (config static serving), `49ab57a` (look 2 + wording + screenshots), plus this progress/report commit.
