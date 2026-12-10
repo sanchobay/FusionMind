@@ -1,7 +1,9 @@
-# M3 schedule draft. Only the dev block is executable with this draft.
+# tier1-v1 experiment schedule, frozen at G2 (see protocol/tier1-v1.prereg.toml).
 [bootstrap]
 dev_resamples = 99
 dev_seed = 912
+test_resamples = 9999   # ADR-007 Part B, interval row
+test_seed = 20261203
 
 [[blocks]]
 id = "dev"
@@ -28,7 +30,8 @@ split = "test"
 families = ["step"]
 controllers = ["C", "B2", "B1"]
 contrast = ["C", "B2"]
-# Ordered sensitivity grid pending G2.
+# Six ordered one-at-a-time variants (ADR-007 Part B, E-S row)
+variants = [{alpha = 0.15}, {alpha = 0.25}, {K = 0.8}, {K = 1.2}, {d = 0}, {d = 3}]
 
 [[blocks]]
 id = "E-A"

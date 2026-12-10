@@ -1,4 +1,5 @@
-# Illustrative [S] development gains. Evaluated gains are pending G2b.
+# tier1-v1 controller configuration, frozen at G2 (see protocol/tier1-v1.prereg.toml).
+# Gains of B1, B2, C and C_nom are recorded at G2b in protocol/tier1-v1.gains.toml.
 [legacy_ffp]
 Kp = 0.4
 
@@ -7,10 +8,77 @@ Kp = 0.6
 Ki = 0.07
 Kd = 0.15
 
-# Verified method sources. Nominal inputs and optimizer settings await G2.
+# Verified method sources.
 [sources.B1]
 source_id = "C-05"
 
 [sources.C]
 source_id = "C-18"
 sampling_assumption_tag = "S"
+
+# Tuning settings for B2, C and C_nom (TRD 7.3; keys read by TuningSettings).
+[tuning]
+M = 1000                 # budget for B2, C and C_nom each
+n_T = 32
+tuning_seed = 20261201   # both CEM trajectories start from this seed; B2 is deterministic
+# Ordered batch: step family (scenario_index 0), tune samples 0..31; same inputs for B2 and C
+batch = [
+  {scenario_index = 0, sample_index = 0},
+  {scenario_index = 0, sample_index = 1},
+  {scenario_index = 0, sample_index = 2},
+  {scenario_index = 0, sample_index = 3},
+  {scenario_index = 0, sample_index = 4},
+  {scenario_index = 0, sample_index = 5},
+  {scenario_index = 0, sample_index = 6},
+  {scenario_index = 0, sample_index = 7},
+  {scenario_index = 0, sample_index = 8},
+  {scenario_index = 0, sample_index = 9},
+  {scenario_index = 0, sample_index = 10},
+  {scenario_index = 0, sample_index = 11},
+  {scenario_index = 0, sample_index = 12},
+  {scenario_index = 0, sample_index = 13},
+  {scenario_index = 0, sample_index = 14},
+  {scenario_index = 0, sample_index = 15},
+  {scenario_index = 0, sample_index = 16},
+  {scenario_index = 0, sample_index = 17},
+  {scenario_index = 0, sample_index = 18},
+  {scenario_index = 0, sample_index = 19},
+  {scenario_index = 0, sample_index = 20},
+  {scenario_index = 0, sample_index = 21},
+  {scenario_index = 0, sample_index = 22},
+  {scenario_index = 0, sample_index = 23},
+  {scenario_index = 0, sample_index = 24},
+  {scenario_index = 0, sample_index = 25},
+  {scenario_index = 0, sample_index = 26},
+  {scenario_index = 0, sample_index = 27},
+  {scenario_index = 0, sample_index = 28},
+  {scenario_index = 0, sample_index = 29},
+  {scenario_index = 0, sample_index = 30},
+  {scenario_index = 0, sample_index = 31},
+]
+
+[tuning.nominal]         # shared by B1 and C_nom
+alpha = 0.20
+K = 1.0
+d = 2
+
+[tuning.bounds.lower]
+Kp = 0.05
+Ki = 0.0
+Kd = 0.0
+
+[tuning.bounds.upper]
+Kp = 2.5
+Ki = 0.6
+Kd = 2.0
+
+[tuning.grid]            # 10 x 10 x 10 = 1000 = M
+n_Kp = 10
+n_Ki = 10
+n_Kd = 10
+
+[tuning.cem]             # P = 50, E = 5 -> 20 generations at M = 1000
+population_size = 50
+elite_count = 5
+sigma0 = 0.25
+sigma_min = 0.02
