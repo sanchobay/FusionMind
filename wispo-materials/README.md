@@ -19,7 +19,9 @@ This folder holds the team's presentation materials. It is not project code and 
   - `SYNC-REPORT-RU.md`: review of Sanzhar's package of 2026-12-08;
   - `PROMPT-CLAUDE-TIER1-RUN.md` and `SUMMARY-RU.md`: prompt for the tier-1 run (the real run is done by Sanzhar himself) and its summary.
 
-Archived on 2026-12-10 (moved to `archive/` at the repository root, history kept; see `archive/README.md`): `v3/COMMITS.md`, `v3/STATUS.md`, `v4/COMMITS.md`, `v4/DEV-STATUS.md`, `reports/MSG-SANZHAR-RU.md`.
+Archived on 2026-12-10 (moved to `archive/` at the repository root, history kept; see `archive/README.md`): `v3/COMMITS.md`, `v3/STATUS.md`, `v4/COMMITS.md`, `v4/DEV-STATUS.md`, `reports/MSG-SANZHAR-RU.md`, the retired v3 paper `v3/paper/` (references not verified by a person), and the working briefs `v3/_tools/briefs/`, `v4/_tools/briefs/` and `v4/poster-brief/`.
+
+Removed on 2026-12-10 because they belong to the WISPO organizers, not to the team: the organizer regulations and booth layout PDF, the WISPO 2026 Final Round Guideline PDF with two page images, and the WISPO event and organizer logo files (`v4/poster/src/assets/`). Rendered PDFs and images were not changed; the v4 poster builds with empty logo slots by default (`poster_final.py`, `LOGOS_FROM_PACKAGE = False`).
 
 Left out on purpose:
 

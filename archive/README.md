@@ -13,3 +13,5 @@ Moved on 2026-12-10 (branch `sanzhar/cleanup`):
 | `wispo-materials/v4/DEV-STATUS.md` | Status of the uncommitted `feature/dev-analysis` worktree on 9 December. Merged into `main` (PR #12); the analysis itself is in `docs/dev-analysis/`. |
 | `wispo-materials/v3/STATUS.md` | Status of the v3 kit on 8 December ("nothing committed", `main` at `6de9fde`); superseded by the v4 kit. |
 | `wispo-materials/reports/MSG-SANZHAR-RU.md` | Draft message with tasks before the 9 December freeze; the deadline has passed and the requested branch `wispo/sanzhar-materials` is merged (PR #13). |
+| `wispo-materials/v3/paper/` | The v3 paper, retired on 9 December (`wispo-materials/v4/PAPER-RETIRED.md`): 12 references were not checked by a person. The old v3 build scripts (`v3/_tools/make_kit.ps1`, `final_check.ps1`) still point at `v3/paper/`. |
+| `wispo-materials/v3/_tools/briefs/`, `wispo-materials/v4/_tools/briefs/`, `wispo-materials/v4/poster-brief/` | Working briefs for agents and designers. The organizer documents inside `poster-brief/inputs/` were removed, not archived (see `wispo-materials/README.md`). |

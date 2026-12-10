@@ -13,3 +13,5 @@ Every figure except Figure 4 is drawn as vector SVG in `poster_final.py`. The fi
 | `iss-organizer-logo.png` | 3540abd74add89c81617cfc2efdbd7b464027e2a | same | only if `LOGOS_FROM_PACKAGE = True`; 340 × 145 px, about 100 dpi at the 84 mm slot width, soft in print: ask the organizers for a vector or larger file |
 
 No stock images, no generated images, no decoration.
+
+**2026-12-10:** `wispo-2026-event-logo.png` and `iss-organizer-logo.png` were removed from the repository: they belong to the event organizers. With `LOGOS_FROM_PACKAGE = True` the build needs them supplied locally again.
