@@ -1,0 +1,110 @@
+/* The lab (dashboard/lab_app.py): one question, one main key, one large answer per step.
+   Tokens only (ui/tokens.py). Loaded by lab_app.py after the page CSS. */
+
+.stApp .stMainBlockContainer .lab-head .looking { flex-basis: 30ch; }
+.stApp .stMainBlockContainer .lab-headline { margin: 0; font: 600 var(--f40)/1.1 var(--sans); color: var(--ink); text-wrap: balance; }
+.stApp .stMainBlockContainer .lab-sub { margin: var(--s2) 0 0; max-width: 46em; font: 400 var(--f18)/1.4 var(--sans); color: var(--ink-2); }
+
+/* the demonstration notice: label + one sentence, as large as body text, always first */
+.stApp .stMainBlockContainer .lab-notice {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin: 0; padding: var(--s3) var(--s4);
+  border: 2px solid var(--ink); border-radius: 6px; color: var(--ink);
+}
+.stApp .stMainBlockContainer .lab-notice-text { margin: 0; font: 600 var(--f18)/1.35 var(--sans); }
+
+/* the screen */
+.stApp .stMainBlockContainer .lab-lcd { display: grid; align-content: center; gap: var(--s4); padding: var(--s6) var(--s7); }
+.stApp .stMainBlockContainer .lab-q { margin: 0; font: 500 var(--f20)/1.35 var(--sans); color: var(--lcd-dim); }
+.stApp .stMainBlockContainer .lab-say { margin: 0; max-width: 24em; font: 600 var(--f28)/1.25 var(--sans); color: var(--lcd-ink); text-wrap: balance; }
+.stApp .stMainBlockContainer .lab-answer { font-size: var(--f24); font-weight: 500; max-width: 32em; }
+.stApp .stMainBlockContainer .lab-dim { margin: 0; max-width: 46em; font: 400 var(--f16)/1.45 var(--sans); color: var(--lcd-dim); }
+.stApp .stMainBlockContainer .lab-paper .lab-dim, .stApp .stMainBlockContainer .lab-foot { color: var(--ink-2); }
+.stApp .stMainBlockContainer .lab-foot { margin: 0; font: 400 var(--f16)/1.45 var(--sans); }
+.stApp .stMainBlockContainer .lab-hash { font: 400 var(--f14)/1.4 var(--mono); font-stretch: 87.5%; overflow-wrap: anywhere; }
+
+.stApp .stMainBlockContainer .lab-readout { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s7); margin: 0; padding: var(--s3) 0 0; border-top: 1px solid var(--lcd-grat); }
+.stApp .stMainBlockContainer .lab-readout div { display: grid; gap: var(--s1); }
+.stApp .stMainBlockContainer .lab-readout dt { margin: 0; font: 600 var(--f14)/1.4 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--lcd-dim); }
+.stApp .stMainBlockContainer .lab-readout dd { margin: 0; font: 400 var(--f40)/1.1 var(--mono); font-stretch: 87.5%; font-variant-numeric: tabular-nums; color: var(--lcd-ink); }
+
+/* the verdict: one word, large, with its lamp; the reason under it. Red only when caught */
+.stApp .stMainBlockContainer .lab-verdict { display: grid; gap: var(--s2); margin: 0; }
+.stApp .stMainBlockContainer .lab-verdict-word { display: flex; align-items: center; gap: var(--s3); margin: 0; font: 600 var(--f28)/1.1 var(--sans); letter-spacing: 0.02em; text-transform: uppercase; }
+.stApp .stMainBlockContainer .lab-verdict.is-big .lab-verdict-word { font-size: var(--f56); }
+.stApp .stMainBlockContainer .lab-verdict-word .lamp { width: 0.7em; height: 0.7em; }
+.stApp .stMainBlockContainer .lab-verdict-why { margin: 0; max-width: 34em; font: 500 var(--f18)/1.4 var(--sans); }
+.stApp .stMainBlockContainer .lab-verdict.is-bad { color: var(--bad); }
+.stApp .stMainBlockContainer .lab-verdict.is-fair { color: var(--lcd-ink); }
+.stApp .stMainBlockContainer .lab-paper .lab-verdict.is-fair { color: var(--ink); }
+
+/* "More detail" */
+.stApp .stMainBlockContainer .lab-more { margin: 0; border-top: 1px solid var(--edge); padding-top: var(--s2); color: var(--ink); }
+.stApp .stMainBlockContainer .lab-more summary { cursor: pointer; min-height: var(--target); display: flex; align-items: center; font: 500 var(--f16)/1.3 var(--sans); color: var(--ink-2); }
+.stApp .stMainBlockContainer .lab-more-body { display: grid; gap: var(--s3); max-width: 60em; padding: var(--s2) 0 var(--s3); font: 400 var(--f16)/1.5 var(--sans); }
+.stApp .stMainBlockContainer .lab-more-body p { margin: 0; }
+.stApp .stMainBlockContainer .lab-more .facts { display: grid; gap: var(--s1); margin: 0; }
+.stApp .stMainBlockContainer .lab-more .facts div { display: grid; grid-template-columns: 12em minmax(0, 1fr); gap: var(--s3); padding: var(--s1) 0; border-bottom: 1px solid var(--edge); }
+.stApp .stMainBlockContainer .lab-more .facts dt { font-weight: 600; }
+.stApp .stMainBlockContainer .lab-more .facts dd { margin: 0; overflow-wrap: anywhere; }
+
+.stApp .stMainBlockContainer .lab-cert-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s5); }
+.stApp .stMainBlockContainer .lab-cert-head .stamp { padding: var(--s2) var(--s4); font-size: var(--f14); }
+.stApp .stMainBlockContainer .lab-cert-head .stamp .stamp-hash { font-size: var(--f18); }
+.stApp .stMainBlockContainer .lab-lcd .stamp.is-open { justify-self: start; }
+
+/* look 1 and the other steps: the screen on the left, the keys on the right */
+.stApp .st-key-lab-top { display: grid; grid-template-columns: minmax(0, 1fr) var(--ctl); align-items: stretch; gap: var(--s4) var(--s5); }
+.stApp .st-key-lab-top > div { width: auto; min-width: 0; }
+.stApp .st-key-lab-top div:has(> .stMarkdown .bezel), .stApp .st-key-lab-top div:has(.bezel) { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+.stApp .st-key-lab-side { gap: var(--s3); align-content: start; }
+.stApp .st-key-lab-side .stButton button { justify-content: flex-start; text-align: left; }
+
+/* the one orange key of a step */
+.stApp .st-key-lab-go .stButton button, .stApp .st-key-lab-go .stButton button:focus {
+  justify-content: center; min-height: 56px; padding: 0 var(--s5); background: var(--run); color: var(--on-run);
+  border-color: var(--run-edge); border-radius: 8px; font: 600 var(--f18)/1.2 var(--sans);
+}
+.stApp .st-key-lab-go .stButton button:hover { background: var(--run); color: var(--on-run); border-color: var(--ink); }
+.stApp .st-key-lab-go .stButton button:active { background: var(--run); color: var(--on-run); transform: translateY(1px); }
+
+/* sliders and the switch: the instrument's ink */
+.stApp [data-testid="stSlider"] label p, .stApp [data-testid="stCheckbox"] label p, .stApp .stToggle label p { font: 500 var(--f16)/1.35 var(--sans); color: var(--ink); }
+
+/* look 2: cheat keys in one row, claim and judge side by side */
+.stApp .st-key-lab-tabs { display: flex; flex-flow: row wrap; gap: var(--s2); }
+.stApp .st-key-lab-tabs > div { flex: 1 1 0; min-width: 200px; }
+.stApp .st-key-lab-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4); align-items: stretch; }
+.stApp .st-key-lab-pair > div { width: auto; min-width: 0; }
+.stApp .st-key-lab-pair div:has(.bezel) { display: flex; flex-direction: column; flex: 1 1 auto; }
+.stApp .stMainBlockContainer .lab-paper {
+  display: grid; align-content: start; gap: var(--s4); height: 100%; padding: var(--s5) var(--s6);
+  background: var(--key); border: 1px solid var(--edge); border-radius: 8px; color: var(--ink);
+}
+.stApp .stMainBlockContainer .lab-panel-title { margin: 0; font: 600 var(--f14)/1.4 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: inherit; opacity: 0.8; }
+.stApp .st-key-lab-knob-row { max-width: 640px; }
+
+/* look 3: three cards on the panel, no screen */
+.stApp .st-key-lab-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }
+.stApp .st-key-lab-cards > div { width: auto; min-width: 0; }
+.stApp [class*="st-key-lab-card-"] {
+  display: flex; flex-direction: column; gap: var(--s4); height: 100%; padding: var(--s5);
+  background: var(--key); border: 1px solid var(--edge); border-radius: 8px;
+}
+.stApp .stMainBlockContainer .lab-card-title { margin: 0; font: 600 var(--f20)/1.25 var(--sans); color: var(--ink); }
+.stApp .stMainBlockContainer .lab-card-claim { margin: 0; min-height: 3em; font: 500 var(--f18)/1.4 var(--sans); color: var(--ink); }
+
+@media (max-width: 899px) {
+  .stApp .st-key-lab-top, .stApp .st-key-lab-pair, .stApp .st-key-lab-cards { grid-template-columns: minmax(0, 1fr); }
+  .stApp .stMainBlockContainer .lab-headline { font-size: var(--f28); }
+  .stApp .stMainBlockContainer .lab-verdict.is-big .lab-verdict-word { font-size: var(--f40); }
+}
+.stApp [data-testid="stSliderThumbValue"], .stApp [data-testid="stSliderThumbValue"] * {
+  width: max-content; white-space: nowrap; word-break: keep-all; overflow-wrap: normal; font: 500 var(--f16)/1.2 var(--mono); font-stretch: 87.5%; color: var(--ink);
+}
+/* the download key looks like every other key */
+.stApp .stDownloadButton button, .stApp .stDownloadButton button:hover, .stApp .stDownloadButton button:focus {
+  display: inline-flex; align-items: center; justify-content: flex-start; width: 100%; min-height: var(--target); padding: 0 var(--s4);
+  background: var(--key); color: var(--ink); border: 1px solid var(--edge); border-radius: 6px; box-shadow: none;
+  font: 500 var(--f16)/1.2 var(--sans); text-transform: lowercase;
+}
+.stApp .stDownloadButton button :is(div, p, span) { margin: 0; font: inherit; color: inherit; }
