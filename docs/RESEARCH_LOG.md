@@ -661,6 +661,31 @@ Entries are append-only. Corrections are added as new entries that reference the
 - **Competition roster.** The WISPO roster has three participants. The third participant contributes to presentation, poster, pitch preparation and exhibition materials. Scientific sign-off remains with Sanzhar and Yelzhan under IMPLEMENTATION_PLAN §1.2, and repository access remains governed by ADR-012. Any proposal to expand sign-off authority or repository access, or assign software implementation responsibility, requires an explicit human decision before it applies.
 - **Experiment configuration, hashes, seeds and run ID for this entry** — Inapplicable. This entry records confirmations and the delivery selection.
 
+## 2026-12-10 (Asia/Almaty) — Withdrawal of the G4-I selection, run consent and Part B decisions
+
+- **Type** — Decision record.
+- **Yelzhan — written approval, channel not specified.** Message dated 2026-12-10, transmitted to Claude Code in the session instructions on the recorded Mac on 2026-12-10:
+
+  > мы на все согласны и даем разрешение
+
+- **Sanzhar Kuralbay — approval as reported in writing by Yelzhan.** Earlier on 2026-12-10, in the same transmitted correspondence:
+
+  > Санжар разрешил все
+
+  Sanzhar's own signature line or PR approval is not part of this entry. Written confirmation may be added later as a new entry (IMPLEMENTATION_PLAN §1.2).
+- **Decision** — The team withdraws the 2026-12-08 G4-I selection and plans G4-E for tier 1: TRD §7.6 steps 1–5 for `tier1-v1`, with one held-out attempt. The operator and the reviewer are not named in this record; the team names them before G2. Decision text: `wispo/g2-prep/01-decision-g4i-exit-and-run-consent.md`.
+- **Part B questions P1–P9** — Each was decided per its recommendation in `wispo/g2-prep/02-adr007-partB-and-dev-questions.md`. Summary: ADR-007, "2026-12-10 — Team decisions on the Part B proposal (P1–P9)".
+- **Gate status** — G2, G2b and G4-E pending. G4-I is not signed. This entry signs no gate.
+- **Experiment configuration, hashes, seeds and run ID for this entry** — Inapplicable.
+
+## 2026-12-10 (Asia/Almaty) — Repository adoption of the December 8 proposals
+
+- **Type** — Decision record (repository adoption).
+- **Adoption** — The PR from branch `g2/adoption` explicitly adopts two changes and cites the [December 8 §1.2 record](#2026-12-08-asiaalmaty--in-person-confirmation-and-delivery-selection): the substitution of C-20 for C-09 in ADR-008 §5(d), and the proposed TRD §7.3 same-host replacement for Runtime changes. It also records the P1–P9 decisions in ADR-007. Adoption takes effect when this reviewed PR is merged. ADR-007 Part B, ADR-003 items 2–5 and ADR-004 take effect at formal G2 sign-off, not here.
+- **Not in this PR** — Configs, `protocol/`, tags and code.
+- **Gate status** — G2, G2b and G4-E pending.
+- **Experiment configuration, hashes, seeds and run ID for this entry** — Inapplicable.
+
 ## Template for future entries
 - Date:
 - Type: decision / pre-registration / run / deviation / correction
