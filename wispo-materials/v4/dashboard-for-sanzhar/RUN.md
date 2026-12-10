@@ -1,15 +1,16 @@
 # Run the jury-mode dashboard on a Mac
 
-For Sanzhar. Use this after Elzhan has pushed the branch `feature/jury-mode`. The branch starts from `feature/m6-dashboard` (commit `eb1f04e`); the dashboard changes for the jury are on top of it. Each step names the file in the branch that it comes from. Run every command from the repository root.
+For Sanzhar. The jury mode is merged into `main` (PR #11 from `feature/jury-mode`, merge commit `1ad75f0`, 2026-12-09), so run it from `main`. Each step names the file in the repository that it comes from. Run every command from the repository root.
 
-## 1. Get the branch
+## 1. Get `main`
 
 ```bash
 git fetch origin
-git checkout feature/jury-mode
+git checkout main
+git pull
 ```
 
-The remote is `origin` (`git remote -v` in the worktree). If you already have a local `feature/jury-mode`, run `git pull` after the checkout.
+The remote is `origin` (`git remote -v` in the worktree).
 
 ## 2. Python environment (once)
 

@@ -38,7 +38,7 @@ qr = "https://fusionmind-wispo.vercel.app"
 
 [disclosure]
 # One sentence on the use of AI tools, printed small on slide 11 and on the handout.
-# Empty = the line is left out. The team decides the wording (see STATUS.md, questions to people).
+# Empty = the line is left out. The team decides the wording (see v4/STATUS.md, questions to people).
 # The jury answer on AI tools is Sanzhar's Q30, word for word (Jury-Q29-Q30-EN-RU.md). His disclosure draft
 # (AI-use-disclosure.md) is released only after each participant confirms his own use.
 # Filled on 10 December 2026 by Sanzhar's instruction: Claude Code as he stated it; the other tools only as the

@@ -1,5 +1,7 @@
 ALL DONE
 
+> **Обновление 10 декабря 2026 (ветка `sanzhar/cleanup`).** Всё, что ниже называлось «не закоммичено», уже в `main`: `feature/exploratory-tuners` (PR #8), `feature/open-benchmark` (PR #9), `feature/jury-mode` (PR #11), `feature/dev-analysis` (PR #12), комплект `wispo/materials` (PR #10). `COMMITS.md` и `DEV-STATUS.md` перенесены в `archive/wispo-materials/v4/`. Вопрос 6 (раскрытие ИИ) и строки вклада заполнены в `_tools/TEAM.toml` 10 декабря по указанию Санжара; вклад Ахмада ждёт его ответа. Итоговый прогон C против B2 не запускался (G2 и G2b не пройдены): `wispo/final-run/RESULT.md` в ветке `sanzhar/final-run`. Ниже — запись от 9 декабря без изменений, кроме строки про git-команды.
+
 # WIS-14 + канон b: комплект v4 (9 декабря, раунд критики выполнен)
 
 Основа — пакет Санжара `sanzhar-2026-12-08b`. Ход работы по часам: `reports\progress-log.md`. Критика «строгого члена жюри»: `reports\critique.md` (66 из 100 до правок).
@@ -32,7 +34,7 @@ ALL DONE
 - Пересобрать: `powershell -NoProfile -ExecutionPolicy Bypass -File C:\Projects\FusionMind-presentation\v4\_tools\make_kit.ps1`
 - Выложить сайт: `...\v4\_tools\deploy_site.ps1`
 - После 10 декабря: в `_tools\build_site.py` поставить `CODE_OPEN = True`, пересобрать и выложить.
-- git-команды для ветки режима жюри: `COMMITS.md` §3 (сам я ничего не коммитил).
+- git-команды для ветки режима жюри больше не нужны: ветка влита в `main` (PR #11); старый `COMMITS.md` — в `archive/wispo-materials/v4/`.
 
 ## Заметки
 - Число 39 убрано отовсюду: его нет в новом пакете. Слайд 8, листовка и постер показывают одни числа: 331 тест, 3 пары прогонов, 1 Mac, 1 добавленная строка (Manuscript.html, строки 104, 220, 234–236, 241).

@@ -7,7 +7,9 @@
 
 > The registered title names the research direction. It does **not** mean that an AI controller or a fusion-propulsion simulation has been implemented or validated (ADR-003, ADR-004).
 
-## Project status on 8 December 2026
+## Project status on 10 December 2026
+
+Gate status is unchanged since the latest RESEARCH_LOG entry (8 December).
 
 | Item | Status |
 |---|---|
@@ -18,6 +20,8 @@
 | Machine-learning / neural-network controller | **Not implemented, not planned for the MVP** |
 | Experimental results | **None yet.** Comparative experiments are pending G2. G2b is also pending. Held-out evaluation follows the protocol and gains locks and the attempt recording and disclosure requirements in [TRD §7.6](docs/TRD.md#76-canonical-experimental-workflow-normative-the-single-source-for-adr-007-and-implementation_plan). |
 | Current app (`app.py`) | V0.1 legacy demo of a dimensionless first-order system with a feedforward and proportional controller. |
+| Dashboard (`dashboard/`) | Streamlit dashboard with a jury mode, merged on 9 December (PRs #15 and #11). It never runs protected (tune/test) work; its runs are labelled illustrative and not evidence (`dashboard/README.md`). |
+| Sibling packages | `src/fusionmind_exploratory` (exploratory search and harder models, PR #8), `src/fusionmind_openbench` (bench for outside tuners on practice cases, PR #9), `src/fusionmind_devanalysis` (four-outcome rule as code and the dev-split analysis in `docs/dev-analysis/`, PR #12). They sit outside the frozen `src/fusionmind`. Dev-split numbers are preliminary and are not the frozen comparison. |
 | Tier 2 | Optional reduced-order power-to-thrust model with a parametric, uncertain power source. Subject to G3, which defaults to no-go. |
 | Scope C | Deferred 0-D plasma burn modelling. |
 
@@ -66,7 +70,7 @@ The installed demo runs offline with Streamlit telemetry disabled.
 python -m streamlit run app.py
 ```
 
-Run the four legacy tests (T-LEG-01..04) with `python -m pytest -v`. Check the source with `python -m ruff check .` and `python -m ruff format --check .`.
+Run the test suite, which includes the four legacy tests (T-LEG-01..04), with `python -m pytest -v`. Check the source with `python -m ruff check .` and `python -m ruff format --check .`.
 
 ### Install on an offline machine
 
