@@ -53,3 +53,35 @@ Possible Streamlit Cloud pitfalls (nothing fixed, no existing file edited):
 6. **Telemetry.** Already off in `.streamlit/config.toml` (`gatherUsageStats = false`).
 
 Not done: the deployment itself (Yelzhan's decision).
+
+---
+
+## B. README, LICENSE (poster skipped): done
+
+Commit `a6a8fc8` on `feature/judge-mode`.
+
+- **README.md** rewritten at the top, existing sections kept (scientific disclaimer, install from the lock,
+  offline install, documentation map, workflow, research integrity):
+  - "In one minute": what the project is in 3 sentences, plus a link table: poster
+    (`wispo-materials/v4/poster/…-A0.pdf` and Sanzhar's jury set `wispo-materials/sanzhar/jury-set/01-Poster-A0/`),
+    manuscript `wispo-materials/sanzhar/jury-set/02-Manuscript/FusionMind-Manuscript.pdf` (path checked),
+    abstract, QR site https://fusionmind-wispo.vercel.app, `docs/dev-analysis/`, `src/fusionmind_openbench`,
+    `src/fusionmind_exploratory`.
+  - Launch: `python dashboard/run.py` (jury view); it states explicitly that `streamlit run app.py` is the V0.1 legacy demo.
+  - Reproduce: ruff + `pytest` + `pytest dashboard/tests`.
+  - Removed "exact date to be confirmed" (now: poster session 11 December 2026, Bali, as in the task).
+    "Experimental results: None yet" → "The final protected run has not been published". Checked against the tree:
+    `results/tier1-v1/` holds only `dev/`; no tags; the latest RESEARCH_LOG entry (2026-12-08) says G2, G2b
+    and G4-I are pending.
+  - Team roles only as already written in the repo: Sanzhar: science; Yelzhan: product, dashboard, design
+    (Dec 7 handoff brief); Akhmad: "see the manuscript".
+  - AI use: the wording for Yelzhan as in the task; for Sanzhar and Akhmad `[to confirm with Sanzhar]`.
+- **LICENSE**: MIT, "FusionMind team, WISPO 2026". README says: "The license is proposed; Sanzhar
+  (the repository owner) confirms it." **The license is proposed; Sanzhar confirms it.** GitHub metadata untouched.
+- **Poster**: skipped (the cloud instruction says the PDF will be uploaded separately). The README links the
+  existing path, which the new file will replace.
+
+Checks: `ruff check .` → All checks passed; `ruff format --check .` → 105 files already formatted;
+`pytest tests` → 545 passed; `pytest dashboard/tests` → 268 passed.
+
+Open question: the README links two posters (v4, and Sanzhar's jury set). Which one is the jury's poster is for Sanzhar to decide.
