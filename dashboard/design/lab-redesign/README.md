@@ -1,16 +1,31 @@
-# Редизайн лабы, этап 1: три варианта шага 4 «Check your own»
+# Редизайн лабы
 
-Только превью. Лаба (`dashboard/lab_app.py`, `dashboard/views/`, `dashboard/ui/`) не тронута.
+## Этап 2: вариант 3 «Certificate» во всей лабе (выбран владельцем 2026-12-10)
+
+- Палитра листа — новые токены в `dashboard/ui/tokens.py` (desk, paper, paper-ink, fair, caught, ...);
+  прежние токены и `dashboard/app.py` не менялись.
+- `dashboard/ui/assets/lab-sheet.css` (грузит только `lab_app.py`) переводит роли kit на бумагу:
+  стол, листы с тонкой рамкой, Gloock для заголовков, Work Sans для текста, шаги одной линией,
+  вердикт — штамп, печать шага 3 прямая, ключи — чернила. Слайдер и переключатель Streamlit
+  перекрашены фильтром по теме (контейнер `lab-theme-*`).
+- Шаг 4 (`views/lab_check.py`, `views/lab_sheet.py`, `assets/lab-check.css`): слева файлы, загрузка
+  и скачивание; справа лист с гильошем — правила по очереди, причина, ошибка по случаям, печать
+  с хэшем, штамп последним.
+- Шрифты Gloock и Work Sans (SIL OFL) лежат в `dashboard/static/fonts/lab/` вместе с лицензиями.
+- Скриншоты: `screens/stage2-*.png`.
+
+Скачиваемый сертификат (`certificate.html`) пишет `src/fusionmind_judge/certificate.py`, он входит
+в запечатанный набор файлов, поэтому его вид на этом этапе не менялся.
+
+## Этап 1: три варианта шага 4 «Check your own»
+
+Превью-страница `dashboard/design_preview.py` со стилями и шрифтами удалена на этапе 2 (вариант 3
+перенесён в лабу); она осталась в коммите 23998a3.
 Данные — те же выдуманные примеры (`dashboard/examples/`), проверенные тем же судьёй
 (`dashboard/backend/lab_check.py`); FAIR = `fair.csv`, CAUGHT = `scored-on-tuning-data.csv`.
 
-```bash
-streamlit run dashboard/design_preview.py
-```
 
-Адрес: `?v=1|2|3&state=fair|caught&theme=light|dark`, `&still=1` выключает анимацию.
-
-| Вариант | Идея | Шрифты (OFL, `fonts/`) | Акцент |
+| Вариант | Идея | Шрифты (OFL) | Акцент |
 |---|---|---|---|
 | 1. Protocol | Страница методического журнала: график ведёт, вердикт — строка результата рядом | Crimson Pro + Instrument Sans | кобальт |
 | 2. Console | Аннунциатор испытательного стенда: три лампы загораются по очереди, потом табло вердикта | Big Shoulders + Instrument Sans | плазменный голубой |
