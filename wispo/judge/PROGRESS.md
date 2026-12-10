@@ -168,3 +168,27 @@ lamp on the screen. If you want green, that is one new `good` token in `tokens.p
 `lab-variant-{1,2,3}-rig.png`, `lab-variant-1-rig-dark.png`, `lab-rig-cheat{2,3}.png`,
 `lab-judge-cheat{1,2,3}.png`, `lab-cert-empty.png`, `lab-cert-bayes.png`, `lab-cert-tampered.png` (red check),
 `lab-cert-restored.png`. Taken automatically with Playwright + Chromium against the running lab.
+
+---
+
+## G. QR site: prepared, NOT deployed
+
+Changes (in both the generated page and the builder, so a rebuild gives the same page):
+- `wispo-materials/v4/qr-site/index.html` and `wispo-materials/v4/_tools/build_site.py`:
+  - "opens Dec 10" removed; the Code button stays a non-link with the badge "private for now" while `CODE_OPEN = False`.
+    **`CODE_OPEN` was not switched on**: the repo is private. Once it is public: `CODE_OPEN = True` in `build_site.py`, rebuild, deploy.
+  - "Paper and abstract: coming soon." removed (the manuscript PDF is not on the site; whether to add it is the team's call).
+  - New first button **"Open the lab"** → https://fusionmind-lab.streamlit.app ("Try to rig a comparison and watch the judge catch it").
+    Buttons in a 2×2 grid; on a phone the lab comes first.
+- `wispo-materials/v4/_tools/TEAM.toml`: Yelzhan's role is "product, dashboard, design" (was "scientific decisions").
+  ⚠️ TEAM.toml is the single source for the kit: on the next `make_kit.ps1` the role also changes on the slides, the handout and in the answers.
+  The already generated slides/handout were **not** rebuilt.
+- Checked: the builder's banned-word list (`BANNED`) finds nothing on the page; screenshots
+  `screens/qr-site-desktop.png`, `screens/qr-site-phone.png`.
+- The "Open the lab" link only works after the Streamlit Cloud deploy (item A; main file `dashboard/lab_app.py`).
+
+Deploy command (on Yelzhan's PC, where Vercel is signed in; copy `index.html` from the repo into the v4\qr-site folder first, or rebuild):
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File C:\Projects\FusionMind-presentation\v4\_tools\deploy_site.ps1
+```
+Without the PowerShell wrapper, from the site folder: `npx --yes vercel@latest deploy --prod --yes`.
