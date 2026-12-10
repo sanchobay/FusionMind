@@ -1,0 +1,14 @@
+/* Step 4 of the lab: check your own comparison (views/lab_check.py). Colours only via tokens. */
+.stApp .st-key-lab-upload-row { max-width: 640px; }
+.stApp .st-key-lab-upload-row [data-testid="stFileUploaderDropzone"] { background: var(--key); border: 1px dashed var(--edge); border-radius: 4px; }
+.stApp .st-key-lab-check-side { display: flex; flex-direction: column; gap: var(--s3); }
+.stApp .st-key-lab-check-side .lab-paper { flex: 1 1 auto; }
+.stApp .st-key-lab-check-download .stDownloadButton button,
+.stApp .st-key-lab-check-download .stDownloadButton button:focus {
+  background: var(--run); color: var(--on-run); border-color: var(--ink); font-weight: 600; }
+.stApp .st-key-lab-check-download .stDownloadButton button:hover { background: var(--run); color: var(--on-run); border-color: var(--ink); }
+.stApp .stMainBlockContainer .lab-check-file { margin: 0 0 var(--s3); font: 400 var(--f14)/1.4 var(--mono); }
+.stApp .stMainBlockContainer .lab-check-answer { margin: var(--s3) 0 var(--s2); font: 600 var(--f28)/1.15 var(--sans); }
+.stApp .stMainBlockContainer .lab-check-list { margin: var(--s3) 0 0; padding-left: 1.1em; }
+.stApp .stMainBlockContainer .lab-check-where { margin: 0 0 var(--s2); font: 400 var(--f18)/1.4 var(--sans); }
+.stApp .st-key-lab-check-side .stamp { margin-top: var(--s4); }
