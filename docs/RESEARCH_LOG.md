@@ -745,6 +745,17 @@ Entries are append-only. Corrections are added as new entries that reference the
 - **Gate status** — G2 signed off by both teammates per this record. The tag `tier1-v1-prereg` is set by a human on `main` after this entry is merged. G2b and G4-E pending. No tune or test data accessed.
 - **Experiment configuration, hashes, seeds and run ID for this entry** — As in the pre-registration entry; `run_id` inapplicable.
 
+## 2026-12-10 (Asia/Almaty) — G2b: tier1-v1 gains lock
+
+- **Type** — Gains freeze (TRD §7.6 step 3, G2b).
+- **Tuning run (TRD §7.6 step 2)** — `run_id` `tier1-v1__tune__f61c82a50a11a134`, run by the operator Sanzhar Kuralbay on the recorded Mac from `main` at the `tier1-v1-prereg` tag, 2026-12-10 13:22:39–13:22:49 (+05). One invocation. Results committed unchanged on `g2/tune-results` and merged to `main` (`16cbdb4`).
+- **Gains lock** — `protocol/tier1-v1.gains.toml` sha256 `5dea0675b059093f78e379df055e3ac469263a6989a2272b729b633fd2015cbd`, written by `wispo/g2-prep/tools/make_gains_draft.py` from the committed manifest (sha256 `922fc39c84a5559a40ecc47fd7723fe4d066cdd48bc5e960f0e36cb92b4bde99`). It records `protocol_hash` `02440ec14f6201dd85a40038bc6589f428b2024c599a2ef6934e0dfff4d47aca` (the G2 prereg lock) and the gains of B1, B2, C and C_nom.
+- **Protected check (operator)** — `verify --gains-lock` printed: "Gains draft matches committed tuning evidence and frozen-code numerical replay."
+- **Observation** — Inapplicable. Tuned gains and tuning scores are tune-split artifacts, not evidence about the comparison (ADR-003, ADR-004).
+- **G2b sign-off (IMPLEMENTATION_PLAN §1.2)** — Pending.
+- **Status** — Tag `tier1-v1-gains` is set by a human on `main` after this entry is merged. Held-out test not started. G4-E pending.
+- **Seeds and configuration** — As in the pre-registration entry; tuning seed 20261201.
+
 ## Template for future entries
 - Date:
 - Type: decision / pre-registration / run / deviation / correction
