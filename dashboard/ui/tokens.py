@@ -31,6 +31,17 @@ LIGHT = {
     "on-run": "#1C1D20",
     "focus": "#1E3F9A",
     "bad": "#9E1B1B",
+    # the lab's "certificate" look (lab-sheet.css maps the roles above onto these)
+    "desk": "#CDD5CF",
+    "paper": "#FAFBF6",
+    "paper-2": "#EDF0E8",
+    "guilloche": "#D3DFD6",
+    "paper-ink": "#1F2A52",
+    "paper-ink-2": "#5C6683",
+    "paper-rule": "#C5CCD6",
+    "fair": "#1E7B4F",
+    "caught": "#B42318",
+    "shade": "#1F2A522E",
 }
 
 DARK = {
@@ -55,6 +66,16 @@ DARK = {
     "on-run": "#1C1D20",
     "focus": "#56C2E6",
     "bad": "#FF5C7A",
+    "desk": "#121826",
+    "paper": "#1B2335",
+    "paper-2": "#252F47",
+    "guilloche": "#243048",
+    "paper-ink": "#ECE8DC",
+    "paper-ink-2": "#A3A9BB",
+    "paper-rule": "#34405A",
+    "fair": "#5BD69B",
+    "caught": "#FF7466",
+    "shade": "#00000073",
 }
 
 THEMES = {"light": LIGHT, "dark": DARK}
@@ -63,7 +84,7 @@ THEMES = {"light": LIGHT, "dark": DARK}
 SPACE = (4, 8, 12, 16, 24, 32, 48, 64)
 TYPE = (12, 14, 16, 18, 20, 24, 28, 40, 56)
 
-# family, file, weight, stretch
+# family, file, weight, stretch. Files under lab/ are the lab's own (SIL OFL, licence beside them).
 FONTS = (
     ("Barlow", "barlow-latin-400-normal.woff2", "400", None),
     ("Barlow", "barlow-latin-500-normal.woff2", "500", None),
@@ -74,7 +95,11 @@ FONTS = (
         "100 800",
         "75% 112.5%",
     ),
+    ("Gloock", "lab/Gloock-Regular.ttf", "400", None),
+    ("Work Sans", "lab/WorkSans-Regular.ttf", "400", None),
+    ("Work Sans", "lab/WorkSans-Bold.ttf", "700", None),
 )
+FORMATS = {"woff2": "woff2", "ttf": "truetype"}
 
 
 def font_css() -> str:
@@ -85,7 +110,7 @@ def font_css() -> str:
             "font-style:normal",
             f"font-weight:{weight}",
             "font-display:block",
-            f"src:url({FONT_ROUTE}{file}) format('woff2')",
+            f"src:url({FONT_ROUTE}{file}) format('{FORMATS[file.rsplit('.', 1)[1]]}')",
         ]
         if stretch:
             parts.insert(3, f"font-stretch:{stretch}")

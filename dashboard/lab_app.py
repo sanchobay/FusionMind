@@ -75,6 +75,8 @@ st.html(
     + theme.asset("lab.css")
     + "\n"
     + theme.asset("lab-check.css")
+    + "\n"
+    + theme.asset("lab-sheet.css")
     + "\n</style>"
 )
 with st.container(key="fm-topbar", horizontal=True, vertical_alignment="center"):
@@ -102,6 +104,12 @@ with st.container(key="fm-topbar", horizontal=True, vertical_alignment="center")
                 on_click=_theme,
                 args=(name,),
             )
-with st.container(key="fm-main"), st.container(key=f"lab-scr-{step}-{look}"):
+with (
+    st.container(key="fm-main"),
+    st.container(
+        key=f"lab-theme-{theme_name}"
+    ),  # lab-sheet.css re-inks Streamlit's slider per theme
+    st.container(key=f"lab-scr-{step}-{look}"),
+):
     view.render(step, look)
 page.nameplate(False)

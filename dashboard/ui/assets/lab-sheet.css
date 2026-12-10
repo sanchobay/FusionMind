@@ -1,0 +1,124 @@
+/* The lab's "certificate" look (chosen 2026-12-10, dashboard/design/lab-redesign/). Loaded by
+   lab_app.py only, after lab.css and lab-check.css; dashboard/app.py keeps the bench look.
+   Top level, not nested. Colours only through tokens: the roles of the bench are mapped onto the
+   paper palette here, so the kit's parts (keys, lamps, screens, seal) take it without new markup. */
+
+:root {
+  --bench: var(--desk); --body: var(--desk); --key: var(--paper); --key-down: var(--paper-2); --edge: var(--paper-rule);
+  --bezel: var(--paper-ink); --ink: var(--paper-ink); --ink-2: var(--paper-ink-2);
+  --lcd: var(--paper); --lcd-ink: var(--paper-ink); --lcd-dim: var(--paper-ink-2); --lcd-grat: var(--paper-rule);
+  --run: var(--paper-ink); --run-edge: var(--paper-ink); --on-run: var(--paper); --focus: var(--paper-ink); --bad: var(--caught);
+  --sans: "Work Sans", "Segoe UI", system-ui, sans-serif;
+}
+
+/* the page is the desk: no instrument body, wider margins */
+.stApp .stMainBlockContainer { width: min(1400px, calc(100% - 2 * var(--s6))); padding: var(--s5) 0 var(--s6); background: none; border: 0; border-radius: 0; }
+.stApp .stMainBlockContainer > .stVerticalBlock { gap: var(--s5); }
+
+/* top bar: the name, the four steps as one line of progress, the theme as two quiet words */
+.stApp .st-key-fm-topbar .brand { font: 400 var(--f24)/1 "Gloock", Georgia, serif; letter-spacing: 0; }
+.stApp .st-key-fm-topbar .stButton button,
+.stApp .st-key-fm-topbar .stButton button:is(:hover, :focus, :active) {
+  min-height: var(--target); padding: 0 var(--s1); background: none; border: 0; border-radius: 0; box-shadow: none;
+  color: var(--ink-2); font: 400 var(--f16)/1.2 var(--sans); text-transform: none;
+}
+.stApp .st-key-fm-topbar .stButton button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.stApp .st-key-fm-topbar .stButton button[kind="primary"] { color: var(--ink); font-weight: 700; }
+.stApp .st-key-fm-modes { gap: 0; align-items: center; }
+.stApp .st-key-fm-modes > div + div { display: flex; align-items: center; }
+.stApp .st-key-fm-modes > div + div::before { content: ""; width: var(--s6); margin: 0 var(--s3); border-top: 1px dashed var(--ink-2); }
+.stApp .st-key-fm-modes .stButton button::before { width: 8px; height: 8px; border: 0; background: var(--ink-2); }
+.stApp .st-key-fm-modes .stButton button[kind="primary"]::before { width: 12px; height: 12px; background: none; border: 3px solid var(--ink); }
+.stApp .st-key-fm-tools { gap: var(--s3); padding-left: 0; border-left: 0; }
+.stApp .st-key-fm-tools .stButton button::before { display: none; }
+.stApp .st-key-fm-tools .stButton button[kind="primary"] { font-weight: 400; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+
+/* the head: the step's name engraved, one quiet line beside it */
+.stApp .stMainBlockContainer .lab-head h1 { font: 400 var(--f40)/1.05 "Gloock", Georgia, serif; }
+.stApp .stMainBlockContainer .lab-head .looking { color: var(--ink-2); }
+.stApp .stMainBlockContainer .lab-head .looking b { font-weight: 400; color: var(--ink-2); }
+.stApp .stMainBlockContainer .lab-headline { font: 400 var(--f56)/1.04 "Gloock", Georgia, serif; letter-spacing: -0.005em; }
+
+/* the demonstration notice: a ruled slip, first and as large as body text */
+.stApp .stMainBlockContainer .lab-notice { padding: var(--s3) var(--s4); background: var(--paper); border: 1px solid var(--edge); border-left: 4px solid var(--ink); border-radius: 2px; }
+.stApp .stMainBlockContainer .lab-notice-text { font-weight: 400; }
+.stApp .stMainBlockContainer .tag { font-weight: 700; letter-spacing: 0.02em; }
+
+/* screens become sheets of paper: square corners, one hairline frame inside, a soft shadow on the desk */
+.stApp .stMainBlockContainer .bezel { padding: 0; background: none; border-radius: 2px; box-shadow: 0 1px 2px var(--shade), 0 16px 40px -16px var(--shade); }
+.stApp .stMainBlockContainer .lab-lcd, .stApp .stMainBlockContainer .lab-paper { position: relative; border-radius: 2px; }
+.stApp .stMainBlockContainer .lab-lcd::after, .stApp .stMainBlockContainer .lab-paper::after {
+  content: ""; position: absolute; inset: var(--s2); border: 1px solid var(--edge); pointer-events: none; }
+.stApp .stMainBlockContainer .lab-paper { border: 0; box-shadow: 0 1px 2px var(--shade), 0 16px 40px -16px var(--shade); }
+.stApp .stMainBlockContainer .lab-panel-title { font: 400 var(--f16)/1.4 var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink-2); opacity: 1; }
+.stApp .stMainBlockContainer .lab-say { font: 400 var(--f28)/1.25 "Gloock", Georgia, serif; }
+.stApp .stMainBlockContainer .lab-q { font-weight: 400; }
+.stApp .stMainBlockContainer .lab-big { font: 400 var(--f56)/1.05 "Gloock", Georgia, serif; }
+.stApp .stMainBlockContainer .lab-readout dt { font: 400 var(--f14)/1.4 var(--sans); letter-spacing: 0; text-transform: none; }
+.stApp .stMainBlockContainer .lab-readout dd { font: 400 var(--f56)/1 "Gloock", Georgia, serif; font-variant-numeric: lining-nums tabular-nums; }
+
+/* the verdict is a stamp: double frame, engraved capitals, green only for fair and red only for caught.
+   It lands once when it appears (a new verdict is a new element). */
+.stApp .stMainBlockContainer .lab-verdict-word {
+  justify-self: start; padding: var(--s1) var(--s4) 0; border: 3px solid currentColor; outline: 1.5px solid currentColor; outline-offset: 3px; border-radius: 4px;
+  font: 400 var(--f40)/1.1 "Gloock", Georgia, serif; letter-spacing: 0.06em; text-transform: uppercase;
+  transform: rotate(-3deg); animation: lab-stamp 340ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.stApp .stMainBlockContainer .lab-verdict.is-big .lab-verdict-word { font-size: var(--f56); }
+.stApp .stMainBlockContainer .lab-verdict-word .lamp { display: none; }
+.stApp .stMainBlockContainer .lab-verdict.is-fair, .stApp .stMainBlockContainer .lab-paper .lab-verdict.is-fair { color: var(--fair); }
+.stApp .stMainBlockContainer .lab-verdict.is-bad { color: var(--caught); }
+.stApp .stMainBlockContainer .lab-verdict-why { margin-top: var(--s2); font-weight: 400; }
+@keyframes lab-stamp { from { opacity: 0; transform: rotate(-9deg) scale(1.6); } to { opacity: 1; transform: rotate(-3deg) scale(1); } }
+
+/* rules and file lists: a kept rule has a green ring, a broken one the red cross */
+.stApp .stMainBlockContainer .lamps li:not(.is-bad) .lamp:has(.fill) { color: var(--fair); }
+.stApp .stMainBlockContainer .lamps li:not(.is-bad) .lamp .fill { opacity: 0.18; }
+
+/* the seal of step 3: straight, a double rule, the hash beneath. Only verdicts are stamped at an angle */
+.stApp .stMainBlockContainer .stamp { transform: none; padding: var(--s1) var(--s3); border: 1.5px solid currentColor; outline: 1px solid currentColor; outline-offset: 3px; border-radius: 2px; font: 700 var(--f12)/1.6 var(--sans); letter-spacing: 0.06em; }
+.stApp .stMainBlockContainer .stamp.is-open { outline-style: dashed; }
+.stApp .stMainBlockContainer .stamp.is-bad { color: var(--caught); }
+
+/* step 2: the visitor's own comparison, as a ruled note */
+.stApp .stMainBlockContainer .lab-yours { padding: var(--s3) var(--s4); background: var(--paper); border: 1px solid var(--edge); border-left: 4px solid var(--fair); border-radius: 2px; }
+.stApp .stMainBlockContainer .lab-yours.is-bad { border: 1px solid var(--edge); border-left: 4px solid var(--caught); color: var(--ink); }
+.stApp .stMainBlockContainer .legend { text-transform: none; letter-spacing: 0; font-size: var(--f14); }
+
+/* keys: paper with a hairline, sentence case; the chosen one is inked */
+.stApp .stButton button, .stApp .stButton button:is(:hover, :focus, :active),
+.stApp .stDownloadButton button, .stApp .stDownloadButton button:is(:hover, :focus) {
+  border-radius: 4px; text-transform: none; font-weight: 400; }
+.stApp .stButton button[kind="primary"], .stApp .stButton button[kind="primary"]:is(:hover, :focus) {
+  background: var(--paper); color: var(--ink); border: 1.5px solid var(--ink); font-weight: 700; }
+.stApp .st-key-fm-topbar .stButton button[kind="primary"] { border: 0; background: none; }
+/* the one key that moves the story on: filled with ink */
+.stApp .st-key-lab-go .stButton button, .stApp .st-key-lab-go .stButton button:is(:focus, :hover, :active) { border-radius: 4px; font-weight: 700; }
+
+/* Streamlit's slider and switch take the ink. The track's fill is Streamlit's own gradient in its accent,
+   so it is re-inked with a filter, one per theme (lab_app.py names the theme in a container key). */
+.stApp [data-testid="stSlider"] [role="group"] > div > div:nth-child(2) { background: var(--ink) !important; }
+.stApp .st-key-lab-theme-light [data-testid="stSlider"] [role="group"] > div > div:first-child { filter: hue-rotate(200deg) saturate(0.55) brightness(0.42); }
+.stApp .st-key-lab-theme-dark [data-testid="stSlider"] [role="group"] > div > div:first-child { filter: grayscale(1) brightness(2.4); }
+.stApp .st-key-lab-theme-light [data-testid="stCheckbox"] label > div:first-of-type { filter: hue-rotate(200deg) saturate(0.55) brightness(0.42); }
+.stApp .st-key-lab-theme-dark [data-testid="stCheckbox"] label > div:first-of-type { filter: grayscale(1) brightness(2.4); }
+
+/* "More detail" and the nameplate: quiet */
+.stApp .stMainBlockContainer .lab-more summary { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 5px; }
+.stApp .stMainBlockContainer .nameplate { color: var(--ink-2); }
+
+@media (max-width: 899px) {
+  .stApp .stMainBlockContainer { width: calc(100% - 2 * var(--s3)); }
+  .stApp .stMainBlockContainer .lab-headline { font-size: var(--f40); }
+  .stApp .st-key-fm-modes > div + div::before { width: var(--s3); margin: 0 var(--s1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stApp .stMainBlockContainer .lab-verdict-word { animation: none; }
+}
+/* the slider's value sits above the thumb: room for it under the label */
+.stApp [data-testid="stSlider"] [role="group"] { margin-top: var(--s4); }
+/* the stamp lands again when the verdict turns (Streamlit keeps the element, so the keyframes differ) */
+@media (prefers-reduced-motion: no-preference) {
+  .stApp .stMainBlockContainer .lab-verdict.is-bad .lab-verdict-word { animation-name: lab-stamp-bad; }
+}
+@keyframes lab-stamp-bad { from { opacity: 0; transform: rotate(-9deg) scale(1.6); } to { opacity: 1; transform: rotate(-3deg) scale(1); } }

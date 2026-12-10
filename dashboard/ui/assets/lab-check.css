@@ -1,17 +1,141 @@
-/* Step 4 of the lab: check your own comparison (views/lab_check.py). Colours only via tokens. */
-.stApp .st-key-lab-upload-row { max-width: 640px; }
-.stApp .st-key-lab-upload-row [data-testid="stFileUploaderDropzone"] { background: var(--key); border: 1px dashed var(--edge); border-radius: 4px; }
-.stApp .st-key-lab-check-side { display: flex; flex-direction: column; gap: var(--s3); }
-.stApp .st-key-lab-check-side .lab-paper { flex: 1 1 auto; }
+/* Step 4 of the lab: check your own comparison (views/lab_check.py), answered as a certificate.
+   The rail on the left holds the files and the download; the sheet holds the answer. Tokens only. */
+
+.stApp .st-key-lab-desk { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--s6); align-items: start; }
+.stApp .st-key-lab-desk > div { width: auto; min-width: 0; }
+.stApp .st-key-lab-rail { position: sticky; top: var(--s4); gap: var(--s4); }
+
+/* the example files: a list with a mark, the chosen one inked */
+.stApp .st-key-lab-tabs { display: grid; gap: 0; }
+.stApp .st-key-lab-rail .st-key-lab-tabs .stButton button, .stApp .st-key-lab-rail .st-key-lab-tabs .stButton button:is(:hover, :focus, :active) {
+  justify-content: flex-start; gap: var(--s3); min-height: var(--target); padding: 0 var(--s1); background: none; border: 0;
+  border-bottom: 1px solid var(--edge); border-radius: 0; color: var(--ink-2); font: 400 var(--f16)/1.3 var(--sans); text-align: left; }
+.stApp .st-key-lab-rail .st-key-lab-tabs .stButton button::before { content: ""; flex: none; width: 12px; height: 12px; border: 1.5px solid currentColor; border-radius: 50%; }
+.stApp .st-key-lab-rail .st-key-lab-tabs .stButton button:hover { color: var(--ink); }
+.stApp .st-key-lab-rail .st-key-lab-tabs .stButton button[kind="primary"] { color: var(--ink); font-weight: 700; border: 0; border-bottom: 1px solid var(--edge); }
+.stApp .st-key-lab-rail .st-key-lab-tabs .stButton button > div { flex: 0 1 auto; width: auto; text-align: left; }
+.stApp .st-key-lab-rail .st-key-lab-tabs .stButton button[kind="primary"]::before { background: var(--ink); box-shadow: inset 0 0 0 2.5px var(--paper); }
+
+/* the upload: a dashed slip */
+.stApp .st-key-lab-upload-row [data-testid="stFileUploaderDropzone"] { padding: var(--s3); background: none; border: 1px dashed var(--ink-2); border-radius: 4px; }
+/* The upload key takes Streamlit's own white otherwise, which hides the light ink of the dark theme. */
+.stApp .st-key-lab-upload-row [data-testid="stFileUploaderDropzone"] button,
+.stApp .st-key-lab-upload-row [data-testid="stFileUploaderDropzone"] button:is(:hover, :focus, :active) {
+  background: var(--paper); color: var(--ink); border: 1px solid var(--edge); border-radius: 4px; box-shadow: none; }
+.stApp .st-key-lab-upload-row [data-testid="stFileUploaderDropzone"] button:hover { border-color: var(--ink-2); }
+.stApp .st-key-lab-upload-row [data-testid="stFileUploaderDropzone"] button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.stApp .st-key-lab-upload-row [data-testid="stFileUploaderDropzoneInstructions"] :is(span, small, div) { color: var(--ink-2); opacity: 1; }
+.stApp .st-key-lab-upload-row [data-testid="stWidgetLabel"] p { font: 400 var(--f14)/1.4 var(--sans); color: var(--ink-2); }
+
+/* the download: the one inked key of the step */
 .stApp .st-key-lab-check-download .stDownloadButton button,
-.stApp .st-key-lab-check-download .stDownloadButton button:focus {
-  background: var(--run); color: var(--on-run); border-color: var(--ink); font-weight: 600; }
-.stApp .st-key-lab-check-download .stDownloadButton button:hover { background: var(--run); color: var(--on-run); border-color: var(--ink); }
-.stApp .stMainBlockContainer .lab-check-file { margin: 0 0 var(--s3); font: 400 var(--f14)/1.4 var(--mono); }
-.stApp .stMainBlockContainer .lab-check-answer { margin: var(--s3) 0 var(--s2); font: 600 var(--f28)/1.15 var(--sans); }
-.stApp .stMainBlockContainer .lab-check-list { margin: var(--s3) 0 0; padding-left: 1.1em; }
-.stApp .stMainBlockContainer .lab-check-where { margin: 0 0 var(--s2); font: 400 var(--f18)/1.4 var(--sans); }
-.stApp .st-key-lab-check-side .stamp { margin-top: var(--s4); }
-/* A caught file: the judge's screen turns red, in the palette of the red "broken" text. */
-.stApp .stMainBlockContainer .lab-lcd.is-caught { background: var(--key); background: color-mix(in srgb, var(--bad) 13%, var(--key)); }
-.stApp .stMainBlockContainer .lab-lcd.is-caught.on-dark { background: var(--lcd); background: color-mix(in srgb, var(--bad) 17%, var(--lcd)); }
+.stApp .st-key-lab-check-download .stDownloadButton button:is(:focus, :hover, :active) {
+  justify-content: center; min-height: 52px; background: var(--ink); color: var(--paper); border: 1px solid var(--ink); border-radius: 4px; font-weight: 700; }
+
+/* the sheet: paper, a guilloche of two sets of fine rings, a double frame drawn square */
+.stApp .stMainBlockContainer .sh-sheet { position: relative; overflow: hidden; display: grid; gap: var(--s5); padding: var(--s7) var(--s7) var(--s6);
+  background: var(--paper); color: var(--ink); border-radius: 2px; box-shadow: 0 1px 2px var(--shade), 0 18px 48px -12px var(--shade); }
+.stApp .stMainBlockContainer .sh-guilloche { position: absolute; inset: 0; pointer-events: none;
+  background: repeating-radial-gradient(circle at 0% 0%, transparent 0 9px, var(--guilloche) 9px 10px),
+              repeating-radial-gradient(circle at 100% 110%, transparent 0 9px, var(--guilloche) 9px 10px);
+  -webkit-mask: linear-gradient(180deg, black 0, transparent 30%, transparent 75%, black 100%); mask: linear-gradient(180deg, black 0, transparent 30%, transparent 75%, black 100%); }
+.stApp .stMainBlockContainer .sh-sheet::after { content: ""; position: absolute; inset: var(--s4); border: 1px solid var(--ink); outline: 3px double var(--ink); outline-offset: 4px; opacity: 0.5; pointer-events: none; }
+.stApp .stMainBlockContainer .sh-sheet > :not(.sh-guilloche) { position: relative; }
+
+.stApp .stMainBlockContainer .sh-head { display: grid; justify-items: center; gap: var(--s2); text-align: center; }
+.stApp .stMainBlockContainer .sh-kicker { font: 400 var(--f14)/1.4 var(--sans); color: var(--ink-2); }
+.stApp .stMainBlockContainer .sh-title { font: 400 var(--f56)/1.04 "Gloock", Georgia, serif; }
+.stApp .stMainBlockContainer .sh-file { display: grid; gap: var(--s1); font: 400 var(--f14)/1.4 var(--mono); font-stretch: 87.5%; }
+.stApp .stMainBlockContainer .sh-methods { font: 400 var(--f16)/1.4 var(--sans); color: var(--ink-2); }
+
+/* the rules: three clauses in a row, ticked one after another */
+.stApp .stMainBlockContainer .sh-sheet .lamps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 780px); justify-self: center; border-top: 1px solid var(--edge); border-bottom: 1px solid var(--edge); }
+.stApp .stMainBlockContainer .sh-sheet .lamps li { display: grid; grid-template-columns: none; justify-items: center; align-content: start; gap: var(--s1); padding: var(--s4) var(--s2); border: 0; text-align: center; font-weight: 700;
+  animation: sh-ink 420ms both; animation-delay: 300ms; }
+.stApp .stMainBlockContainer .sh-sheet .lamps li + li { border-left: 1px solid var(--edge); }
+.stApp .stMainBlockContainer .sh-sheet .lamps li:nth-child(2) { animation-delay: 820ms; }
+.stApp .stMainBlockContainer .sh-sheet .lamps li:nth-child(3) { animation-delay: 1340ms; }
+.stApp .stMainBlockContainer .sh-sheet .lamps .lamp { width: 24px; height: 24px; }
+.stApp .stMainBlockContainer .sh-sheet .lamps .st { font: 400 var(--f14)/1.4 var(--sans); }
+.stApp .stMainBlockContainer .sh-sheet .lamps .is-bad .st { font-weight: 700; }
+@keyframes sh-ink { from { opacity: 0.12; } to { opacity: 1; } }
+
+.stApp .stMainBlockContainer .sh-why { justify-self: center; max-width: 46ch; text-align: center; font: 400 var(--f24)/1.3 "Gloock", Georgia, serif; }
+.stApp .stMainBlockContainer .sh-sheet.is-bad .sh-why { color: var(--ink); }
+.stApp .stMainBlockContainer .sh-terms { display: block; margin-top: var(--s2); font: 400 var(--f16)/1.4 var(--sans); color: var(--ink-2); }
+
+/* the drawing: error per case */
+.stApp .stMainBlockContainer .sh-exhibit { display: grid; gap: var(--s3); width: min(100%, 680px); justify-self: center; }
+.stApp .stMainBlockContainer .sh-exhibit svg { display: block; width: 100%; height: auto; }
+.stApp .stMainBlockContainer .sh-exhibit figcaption { font: 400 var(--f14)/1.45 var(--sans); color: var(--ink-2); }
+.stApp .stMainBlockContainer .sh-exhibit text { font-family: var(--sans); }
+.stApp .stMainBlockContainer .sh-m { fill: var(--ink); font-size: 14px; font-weight: 700; }
+.stApp .stMainBlockContainer :is(.sh-n, .sh-t) { fill: var(--ink-2); font-size: 12px; }
+.stApp .stMainBlockContainer .sh-note { fill: var(--caught); font-size: 12px; font-weight: 700; }
+.stApp .stMainBlockContainer .sh-base { stroke: var(--edge); }
+.stApp .stMainBlockContainer .sh-dot { fill: var(--ink-2); fill-opacity: 0.6; }
+.stApp .stMainBlockContainer .sh-dot.is-marked { fill: var(--caught); fill-opacity: 0.9; }
+.stApp .stMainBlockContainer .sh-mid { stroke: var(--ink); stroke-width: 2; }
+.stApp .stMainBlockContainer .sh-band { fill: var(--edge); fill-opacity: 0.6; }
+.stApp .stMainBlockContainer .sh-zero { stroke: var(--ink-2); stroke-dasharray: 2 3; }
+.stApp .stMainBlockContainer .sh-ci { fill: var(--fair); }
+.stApp .stMainBlockContainer .sh-ci-mid { fill: var(--paper); stroke: var(--fair); stroke-width: 2.5; }
+
+/* the foot: print of the seal, the seal in full, the round seal */
+.stApp .stMainBlockContainer .sh-foot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--edge); }
+.stApp .stMainBlockContainer .sh-print { width: 84px; height: 84px; }
+.stApp .stMainBlockContainer .sh-print rect { fill: var(--ink); }
+.stApp .stMainBlockContainer .sh-facts div { display: grid; gap: var(--s1); }
+.stApp .stMainBlockContainer .sh-facts dt { font: 400 var(--f14)/1.4 var(--sans); color: var(--ink-2); }
+.stApp .stMainBlockContainer .sh-hash { font: 400 var(--f14)/1.5 var(--mono); font-stretch: 87.5%; overflow-wrap: anywhere; }
+.stApp .stMainBlockContainer .sh-seal { width: 124px; height: 124px; }
+.stApp .stMainBlockContainer .sh-seal-o { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.stApp .stMainBlockContainer .sh-seal-i { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 1 3; }
+.stApp .stMainBlockContainer .sh-seal-ring { fill: var(--ink); font: 700 10.5px var(--sans); letter-spacing: 0.12em; }
+.stApp .stMainBlockContainer .sh-seal-word { fill: var(--ink); font: 400 22px "Gloock", Georgia, serif; }
+
+/* the stamp: double frame, ink that does not cover evenly; it lands after the third rule */
+.stApp .stMainBlockContainer .sh-stamp { position: relative; justify-self: center; padding: var(--s2) var(--s5) var(--s1);
+  font: 400 64px/1 "Gloock", Georgia, serif; letter-spacing: 0.06em; text-transform: uppercase;
+  border: 4px solid currentColor; outline: 2px solid currentColor; outline-offset: 4px; border-radius: 6px; transform: rotate(-9deg);
+  -webkit-mask: radial-gradient(circle at 30% 40%, black 0 55%, color-mix(in srgb, black 78%, transparent) 56% 100%), repeating-linear-gradient(-30deg, black 0 3px, color-mix(in srgb, black 86%, transparent) 3px 5px);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+  animation: sh-land 380ms cubic-bezier(0.3, 1.6, 0.5, 1) both; animation-delay: 1900ms; }
+/* on the drawing it lands over the right of the plot, where the cases thin out */
+.stApp .stMainBlockContainer .sh-exhibit { position: relative; }
+.stApp .stMainBlockContainer .sh-exhibit .sh-stamp { position: absolute; top: var(--s2); right: calc(-1 * var(--s4)); }
+.stApp .stMainBlockContainer .sh-stamp.is-fair { color: var(--fair); }
+.stApp .stMainBlockContainer .sh-stamp.is-bad { color: var(--caught); }
+@keyframes sh-land { from { opacity: 0; transform: rotate(-16deg) scale(2); } to { opacity: 0.92; transform: rotate(-9deg) scale(1); } }
+
+@media (max-width: 1099px) {
+  .stApp .st-key-lab-desk { grid-template-columns: minmax(0, 1fr); }
+  .stApp .st-key-lab-rail { position: static; }
+  .stApp .stMainBlockContainer .sh-sheet { padding: var(--s6) var(--s5); }
+  .stApp .stMainBlockContainer .sh-title { font-size: var(--f40); }
+  .stApp .stMainBlockContainer .sh-stamp { font-size: var(--f40); }
+}
+@media (max-width: 599px) {
+  .stApp .stMainBlockContainer .sh-sheet .lamps { grid-template-columns: minmax(0, 1fr); }
+  .stApp .stMainBlockContainer .sh-sheet .lamps li + li { border-left: 0; border-top: 1px solid var(--edge); }
+  .stApp .stMainBlockContainer .sh-foot { grid-template-columns: auto minmax(0, 1fr); }
+  .stApp .stMainBlockContainer .sh-seal { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stApp .stMainBlockContainer :is(.sh-sheet .lamps li, .sh-stamp) { animation: none; }
+}
+.stApp .st-key-lab-rail .st-key-lab-tabs > div, .stApp .st-key-lab-rail .st-key-lab-tabs .stButton { width: 100%; }
+/* without a drawing (a file that cannot be checked) the stamp stands on the sheet, smaller */
+.stApp .stMainBlockContainer .sh-sheet > .sh-stamp { margin: var(--s2) 0 var(--s5); font-size: var(--f40); }
+/* the uploaded file's slip: paper and ink in both themes */
+.stApp .st-key-lab-upload-row [data-testid="stFileChip"] { background: var(--paper); color: var(--ink); border: 1px solid var(--edge); border-radius: 4px; }
+.stApp .st-key-lab-upload-row [data-testid="stFileChip"] :is(div, small, span) { color: inherit; }
+.stApp .st-key-lab-upload-row [data-testid="stFileChip"] svg { color: var(--ink-2); }
+/* Streamlit keeps the sheet's elements when the next file is checked, so a running animation would not
+   start again: every other check uses a second copy of the keyframes, and the sequence replays. */
+@media (prefers-reduced-motion: no-preference) {
+  .stApp .stMainBlockContainer .sh-sheet.is-run-1 .lamps li { animation-name: sh-ink-2; }
+  .stApp .stMainBlockContainer .sh-sheet.is-run-1 .sh-stamp { animation-name: sh-land-2; }
+}
+@keyframes sh-ink-2 { from { opacity: 0.12; } to { opacity: 1; } }
+@keyframes sh-land-2 { from { opacity: 0; transform: rotate(-16deg) scale(2); } to { opacity: 0.92; transform: rotate(-9deg) scale(1); } }
