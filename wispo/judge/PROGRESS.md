@@ -192,3 +192,13 @@ Deploy command (on Yelzhan's PC, where Vercel is signed in; copy `index.html` fr
 powershell -NoProfile -ExecutionPolicy Bypass -File C:\Projects\FusionMind-presentation\v4\_tools\deploy_site.ps1
 ```
 Without the PowerShell wrapper, from the site folder: `npx --yes vercel@latest deploy --prod --yes`.
+
+---
+
+## E. Impact section: done
+
+`docs/IMPACT.md`: English (~180 words), a short Russian version for slides, and ready-made paragraphs for a slide, the QR site and the
+README, with where to put each. The principle is "Check first, then trust claims about AI". It states explicitly that the system checks
+whether a comparison is fair and does not prove that a method is superior. The application domains (drones, kilns/furnaces, medical pumps)
+are marked `[source needed]` / `[нужен источник]`: no source from `docs/citations.toml` covers them. No statistics, markets, quotes or
+"already deployed" claims. The QR site and the README were not edited for this item: the texts are in the file.
