@@ -1,0 +1,29 @@
+# DRAFT for G2 (prepared 2026-12-10, not approved). Values follow the Part B proposal in
+# docs/ADR-007.md ("Proposal recorded on December 7-8, 2026", U-19 / U-08 rows). At the G2 PR,
+# replace these two comment lines with the final header: the committed bytes are hashed in the lock.
+suite_version = "tier1-v1"
+suite_seed = 103
+test_split_id = 2
+epsilon = 0.000001
+L_min = 12
+
+[samples]
+dev = 4
+tune = 32    # draft: ADR-007 Part B, U-08 tuning batch (samples.tune=32)
+test = 400   # draft: ADR-007 Part B, U-19 (400 test cases per family)
+
+[[families]]
+id = "step"
+scenario_index = 0
+role = "primary"
+response_type = "step"
+u_init_rule = "equilibrium"
+profile = { disturbance_level = 0.0 }
+
+[[families]]
+id = "pulse"
+scenario_index = 1
+role = "supplementary"
+response_type = "disturbance"
+u_init_rule = "equilibrium"
+profile = { r_target = 2.0 }
