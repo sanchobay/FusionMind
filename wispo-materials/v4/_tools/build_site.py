@@ -4,7 +4,8 @@ Usage: python build_site.py --site <folder> [--handout <pdf>] [--cheat-film <mp4
 
 Files: index.html, fonts (with their OFL licences), media (two silent films and their first frames),
 the handout PDF. Nothing is fetched from the network by the page. The folder's .vercel link is kept.
-The page carries no result: the comparison is not run before WISPO.
+Result box: RESULT = None shows "not run yet". After the results commit, fill RESULT from summary.json
+(wispo/results/RESULT-PAGE.md); the outcome is recomputed with the project's decision rule before the page is written.
 Code button: until CODE_OPEN is True (the repository is public) the button is not a link.
 Lab button: the lab on Streamlit Cloud (LAB_URL).
 """
@@ -45,6 +46,74 @@ STANDS = (
     # canon b (Jury-Q29-Q30-EN-RU.md line 21): no claim about attempts until the operator's Form 04
     "Not yet: the rules are drafted, not frozen, and the final comparison is pending. "
     "We present no comparative result. The outcome will be reported whatever it shows.",
+)
+# The final comparison. None until the results commit (TRD 7.6 step 5); then copy the numbers from
+# results/tier1-v1/test/<run_id>/summary.json, comparisons[block "E-P", contrast ["C", "B2"]].metrics.iae
+# (wispo/results/RESULT-PAGE.md, section 1). Example of the fields, NOT a result:
+# RESULT = {"outcome": "<decide(...).outcome>", "low": L, "high": U, "c": left_only_failed, "b": right_only_failed,
+#           "j": both_failed, "n": n, "run_id": "<run_id>", "date": "YYYY-MM-DD", "commit": "<sha of the results commit>"}
+RESULT: dict | None = None
+REPO_SRC = V4.parents[1] / "src"  # the repository's src folder, for the decision rule
+# headline and sentence per rule (and per reason for rule 6), the same English as RESULT-PAGE.md section 3
+OUTCOME_TEXT = {
+    3: (
+        "C is practically superior in tracking.",
+        (
+            "The cross-entropy search (C) gave lower tracking error than the equal-budget grid search (B2) by more "
+            "than the practical margin, and C had no more exclusive failures than B2."
+        ),
+    ),
+    4: (
+        "B2 is practically superior in tracking.",
+        (
+            "The equal-budget grid search (B2) gave lower tracking error than the cross-entropy search (C) by more "
+            "than the practical margin, and B2 had no more exclusive failures than C. The hypothesis that C improves "
+            "tracking is not supported."
+        ),
+    ),
+    5: (
+        "Practical equivalence in tracking.",
+        (
+            "The whole 95% interval lies inside \u00b10.5 IAE: under the preregistered rule the difference between C "
+            "and B2 is too small to matter. The hypothesis that C improves tracking by a practically important amount "
+            "is not supported."
+        ),
+    ),
+    1: (
+        "Inconclusive for tracking: {controllers} exceeded the 5% failure cap.",
+        (
+            "More than 20 of 400 cases failed for {controllers}, so by the preregistered rule no tracking claim is "
+            "made. All outputs and failure diagnostics are kept."
+        ),
+    ),
+    2: (
+        "Inconclusive for tracking: the interval is not bounded.",
+        (
+            "An end of the 95% interval is missing or unbounded (failures push it to infinity), so the rule cannot "
+            "place it against the margin."
+        ),
+    ),
+    "6-margin": (
+        "Inconclusive for tracking.",
+        (
+            "The 95% interval reaches or crosses the \u00b10.5 margin, so the data neither show a practically "
+            "important difference nor rule one out."
+        ),
+    ),
+    "6-failures": (
+        "Inconclusive for tracking: the method ahead on error failed more often.",
+        (
+            "The interval is beyond the margin, but the method it favours had more cases where only it failed "
+            "({c} for C, {b} for B2). The rule does not let lower error outweigh more failures."
+        ),
+    ),
+}
+NOT_RUN = (
+    "Final comparison: not run yet.",
+    (
+        "The rules are drafted, not frozen. The outcome will be posted here whatever it shows: C ahead, B2 ahead, "
+        "no practical difference, or no conclusion."
+    ),
 )
 GENERATED = ("index.html", HANDOUT_NAME, "fonts", "media")
 # words and marks that must not appear in the visible text of the page
@@ -91,6 +160,58 @@ def copy_film(source: Path, target: Path, frame: Path) -> None:
     )
 
 
+def _decide(result: dict):
+    """The project's decision rule (fusionmind_devanalysis.decision, read only) applied to the result's numbers."""
+    if str(REPO_SRC) not in sys.path:
+        sys.path.insert(0, str(REPO_SRC))
+    from fusionmind_devanalysis.decision import decide
+
+    return decide(result["low"], result["high"], c_only=result["c"], b_only=result["b"], both=result["j"], n=result["n"])
+
+
+def _bound(value) -> str:
+    if isinstance(value, str):  # "-unbounded" / "+unbounded" as written by the core
+        return value.replace("-", "\u2212")
+    return f"{value:+.3f}".replace("-", "\u2212")
+
+
+def result_section(result: dict | None) -> str:
+    """The result box: "not run yet", or the outcome with its interval, failures, run ID, date and commit."""
+    if result is None:
+        head, text = NOT_RUN
+        return (f'<section class="result pend" id="result" aria-label="Result"><p class="rk">{esc(head)}</p>'
+                f'<p>{esc(text)}</p></section>')
+    need = ("outcome", "low", "high", "c", "b", "j", "n", "run_id", "date", "commit")
+    missing = [k for k in need if k not in result]
+    if missing:
+        raise SystemExit(f"STOPPED: RESULT lacks {', '.join(missing)}")
+    decision = _decide(result)
+    if decision.outcome != result["outcome"]:
+        raise SystemExit(f"STOPPED: RESULT says {result['outcome']!r}, the rule gives {decision.outcome!r}")
+    key = decision.rule
+    if key == 6:
+        key = "6-failures" if "more failures" in decision.reason else "6-margin"
+    names = {"cross-entropy": "C", "grid": "B2"}
+    controllers = " and ".join(names[x] for x in decision.over_cap)
+    head, text = (t.format(controllers=controllers, c=result["c"], b=result["b"]) for t in OUTCOME_TEXT[key])
+    sha = str(result["commit"])
+    commit = (f'<a href="{esc(CODE_URL)}/commit/{esc(sha)}" rel="noopener">{esc(sha[:12])}</a>' if CODE_OPEN
+              else f'<span class="nw">{esc(sha[:12])}</span> (private repository)')
+    facts = (
+        f"95% interval of the median difference in IAE (C minus B2): [{_bound(result['low'])}, {_bound(result['high'])}]; "
+        f"practical margin \u00b10.5."
+    )
+    fails = f"Failures: C only {result['c']}, B2 only {result['b']}, both {result['j']} (of {result['n']} paired cases; cap 20 per method)."
+    return (
+        '<section class="result" id="result" aria-label="Result">'
+        f'<p class="rk">Final comparison (tracking, C \u2212 B2): {esc(head)}</p><p>{esc(text)}</p>'
+        f'<p class="rf">{esc(facts)}<br>{esc(fails)}<br>Run {esc(str(result["run_id"]))}, {esc(str(result["date"]))}. '
+        f"Results commit: {commit}.</p>"
+        "<p class=\"rf\">One protected run on a dimensionless one-equation test bench; it says nothing about fusion hardware.</p>"
+        "</section>"
+    )
+
+
 CSS = """
 @font-face { font-family: "Display"; font-weight: 400; src: url("fonts/BigShoulders-Regular.ttf") format("truetype"); font-display: swap; }
 @font-face { font-family: "Display"; font-weight: 700; src: url("fonts/BigShoulders-Bold.ttf") format("truetype"); font-display: swap; }
@@ -125,6 +246,12 @@ a.btn:focus-visible { box-shadow: 0 0 0 2px var(--cyan); }
 .badge { display: inline-block; margin-top: 10px; padding: 5px 8px; background: var(--orange); color: #1A0E02;
          font: 400 12px/1 "Mono", ui-monospace, monospace; }
 .soon { margin: 10px 0 0; color: var(--dim); font-size: 15px; }
+.result { margin-top: 22px; padding: 16px 18px; border: 2px solid var(--cyan); border-radius: 4px; background: var(--deep); }
+.result.pend { border-color: var(--orange); border-style: dashed; }
+.result p { margin: 0 0 8px; max-width: 860px; }
+.result .rk { font: 700 clamp(22px, 5.4vw, 30px)/1.15 "Display", sans-serif; }
+.result .rf { color: var(--dim); font: 400 13px/1.6 "Mono", ui-monospace, monospace; margin: 0; }
+.result a { color: var(--cyan); }
 section { margin-top: 44px; }
 h2 { font: 700 clamp(32px, 8vw, 46px)/1 "Display", sans-serif; margin: 0 0 14px; }
 .films { display: grid; gap: 26px; }
@@ -149,9 +276,11 @@ footer p { margin: 0 0 4px; }
 """
 
 
-def build_html(team: tm.Team, cheat_seconds: int | None, offline_seconds: int | None) -> str:
+def build_html(team: tm.Team, cheat_seconds: int | None, offline_seconds: int | None,
+               result: dict | None = None) -> str:
     pend = ' class="pend"'
-    status = "".join(f'<li{pend if s == "experiments pending" else ""}><i></i>{esc(s)}</li>' for s in STATUS)
+    shown = STATUS if result is None else (*STATUS[:-1], "final comparison reported")
+    status = "".join(f'<li{pend if s == "experiments pending" else ""}><i></i>{esc(s)}</li>' for s in shown)
     code_text = CODE_URL.removeprefix("https://")
     if CODE_OPEN:
         code = (f'<a class="btn" href="{esc(CODE_URL)}" rel="noopener"><span class="k">Code</span>'
@@ -186,8 +315,15 @@ def build_html(team: tm.Team, cheat_seconds: int | None, offline_seconds: int | 
         "After one newline is added, the file check rejects it: the fingerprint does not match.</figcaption></figure>"
         "</div></section>"
     )
+    told = STANDS if result is None else (
+        STANDS[0],
+        (
+            "Done: the final comparison was run once by the frozen rules. The outcome is in the box at the top, "
+            "whatever it shows."
+        ),
+    )
     stands = "".join(
-        f"<p><b>{esc(s.split(': ', 1)[0])}:</b> {esc(s.split(': ', 1)[1])}</p>" for s in STANDS
+        f"<p><b>{esc(s.split(': ', 1)[0])}:</b> {esc(s.split(': ', 1)[1])}</p>" for s in told
     )
     members = "".join(
         f"<li><b>{esc(m.name)}</b><span>{esc(m.place)}"
@@ -211,10 +347,10 @@ def build_html(team: tm.Team, cheat_seconds: int | None, offline_seconds: int | 
         f'<p class="sub">{esc(tm.SUBTITLE)}</p>'
         f'<p class="main">{esc(tm.MAIN_LINE)}</p>'
         f'<ul class="status" aria-label="Status">{status}</ul>'
-        f"{actions}{films}"
+        f"{result_section(result)}{actions}{films}"
         f'<section class="stands"><h2>Where it stands</h2>{stands}</section>'
         f'<section class="team"><h2>Team</h2><ul>{members}</ul></section>'
-        f'<footer><p>FusionMind · research prototype · experiments pending</p>{ai}</footer>'
+        f'<footer><p>FusionMind · research prototype · {"experiments pending" if result is None else "final comparison reported"}</p>{ai}</footer>'
         "</main></body></html>"
     )
 
@@ -252,7 +388,7 @@ def main(argv: list[str]) -> int:
     copy_film(cheat_film, site / "media" / "try-to-cheat.mp4", site / "media" / "try-to-cheat.jpg")
 
     team = tm.load()
-    page = build_html(team, film_seconds(cheat_film), film_seconds(OFFLINE_FILM))
+    page = build_html(team, film_seconds(cheat_film), film_seconds(OFFLINE_FILM), RESULT)
     (site / "index.html").write_text(page, encoding="utf-8", newline="\n")
     # never upload the CLI's link folder, token files or git files
     (site / ".vercelignore").write_text(".env*\n.vercel\n.gitignore\n.vercelignore\n", encoding="utf-8", newline="\n")

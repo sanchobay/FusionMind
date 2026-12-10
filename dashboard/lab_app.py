@@ -1,11 +1,12 @@
-"""FusionMind lab: rig a comparison, watch the judge catch it, check a certificate.
+"""FusionMind lab: rig a comparison, watch the judge catch it, check a certificate,
+check your own comparison.
 
 Run from the repository root (offline, telemetry off):
     python dashboard/run_lab.py
 or, as Streamlit Cloud does, ``streamlit run dashboard/lab_app.py``.
 
 The step, the look of the first step and the theme are in the address:
-``?step=rig|judge|cert&look=1|2|3&theme=light|dark``. Look 2 is the default
+``?step=rig|judge|cert|check&look=1|2|3&theme=light|dark``. Look 2 is the default
 (chosen by Yelzhan on 2026-12-10); looks 1 and 3 stay available through ``?look=``.
 """
 
@@ -69,7 +70,13 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 page.css(theme_name)
-st.html("<style>\n" + theme.asset("lab.css") + "\n</style>")
+st.html(
+    "<style>\n"
+    + theme.asset("lab.css")
+    + "\n"
+    + theme.asset("lab-check.css")
+    + "\n</style>"
+)
 with st.container(key="fm-topbar", horizontal=True, vertical_alignment="center"):
     st.markdown(
         '<p class="brand" translate="no">FusionMind lab</p>'

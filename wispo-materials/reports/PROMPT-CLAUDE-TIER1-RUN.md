@@ -33,7 +33,7 @@ Check and report each item with file:line evidence. Do not generate, sample or r
   - training: tuning batch = tune split, step index 0, samples 0–31 (n_T = 32), same ordered inputs for B2 and C; budgets M = 1000 each; grid 10×10×10; CEM P=50, E=5, σ0 0.25, σmin 0.02, seed 20261201; bounds Kp [0.05, 2.5], Ki [0, 0.6], Kd [0, 2.0];
   - what is reported: outcome verbatim, CI, median Δ, c/b/j failure counts and rates, both-OK descriptive analysis, list of keys with Δ > 0, run id, attempt id, frozen preregistration commit hash, code commit, config hashes, environment pin, attempt start/end times in Asia/Almaty.
 - Anything not fixed by a source: list it under "Open — needs a human decision". Do not fill it in.
-- **Do not `git add`/`git commit`** (AGENTS.md rule 9). Print the exact PowerShell commit commands for Elzhan (author `elzhan.2401@gmail.com`, trailer `Co-Authored-By: Claude <noreply@anthropic.com>`). The freeze hash is whatever commit Elzhan makes.
+- **Do not `git add`/`git commit`** (AGENTS.md rule 9). Print the exact PowerShell commit commands for Elzhan (author `[e-mail removed]`, trailer `Co-Authored-By: Claude <noreply@anthropic.com>`). The freeze hash is whatever commit Elzhan makes.
 
 ## Gate 2 — the single attempt (only if Gate 0 is fully green AND Elzhan's freeze commit exists)
 - Record the freeze commit hash (`git rev-parse`) before starting.

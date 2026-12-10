@@ -1,6 +1,7 @@
 """The lab: three steps, one question each, one main key, one large answer.
 
-Steps (backend/lab.py): "Rig it", "The judge", "Certificate". The first step has
+Steps (backend/lab.py): "Rig it", "The judge", "Certificate", and "Check your own"
+(views/lab_check.py). The first step has
 three looks (``?look=1|2|3``); look 2 is the default (chosen by Yelzhan,
 ``DEFAULT_LOOK`` in lab_app.py). Looks 1 and 3 redraw the first step only.
 
@@ -422,6 +423,11 @@ def render(step: str, look: str) -> None:
             '<div class="head">', '<div class="head lab-head">', 1
         )
     )
+    if step == "check":  # step 4 lives in views/lab_check.py
+        from dashboard.views import lab_check
+
+        lab_check.render()
+        return
     if step != "cert":
         page.html(_notice())
     if step == "rig":

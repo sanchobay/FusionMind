@@ -5,7 +5,8 @@ The lab tells one story in three steps:
 1. rig a comparison (``fusionmind_judge.cheats``, made-up data, fixed seed);
 2. the judge checks the set-up and runs its own comparison by the rules;
 3. a check certificate for a practice run of a plugged-in tuner
-   (``fusionmind_judge.certificate``), and what one changed byte does to it.
+   (``fusionmind_judge.certificate``), and what one changed byte does to it;
+4. check your own comparison: a CSV of per-case errors (backend/lab_check.py).
 
 Every file of step 3 lives in a temporary folder that is deleted when the
 demonstration closes. Nothing in the project's results folder is read or written here.
@@ -34,6 +35,7 @@ STEPS = (
     ("rig", "Rig it"),
     ("judge", "The judge"),
     ("cert", "Certificate"),
+    ("check", "Check your own"),
 )
 STEP_SLUGS = tuple(slug for slug, _ in STEPS)
 STEP_LABELS = dict(STEPS)
@@ -41,11 +43,13 @@ QUESTIONS = {
     "rig": "Can you make one method look better?",
     "judge": "What does a fair test say?",
     "cert": "Can a changed file go unnoticed?",
+    "check": "Is your comparison fair?",
 }
 LOOKING = {
     "rig": "two copies of one search. Any gap between them is made by the cheat.",
     "judge": "both methods run again, this time by the judge's rules.",
     "cert": "one practice run, sealed. Change one byte and the check fails.",
+    "check": "your own file of per-case errors, checked by the same three rules.",
 }
 
 # Step 3: the tuners a visitor can certify (open bench names) and how they are called.

@@ -5,6 +5,8 @@ gatherUsageStats = false
 # Serve dashboard/static (the fonts under /app/static/fonts/) also when the app is
 # started with "streamlit run dashboard/lab_app.py", as Streamlit Cloud does, without run.py.
 enableStaticServing = true
+# Step 4 of the lab takes an uploaded CSV of per-case errors; 5 MB is plenty (dashboard/backend/lab_check.py).
+maxUploadSize = 5
 
 [theme]
 # The run key's orange (dashboard/ui/tokens.py, LIGHT["run"]) for Streamlit's own sliders and
