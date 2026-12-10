@@ -1,6 +1,13 @@
 /* Step 4 of the lab: check your own comparison (views/lab_check.py). Colours only via tokens. */
 .stApp .st-key-lab-upload-row { max-width: 640px; }
 .stApp .st-key-lab-upload-row [data-testid="stFileUploaderDropzone"] { background: var(--key); border: 1px dashed var(--edge); border-radius: 4px; }
+/* The upload key takes Streamlit's own white otherwise, which hides the light ink of the dark theme. */
+.stApp .st-key-lab-upload-row [data-testid="stFileUploaderDropzone"] button,
+.stApp .st-key-lab-upload-row [data-testid="stFileUploaderDropzone"] button:is(:hover, :focus, :active) {
+  background: var(--body); color: var(--ink); border: 1px solid var(--edge); box-shadow: none; }
+.stApp .st-key-lab-upload-row [data-testid="stFileUploaderDropzone"] button:hover { border-color: var(--ink-2); }
+.stApp .st-key-lab-upload-row [data-testid="stFileUploaderDropzone"] button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.stApp .st-key-lab-upload-row [data-testid="stFileUploaderDropzoneInstructions"] :is(span, small, div) { color: var(--ink-2); opacity: 1; }
 .stApp .st-key-lab-check-side { display: flex; flex-direction: column; gap: var(--s3); }
 .stApp .st-key-lab-check-side .lab-paper { flex: 1 1 auto; }
 .stApp .st-key-lab-check-download .stDownloadButton button,
