@@ -170,7 +170,7 @@ CHEATS = (
         "Keep only the luckiest run",
         "What if Method A runs many times and keeps only its best run?",
         Setup(budget_a=5, budget_b=5, seeds_tried_a=20),
-        "Runs of Method A to pick the best from (Method B runs once)",
+        "Runs of Method A, best one kept (Method B runs once)",
     ),
 )
 CHEAT = {cheat.key: cheat for cheat in CHEATS}

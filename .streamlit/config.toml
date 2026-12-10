@@ -5,3 +5,8 @@ gatherUsageStats = false
 # Serve dashboard/static (the fonts under /app/static/fonts/) also when the app is
 # started with "streamlit run dashboard/lab_app.py", as Streamlit Cloud does, without run.py.
 enableStaticServing = true
+
+[theme]
+# The run key's orange (dashboard/ui/tokens.py, LIGHT["run"]) for Streamlit's own sliders and
+# switches when the app starts without run.py; dashboard/tests/test_lab.py keeps the two in step.
+primaryColor = "#F05A0A"

@@ -39,13 +39,13 @@ STEP_SLUGS = tuple(slug for slug, _ in STEPS)
 STEP_LABELS = dict(STEPS)
 QUESTIONS = {
     "rig": "Can you make one method look better?",
-    "judge": "Did the judge catch it?",
-    "cert": "Can you trust a run you did not see?",
+    "judge": "What does a fair test say?",
+    "cert": "Can a changed file go unnoticed?",
 }
 LOOKING = {
-    "rig": "two copies of the same search, compared the way a cheater would compare them.",
-    "judge": "the rules the judge checks, and its own comparison run by those rules.",
-    "cert": "a certificate for one practice run, and the check that re-reads every file.",
+    "rig": "two copies of one search. Any gap between them is made by the cheat.",
+    "judge": "both methods run again, this time by the judge's rules.",
+    "cert": "one practice run, sealed. Change one byte and the check fails.",
 }
 
 # Step 3: the tuners a visitor can certify (open bench names) and how they are called.
@@ -101,10 +101,12 @@ def verdict_sentence(t: cheats.Trial) -> str:
 
 
 def protocol_sentence(v: cheats.Verdict) -> str:
-    return (
-        f"The judge's own run: {v.budget} tries each, {v.cases} new cases, "
-        f"one seed fixed in advance. Answer: {v.words}."
-    )
+    return f"Fair re-run: {v.words}."
+
+
+def fair_terms(v: cheats.Verdict) -> str:
+    """The judge's rules for its own run, in one short line."""
+    return f"{v.budget} tries each · {v.cases} new cases · seed fixed in advance"
 
 
 def rule_rows(t: cheats.Trial) -> list[tuple[str, str, str]]:
@@ -195,6 +197,7 @@ __all__ = [
     "CertDemo",
     "CertState",
     "claim_sentence",
+    "fair_terms",
     "knob_range",
     "protocol_sentence",
     "rule_rows",

@@ -5,7 +5,8 @@ Run from the repository root (offline, telemetry off):
 or, as Streamlit Cloud does, ``streamlit run dashboard/lab_app.py``.
 
 The step, the look of the first step and the theme are in the address:
-``?step=rig|judge|cert&look=1|2|3&theme=light|dark``. Look 1 is the default.
+``?step=rig|judge|cert&look=1|2|3&theme=light|dark``. Look 2 is the default
+(chosen by Yelzhan on 2026-12-10); looks 1 and 3 stay available through ``?look=``.
 """
 
 from __future__ import annotations
@@ -25,6 +26,8 @@ from dashboard.backend import lab
 from dashboard.ui import page, theme
 from dashboard.views import lab as view
 
+DEFAULT_LOOK = "2"  # the design chosen for the jury: claim and judge side by side
+
 
 def _param(name: str, allowed: tuple[str, ...], default: str) -> str:
     value = st.query_params.get(name, default)
@@ -36,7 +39,7 @@ def _state() -> tuple[str, str, str]:
     if ss.get("lab_step") not in lab.STEP_SLUGS:
         ss["lab_step"] = _param("step", lab.STEP_SLUGS, lab.STEP_SLUGS[0])
     if ss.get("lab_look") not in view.LOOKS:
-        ss["lab_look"] = _param("look", view.LOOKS, view.DEFAULT_LOOK)
+        ss["lab_look"] = _param("look", view.LOOKS, DEFAULT_LOOK)
     if ss.get("fm_theme") not in theme.THEMES:
         ss["fm_theme"] = _param("theme", theme.THEMES, theme.DEFAULT_THEME)
     return ss["lab_step"], ss["lab_look"], ss["fm_theme"]

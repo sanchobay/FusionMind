@@ -90,7 +90,8 @@ def test_every_step_has_one_name_one_question_and_one_orange_key(step, look):
     assert f">{lab.STEP_LABELS[step]}</h1>" in markup
     assert lab.QUESTIONS[step] in _visible(markup)
     keys = [b for b in at.button if b.key == "lab-go"]
-    assert len(keys) == (1 if step != "cert" and look == "1" or step == "judge" else 0)
+    expected = {"rig": 0 if look == "3" else 1, "judge": 1, "cert": 0}[step]
+    assert len(keys) == expected
 
 
 @pytest.mark.parametrize(("step", "look"), SCREENS[:4])
@@ -137,9 +138,8 @@ def test_the_judge_catches_the_cheat_and_answers_by_the_rules():
     at.button(key="lab-go").click().run()
     assert at.session_state["lab_step"] == "judge"
     text = _visible(_text(at))
-    assert "Caught" in text or "CAUGHT" in text.upper()
-    assert "Method A had 50 tries, Method B 5." in text
-    assert "Answer: No practical difference." in text
+    assert "Your comparison: caught. Method A had 50 tries, Method B 5." in text
+    assert "Fair re-run" in text and "No practical difference" in text
 
 
 def test_a_fair_knob_gives_a_fair_verdict():
@@ -252,3 +252,34 @@ def test_the_lab_is_offline():
             re.findall(r"https?://[^\s\"')]+", path.read_text(encoding="utf-8"))
         )
         assert found <= allowed, (path.name, found - allowed)
+
+
+# ---- Streamlit Cloud (no run.py) ----------------------------------------------------------
+
+
+def _config() -> dict:
+    import tomllib
+
+    return tomllib.loads(
+        (DASH.parent / ".streamlit" / "config.toml").read_text("utf-8")
+    )
+
+
+def test_fonts_are_served_without_run_py():
+    """Streamlit Cloud starts the app with 'streamlit run': the config serves dashboard/static."""
+    assert _config()["server"]["enableStaticServing"] is True
+
+
+def test_the_accent_of_the_config_is_the_run_key_token():
+    from dashboard.ui import tokens
+
+    assert _config()["theme"]["primaryColor"] == tokens.LIGHT["run"]
+
+
+def test_look_two_is_the_default():
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert at.session_state["lab_look"] == "2"
+    assert at.session_state["lab_step"] == "rig"
+    assert (
+        next(b for b in at.button if b.key == "lab-go").label == "See the fair re-run"
+    )

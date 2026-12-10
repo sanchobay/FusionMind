@@ -108,3 +108,15 @@
   font: 500 var(--f16)/1.2 var(--sans); text-transform: lowercase;
 }
 .stApp .stDownloadButton button :is(div, p, span) { margin: 0; font: inherit; color: inherit; }
+
+/* look 2 (default): the knob right under the cheat keys, the next key under the two panels */
+.stApp .st-key-lab-knob-row { max-width: 560px; }
+.stApp .st-key-lab-next { width: min(100%, var(--ctl)); margin-left: auto; }
+/* step 2: one large answer */
+.stApp .stMainBlockContainer .lab-big { margin: 0; font: 600 var(--f56)/1.05 var(--sans); color: var(--lcd-ink); text-wrap: balance; }
+.stApp .stMainBlockContainer .lab-yours { margin: 0 0 var(--s2); padding: var(--s3); border: 1px solid var(--edge); border-radius: 6px; font: 500 var(--f16)/1.4 var(--sans); color: var(--ink); }
+.stApp .stMainBlockContainer .lab-yours.is-bad { border: 2px solid var(--bad); color: var(--bad); }
+@media (max-width: 899px) {
+  .stApp .stMainBlockContainer .lab-big { font-size: var(--f40); }
+  .stApp .st-key-lab-next { width: 100%; }
+}

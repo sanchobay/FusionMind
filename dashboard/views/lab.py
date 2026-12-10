@@ -1,8 +1,8 @@
 """The lab: three steps, one question each, one main key, one large answer.
 
 Steps (backend/lab.py): "Rig it", "The judge", "Certificate". The first step has
-three looks for the design choice (``?look=1|2|3``); look 1 is the one the whole
-lab is built on, looks 2 and 3 redraw the first step only.
+three looks (``?look=1|2|3``); look 2 is the default (chosen by Yelzhan,
+``DEFAULT_LOOK`` in lab_app.py). Looks 1 and 3 redraw the first step only.
 
 Everything a visitor reads here is in plain words. Details sit behind
 "More detail" disclosures.
@@ -18,7 +18,6 @@ from dashboard.backend import lab
 from dashboard.ui import kit, page
 
 LOOKS = ("1", "2", "3")
-DEFAULT_LOOK = "1"
 CHEAT_KEY = "lab_cheat"
 CERT_KEY = "lab_cert"  # the lab.CertDemo under way, if any
 DEFAULT_CHEAT = "budget"
@@ -102,7 +101,8 @@ def _protocol_details(v) -> str:
     return _details(
         "More detail: how the judge decides",
         "<p>The judge runs both methods again by its rules and compares them case by case "
-        f"on {v.cases} new cases. It looks at the middle of the case-by-case differences "
+        f"on {v.cases} new cases. Mean error: Method A {_num(v.claim.error_a)}, "
+        f"Method B {_num(v.claim.error_b)}. It looks at the middle of the case-by-case differences "
         f"(Method A minus Method B): {_num(v.median_gap)}, likely between "
         f"{_num(low)} and {_num(high)}. A difference smaller than {v.margin:g} "
         "is too small to matter in this made-up world.</p>"
@@ -175,28 +175,35 @@ def _rig_look1() -> None:
 
 
 def _rig_look2() -> None:
+    """Pick a cheat, turn its one knob, and see the claim and the judge side by side."""
     t = current_trial()
     with st.container(key="lab-tabs", horizontal=True):
         _cheat_keys("lab-cheat")
+    with st.container(key="lab-knob-row"):
+        _knob(current_cheat())
     left = (
         '<div class="bezel fill"><div class="lcd lab-lcd">'
-        '<h2 class="lab-panel-title">What the cheater reports</h2>'
+        '<h2 class="lab-panel-title">The cheater says</h2>'
         f'<p class="lab-say">{escape(lab.claim_sentence(t.claim))}</p>'
         f"{_readout(t.claim)}</div></div>"
     )
     right = (
         '<div class="lab-paper">'
-        '<h2 class="lab-panel-title">What the judge says</h2>'
+        '<h2 class="lab-panel-title">The judge says</h2>'
         f"{_verdict_block(t)}"
-        f"{kit.lamps(lab.rule_rows(t), 'The rules the judge checks')}"
-        f'<p class="lab-dim">{escape(lab.protocol_sentence(t.verdict))}</p></div>'
+        f"{kit.lamps(lab.rule_rows(t), 'The rules the judge checks')}</div>"
     )
     with st.container(key="lab-pair"):
         page.html(left)
         page.html(right)
-    with st.container(key="lab-knob-row"):
-        _knob(current_cheat())
-    page.html(f'<p class="lab-foot">{escape(lab.SAME_SEARCH)}</p>')
+    with st.container(key="lab-next"):
+        st.button(
+            "See the fair re-run",
+            key="lab-go",
+            width="stretch",
+            on_click=_go,
+            args=("judge",),
+        )
 
 
 # ---- step 1, look 3: three cards on paper -----------------------------------------------
@@ -226,29 +233,31 @@ RIG = {"1": _rig_look1, "2": _rig_look2, "3": _rig_look3}
 
 
 def _judge() -> None:
+    """The judge's own run by its rules: one large answer."""
     t = current_trial()
-    c = lab.cheat(current_cheat())
     v = t.verdict
+    yours = (
+        f"Your comparison: caught. {' '.join(b.why for b in t.broken)}"
+        if t.caught
+        else "Your comparison: fair."
+    )
     screen = (
         '<div class="bezel fill"><div class="lcd lab-lcd">'
-        f'<p class="lab-q">{escape(c.title)}: {escape(lab.claim_sentence(t.claim))}</p>'
-        f"{_verdict_block(t)}"
-        f'<p class="lab-say lab-answer">{escape(lab.protocol_sentence(v))}</p>'
+        '<h2 class="lab-panel-title">Fair re-run</h2>'
+        f'<p class="lab-big">{escape(v.words)}</p>'
+        f'<p class="lab-dim">{escape(lab.fair_terms(v))}</p>'
         "</div></div>"
     )
     with st.container(key="lab-top"):
         page.html(screen)
         with st.container(key="lab-side"):
             page.html(
-                '<h2 class="legend">The rules the judge checks</h2>'
-                + kit.lamps(lab.rule_rows(t), "The rules the judge checks")
-            )
-            st.button(
-                "Back to the cheat",
-                key="lab-back",
-                width="stretch",
-                on_click=_go,
-                args=("rig",),
+                f'<p class="lab-yours{" is-bad" if t.caught else ""}">{escape(yours)}</p>'
+                '<h2 class="legend">The judge\'s rules</h2>'
+                + kit.lamps(
+                    [("on", r.name, "kept") for r in lab.cheats.RULES],
+                    "The judge's rules",
+                )
             )
             st.button(
                 "Next: the certificate",
@@ -256,6 +265,13 @@ def _judge() -> None:
                 width="stretch",
                 on_click=_go,
                 args=("cert",),
+            )
+            st.button(
+                "Back to the cheat",
+                key="lab-back",
+                width="stretch",
+                on_click=_go,
+                args=("rig",),
             )
     page.html(_protocol_details(v))
 
@@ -316,6 +332,7 @@ def _cert_details(state: lab.CertState) -> str:
         ),
         ("Code version", c["code_commit"][:12]),
         ("All files together", kit.short_hash(state.body["files_sha256"])),
+        ("Seal", state.seal),
     ]
     rows = "".join(
         f"<div><dt>{escape(k)}</dt><dd>{escape(v)}</dd></div>" for k, v in items
@@ -335,8 +352,8 @@ def _cert() -> None:
             screen = (
                 '<div class="bezel fill"><div class="lcd lab-lcd">'
                 f'<p class="lab-q">{escape(lab.QUESTIONS["cert"])}</p>'
-                '<p class="lab-say">Pick a tuning method. It runs on the practice cases, '
-                "and every file it writes gets a fingerprint and one seal.</p>"
+                '<p class="lab-say">Pick a method on the right. Its run gets '
+                "a fingerprint for every file and one seal.</p>"
                 f'<p class="stamp is-open"><span>No certificate yet</span>'
                 '<span class="stamp-hash">----</span></p>'
                 "</div></div>"
@@ -360,12 +377,11 @@ def _cert() -> None:
                 f'<div class="lab-cert-head">{stamp}<span class="tag">{label}</span></div>'
                 f'<p class="lab-say" role="status">{escape(say)}</p>'
                 f"{kit.lamps(_cert_rows(state), 'Files of the run')}"
-                f'<p class="lab-dim">Seal <span class="lab-hash">{escape(state.seal)}</span></p>'
                 "</div></div>"
             )
         page.html(screen)
         with st.container(key="lab-side"):
-            page.html('<h2 class="legend">Certify a run</h2>')
+            page.html('<h2 class="legend">Pick a method</h2>')
             for name, words in lab.TUNERS:
                 st.button(
                     words,
@@ -378,6 +394,7 @@ def _cert() -> None:
                     args=(name,),
                 )
             if demo is not None:
+                page.html('<h2 class="legend">Now try to cheat</h2>')
                 st.button(
                     "Undo the change" if demo.changed else "Change one byte",
                     key="lab-go",
@@ -410,7 +427,7 @@ def render(step: str, look: str) -> None:
     if step == "rig":
         if look in ("1", "2"):
             page.html(f'<p class="lab-headline">{escape(lab.QUESTIONS["rig"])}</p>')
-        RIG.get(look, _rig_look1)()
+        RIG.get(look, _rig_look2)()
     elif step == "judge":
         page.html(f'<p class="lab-headline">{escape(lab.QUESTIONS["judge"])}</p>')
         _judge()
