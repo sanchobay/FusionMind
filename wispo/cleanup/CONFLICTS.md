@@ -5,6 +5,11 @@ Checked 2026-12-10 without merging. `feature/judge-mode` was fetched read-only a
 from `main` = `a5df440`. Method: `git diff --name-only a5df440 <branch>` for both sides, then
 `git merge-tree --write-tree` (an in-memory merge: it writes no branch, ref or working-tree file).
 
+**Re-checked** against the newer judge-mode head `a931cfd` (3 more commits: `.streamlit/config.toml`, the lab
+in `dashboard/`, `src/fusionmind_judge/cheats.py`, `wispo/judge/`). They do not touch `README.md` or `TEAM.toml`
+and do not overlap with cleanup. The result below is unchanged: 2 conflicting files, the other judge-mode files
+merge cleanly.
+
 ## Result
 
 | File | Conflict | Why |
@@ -12,7 +17,7 @@ from `main` = `a5df440`. Method: `git diff --name-only a5df440 <branch>` for bot
 | `wispo-materials/v4/_tools/TEAM.toml` | **yes**, 1 hunk | both edit Yelzhan's `role` line |
 | `README.md` | **yes**, 3 hunks | judge-mode restructures the README for the jury; cleanup edits the status section |
 
-No other file is changed on both sides. The other 34 judge-mode files (`LICENSE`, `src/fusionmind_judge/`,
+No other file is changed on both sides. The other judge-mode files (34 at `33814a6`, plus `.streamlit/config.toml` at `a931cfd`: `LICENSE`, `src/fusionmind_judge/`,
 `dashboard/` lab, `tests/test_judge_*`, `docs/IMPACT.md`, `wispo/judge/`, `build_site.py`, `qr-site/index.html`)
 and the cleanup moves to `archive/`, the removed organizer files and the untracked `.claude/` and `.agents/`
 merge without conflict. No judge-mode file links to a path that cleanup moved or removed; `wispo/judge/PROGRESS.md:9`
