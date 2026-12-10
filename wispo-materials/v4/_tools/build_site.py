@@ -57,7 +57,24 @@ STANDS = (
 # (wispo/results/RESULT-PAGE.md, section 1). Example of the fields, NOT a result:
 # RESULT = {"outcome": "<decide(...).outcome>", "low": L, "high": U, "c": left_only_failed, "b": right_only_failed,
 #           "j": both_failed, "n": n, "run_id": "<run_id>", "date": "YYYY-MM-DD", "commit": "<sha of the results commit>"}
-RESULT: dict | None = None
+# Filled from results/tier1-v1/test/tier1-v1__test__3b51bc7492686c36/summary.json (results commit on main, 10 December 2026):
+# comparisons[block "E-P", contrast ["C", "B2"]].metrics.iae; rules frozen 10 December 2026.
+RESULT: dict | None = {
+    "outcome": "no practical difference",
+    "low": -0.05664967950696642,
+    "high": -0.02961011700048033,
+    "c": 0,
+    "b": 0,
+    "j": 0,
+    "n": 400,
+    "run_id": "tier1-v1__test__3b51bc7492686c36",
+    "date": "2026-12-10",
+    "commit": "79662483f901cc08d9f1888605a125e11e2d45e7",
+    # shown only when present
+    "median": -0.04119219285418563,
+    "method_medians": (("C", 4.927794265544528), ("B2", 4.965577126885637), ("B1", 6.246164876868111),
+                       ("legacy_ffp", 11.701598337593575)),
+}
 REPO_SRC = V4.parents[1] / "src"  # the repository's src folder, for the decision rule
 # headline and sentence per rule (and per reason for rule 6), the same English as RESULT-PAGE.md section 3
 OUTCOME_TEXT = {
@@ -193,15 +210,22 @@ def result_section(result: dict | None) -> str:
     sha = str(result["commit"])
     commit = (f'<a href="{esc(CODE_URL)}/commit/{esc(sha)}" rel="noopener">{esc(sha[:12])}</a>' if CODE_OPEN
               else f'<span class="nw">{esc(sha[:12])}</span> (private repository)')
+    median = (f"Median paired difference in IAE (C minus B2): {_bound(result['median'])}; "
+              if "median" in result else "")
+    methods = ""
+    if result.get("method_medians"):
+        methods = ("<br>Descriptive median IAE per method: "
+                   + ", ".join(f"{esc(str(name))} {value:.2f}" for name, value in result["method_medians"]) + ".")
     facts = (
-        f"95% interval of the median difference in IAE (C minus B2): [{_bound(result['low'])}, {_bound(result['high'])}]; "
+        median
+        + f"95% interval of the median difference in IAE (C minus B2): [{_bound(result['low'])}, {_bound(result['high'])}]; "
         f"practical margin \u00b10.5."
     )
     fails = f"Failures: C only {result['c']}, B2 only {result['b']}, both {result['j']} (of {result['n']} paired cases; cap 20 per method)."
     return (
         '<section class="result" id="result" aria-label="Result">'
         f'<p class="rk">Final comparison (tracking, C \u2212 B2): {esc(head)}</p><p>{esc(text)}</p>'
-        f'<p class="rf">{esc(facts)}<br>{esc(fails)}<br>Run {esc(str(result["run_id"]))}, {esc(str(result["date"]))}. '
+        f'<p class="rf">{esc(facts)}<br>{esc(fails)}{methods}<br>Run {esc(str(result["run_id"]))}, {esc(str(result["date"]))}. '
         f"Results commit: {commit}.</p>"
         "<p class=\"rf\">One protected run on a dimensionless one-equation test bench; it says nothing about fusion hardware.</p>"
         "</section>"
