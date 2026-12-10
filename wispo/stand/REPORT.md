@@ -37,6 +37,7 @@ Details: `wispo/check/DEV-SELF-CHECK.md`.
 ## Screenshots
 
 - Lab step 4: `wispo/judge/screens/lab-v2-step4-fair.png`, `lab-v2-step4-budget.png`, `lab-v2-step4-peek.png`.
+  CAUGHT in the dark theme: `lab-v2-step4-dark-budget.png`, `lab-v2-step4-dark-peek.png`. A caught file gets a red screen (pale in light, muted in dark); FAIR keeps the green one.
 - QR site: `wispo/results/qr-site-result-pending-desktop.png`, `qr-site-result-pending-phone.png`.
 
 ## Open for people

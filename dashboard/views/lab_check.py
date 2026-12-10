@@ -53,7 +53,11 @@ def _num(value) -> str:
 
 
 def _answer(c: lab_check.Checked) -> str:
-    """The left panel: what the judge says about the file."""
+    """The left panel: what the judge says about the file.
+
+    A caught file gets a red screen (``is-caught``); the theme picks pale or muted red.
+    """
+    screen = "lcd lab-lcd"
     if c.result is None:
         body = (
             '<div class="lab-verdict is-bad is-big" role="status">'
@@ -78,8 +82,9 @@ def _answer(c: lab_check.Checked) -> str:
             f'<p class="lab-verdict-word">{kit.lamp("bad")}<span>Caught</span></p></div>'
             f'<ul class="lab-check-list">{whys}</ul>'
         )
+        screen += f" is-caught on-{page.current_theme()}"
     return (
-        '<div class="bezel fill"><div class="lcd lab-lcd">'
+        f'<div class="bezel fill"><div class="{screen}">'
         '<h2 class="lab-panel-title">The judge says</h2>'
         f'<p class="lab-check-file"><span class="tag">{escape(c.label)}</span> '
         f"{escape(c.name)}</p>{body}</div></div>"

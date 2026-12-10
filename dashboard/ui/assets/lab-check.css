@@ -12,3 +12,6 @@
 .stApp .stMainBlockContainer .lab-check-list { margin: var(--s3) 0 0; padding-left: 1.1em; }
 .stApp .stMainBlockContainer .lab-check-where { margin: 0 0 var(--s2); font: 400 var(--f18)/1.4 var(--sans); }
 .stApp .st-key-lab-check-side .stamp { margin-top: var(--s4); }
+/* A caught file: the judge's screen turns red, in the palette of the red "broken" text. */
+.stApp .stMainBlockContainer .lab-lcd.is-caught { background: var(--key); background: color-mix(in srgb, var(--bad) 13%, var(--key)); }
+.stApp .stMainBlockContainer .lab-lcd.is-caught.on-dark { background: var(--lcd); background: color-mix(in srgb, var(--bad) 17%, var(--lcd)); }
