@@ -85,3 +85,86 @@ Checks: `ruff check .` → All checks passed; `ruff format --check .` → 105 fi
 `pytest tests` → 545 passed; `pytest dashboard/tests` → 268 passed.
 
 Open question: the README links two posters (v4, and Sanzhar's jury set). Which one is the jury's poster is for Sanzhar to decide.
+
+---
+
+## F + C + D. The lab, the cheating demo, the certificate: done (built on look 1)
+
+Commits: `039defa` (C, logic), `557c699` (D, certificate + CLI), `3a06051` (lab screens), plus this one (screenshots).
+
+### Key decision: the lab is a separate entry point, not a fourth screen in the jury navigation
+The existing tests pin the jury navigation exactly: `test_the_default_is_the_jury_view` asserts
+`page.available() == ("overview", "break", "tamper")`, and `test_a_fresh_app_is_in_the_jury_view` checks the
+keys `nav-overview/nav-break/nav-tamper`. Registering a new screen would mean changing those two tests, which
+AGENTS.md rule 5 forbids without approval naming the test. So the lab is **new files only**:
+`dashboard/lab_app.py` (entry point), `dashboard/run_lab.py` (launcher with the same offline flags as `run.py`),
+`dashboard/views/lab.py`, `dashboard/backend/lab.py`, `dashboard/ui/assets/lab.css`. Existing screens unchanged.
+- Locally: `python dashboard/run_lab.py` (port 8502). The old dashboard is still `python dashboard/run.py`.
+- Streamlit Cloud (`fusionmind-lab.streamlit.app`): main file `dashboard/lab_app.py`.
+- **Question for Sanzhar:** if you want the lab inside the jury navigation, the change is 2 lines in
+  `dashboard/ui/page.py` (SCREENS) + `dashboard/views/registry.py` (RENDER) and updating the expected tuple in the
+  two tests named above. That needs your approval naming those tests.
+
+### Lab design (F): three variants of the main screen, the build uses look 1
+Screenshots in `wispo/judge/screens/` (1440×900, @2x):
+| Look | File | Idea |
+|---|---|---|
+| **1 (default, everything built on it)** | `lab-variant-1-rig.png`, `lab-variant-1-rig-dark.png` | "Instrument", one step at a time: on the left a screen with a big claim and two numbers, on the right three cheat keys, one knob and one orange "Ask the judge" key. The verdict is on step 2. |
+| 2 | `lab-variant-2-rig.png` | "Side by side": the cheater's claim and the judge's verdict (CAUGHT + 3 rule lamps) on one screen, updating live from the knob. Steps 1 and 2 merged. |
+| 3 | `lab-variant-3-rig.png` | "Three cards": a big question and three cards (one cheat each, with its own knob and a small verdict). No screen; calm, like paper. |
+
+Switching: the `look` address parameter: `?look=1|2|3` (for example `http://localhost:8502/?look=2`). Looks 2 and 3 redraw only
+the first step; steps 2–3 are shared. To make another look the default, change `DEFAULT_LOOK` in `dashboard/views/lab.py`.
+Each step has a question heading, one sentence, one main (orange) key and a big result; details sit behind
+"More detail". English, no jargon (the jury-view wording rules apply to the lab's own tests). Style: the existing "Bench instrument"
+tokens, nothing new. Red only means "caught". There is no green token in `ui/tokens.py` (only `bad`); "fair" is a filled
+lamp on the screen. If you want green, that is one new `good` token in `tokens.py` (an existing file, not touched).
+
+### C. "How benchmarks get cheated" (step 1 + step 2)
+- Logic: `src/fusionmind_judge/cheats.py` (new package; the core is only imported). Made-up world, fixed seed 20261211.
+  **Method A and Method B are the same random search**, so any lead is the cheat's doing.
+  1. Extra budget: A 50 tries vs B 5 → "Method A shows 39% lower error". Caught: Equal budget.
+  2. Tune→check leak: A is scored on the cases it was tuned on → 9% "advantage". Caught: Separate check cases.
+  3. Best of 20 seeds: → 35% "advantage". Caught: One seed, fixed in advance.
+  The judge's own run (100 tries each, 200 new cases, one seed): the four-outcome rule
+  `fusionmind_devanalysis.decision.decide_from_iae` (used unchanged as a library, with A/B outcome names) →
+  **"No practical difference"**. On seeds 1–30 it never says "better" (26× no difference, 4× unclear).
+- The knob moved to its fair end (5/5 tries, peeking off, 1 run) → "FAIR. Every rule holds."
+- Notice on steps 1–2, large and first: "Demonstration on made-up data. This is not a result of the project's
+  comparison of its two tuning methods." + the label `demonstration · made-up data · not evidence`.
+  **Deviation from the task wording:** the task asks for "…not a C vs B2 comparison result" and "dev/synthetic"; in the jury view the
+  codes "C", "B2" and the word "dev" are banned by tests (`CODES`, `JARGON`), so the same meaning is in plain words.
+- No C/B2 numbers anywhere (no project data at all: neither dev nor tune/test is read).
+- CLI: `python -m fusionmind_judge demo`.
+
+### D. Check certificate (step 3)
+- `src/fusionmind_judge/certificate.py` + CLI `python -m fusionmind_judge certify|verify`.
+- Any tuner from the openbench registry; the exploratory `exploratory_bayes` is registered as the example of a plug-in.
+  The run goes through `fusionmind_openbench.run_bench` (practice cases only, all bench checks).
+- Certificate (`certificate.json` + self-contained `certificate.html` that prints to A4): method, label
+  (`exploratory · dev · not evidence` for Bayes, the bench's label for random_search), split, budget, seed, number of
+  cases + hash of their inputs, verification policy (`fusionmind-verification-v2`), environment fingerprint (core
+  `verification_environment()`, SHA-256), code commit, SHA-256 of every file, one hash of all files, and the seal (SHA-256 of
+  the certificate). Hashing = the core's `protocol.digest` + `config.canonical_json`, no second mechanism.
+  There is no existing SHA-256 manifest for openbench runs (the core manifest is only for evaluator runs, and
+  "Try to cheat" works with that), so the certificate is a separate document on the same primitives.
+- `verify` names changed / missing / added files, an edited certificate (seal does not match) and a full
+  forgery (`--expect SEAL` compares with the seal you were given).
+- **No QR:** the lock has no QR library and new dependencies are not allowed. Instead: the seal in large type + a text
+  instruction for checking. (Option for later: generate the QR with an external tool from the seal.)
+- In the lab: "Bayesian search" / "Random search" → certificate, all lamps "matches"; "Change one byte" →
+  "CHECK FAILED", "Change detected in openbench-diagnostics.csv."; "Undo the change" → matches again; "Download the
+  certificate" (HTML). Files live only in a temporary folder.
+  It is not merged into "Try to cheat": that screen checks the core's evaluator run manifest, a different object.
+
+### Checks
+- `ruff check .` → All checks passed; `ruff format --check .` → 116 files already formatted.
+- `pytest tests` → **585 passed** (was 545; +40 new: `test_judge_cheats.py`, `test_judge_certificate.py`).
+- `pytest dashboard/tests` → **310 passed** (was 268; +42 new: `test_lab.py`). Existing tests not changed.
+- `git diff main -- src/fusionmind configs` → empty. No new dependencies.
+- The lab opens without errors in Chromium (no page exceptions, no JS errors), offline.
+
+### Screenshots (`wispo/judge/screens/`)
+`lab-variant-{1,2,3}-rig.png`, `lab-variant-1-rig-dark.png`, `lab-rig-cheat{2,3}.png`,
+`lab-judge-cheat{1,2,3}.png`, `lab-cert-empty.png`, `lab-cert-bayes.png`, `lab-cert-tampered.png` (red check),
+`lab-cert-restored.png`. Taken automatically with Playwright + Chromium against the running lab.
