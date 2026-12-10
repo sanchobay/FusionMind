@@ -4,8 +4,9 @@ Usage: python build_site.py --site <folder> [--handout <pdf>] [--steps-film <mp4
 
 Files: index.html, fonts (with their OFL licences), media (two silent films of the lab and their first frames),
 the handout PDF. Nothing is fetched from the network by the page. The folder's .vercel link is kept.
-Result box: RESULT = None shows "not run yet". After the results commit, fill RESULT from summary.json
-(wispo/results/RESULT-PAGE.md); the outcome is recomputed with the project's decision rule before the page is written.
+Result box: RESULT = None shows no result box (the owner asked to remove the "not run yet" box, 10 December).
+After the results commit, fill RESULT from summary.json (wispo/results/RESULT-PAGE.md); the outcome is recomputed
+with the project's decision rule before the page is written, and the box appears.
 Code button: until CODE_OPEN is True (the repository is public) the button is not a link.
 Lab button: the lab on Streamlit Cloud (LAB_URL).
 """
@@ -112,13 +113,6 @@ OUTCOME_TEXT = {
         ),
     ),
 }
-NOT_RUN = (
-    "Final comparison: not run yet.",
-    (
-        "The rules are drafted, not frozen. The outcome will be posted here whatever it shows: C ahead, B2 ahead, "
-        "no practical difference, or no conclusion."
-    ),
-)
 GENERATED = ("index.html", HANDOUT_NAME, "fonts", "media")
 # words and marks that must not appear in the visible text of the page
 BANNED = re.compile(
@@ -180,11 +174,9 @@ def _bound(value) -> str:
 
 
 def result_section(result: dict | None) -> str:
-    """The result box: "not run yet", or the outcome with its interval, failures, run ID, date and commit."""
+    """The result box: nothing while RESULT is None, else the outcome with its interval, failures, run ID, date and commit."""
     if result is None:
-        head, text = NOT_RUN
-        return (f'<section class="result pend" id="result" aria-label="Result"><p class="rk">{esc(head)}</p>'
-                f'<p>{esc(text)}</p></section>')
+        return ""
     need = ("outcome", "low", "high", "c", "b", "j", "n", "run_id", "date", "commit")
     missing = [k for k in need if k not in result]
     if missing:
