@@ -1,5 +1,4 @@
-# M3 draft. Roles, seed and metric thresholds below are illustrative.
-# Protected split sample counts and final G2 values are pending.
+# tier1-v1 suite, frozen at G2 (see protocol/tier1-v1.prereg.toml).
 suite_version = "tier1-v1"
 suite_seed = 103
 test_split_id = 2
@@ -8,6 +7,8 @@ L_min = 12
 
 [samples]
 dev = 4
+tune = 32    # ADR-007 Part B, U-08 tuning batch (samples.tune=32)
+test = 400   # ADR-007 Part B, U-19 (400 test cases per family)
 
 [[families]]
 id = "step"

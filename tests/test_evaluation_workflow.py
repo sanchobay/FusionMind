@@ -3,6 +3,7 @@
 import ast
 import csv
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -113,11 +114,26 @@ def prepare_prereg(root, *, tuning_edit=lambda text: text, suite_seed=103):
     write(
         root,
         SUITE_PATH,
-        suite_path.read_text(encoding="utf-8")
+        re.sub(
+            r"^(tune|test) = .*\n",
+            "",
+            suite_path.read_text(encoding="utf-8"),
+            flags=re.MULTILINE,
+        )
         .replace("dev = 4", "dev = 4\ntune = 2\ntest = 1")
         .replace("suite_seed = 103", f"suite_seed = {suite_seed}"),
     )
     schedule = (root / SCHEDULE).read_text(encoding="utf-8")
+    # Final G2 configs already carry protected values; replace them with fixture sizes.
+    schedule = re.sub(
+        r"^test_(resamples|seed) = .*\n", "", schedule, flags=re.MULTILINE
+    )
+    schedule = re.sub(
+        r"^variants = .*$",
+        "# Ordered sensitivity grid pending G2.",
+        schedule,
+        flags=re.MULTILINE,
+    )
     schedule = schedule.replace(
         "dev_seed = 912", "dev_seed = 912\ntest_seed = 8\ntest_resamples = 19"
     )
@@ -126,6 +142,7 @@ def prepare_prereg(root, *, tuning_edit=lambda text: text, suite_seed=103):
         "variants = [{alpha = 0.18}, {K = 1.1}]",
     )
     controls = (root / CONTROLLERS).read_text(encoding="utf-8")
+    controls = controls.split("\n[tuning]\n", 1)[0].rstrip("\n") + "\n"
     fixture_settings = """
 [tuning]
 M = 8

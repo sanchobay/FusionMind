@@ -1,5 +1,4 @@
-# M2 illustrative, dimensionless assumptions for checking the simulation core.
-# This is an editable configuration and carries no experiment or freeze identity.
+# tier1-v1 plant and profile parameters (dimensionless), frozen at G2 (see protocol/tier1-v1.prereg.toml).
 
 [parameters.alpha]
 dtype = "float"
