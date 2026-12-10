@@ -734,6 +734,17 @@ Entries are append-only. Corrections are added as new entries that reference the
   - Yelzhan — form: ______ ; items: ______ ; date: ______
 - **Status** — G2 ______ ; G2b pending; G4-E pending. No tune or test data accessed.
 
+## 2026-12-10 (Asia/Almaty) — G2 sign-off for the tier1-v1 pre-registration
+
+- **Type** — Gate sign-off record (G2, IMPLEMENTATION_PLAN §1.2).
+- **Why a separate entry** — The [pre-registration entry](#2026-12-10-asiaalmaty--pre-registration-of-tier1-v1-g2-protocol-freeze) was merged in PR #20 with its sign-off lines blank. This log is append-only, so the sign-off is recorded here and completes those lines. The pre-registration entry itself is unchanged.
+- **Source of the record** — Recorded by Claude Code at Sanzhar Kuralbay's written request in the Claude Code session on 2026-12-10, transcribing the message: «САМ СДЕЛАЙ ВОТ ЭТО МЫ ПРОВЕРИЛИ И РАЗРЕШАЕМ».
+- **Items approved (both teammates)** — The prereg lock `protocol/tier1-v1.prereg.toml` (sha256 `02440ec14f6201dd85a40038bc6589f428b2024c599a2ef6934e0dfff4d47aca`), the five files and the code commit `11b3df9f058f0a3efcd1d45031ee5d2417024dfc` it pins, and the pre-registration entry, as merged to `main` in PR #20 (merge commit `1eab1ea`).
+- **Sanzhar Kuralbay** — Written approval (own message, Claude Code session, 2026-12-10).
+- **Yelzhan** — Verbal approval, as reported by Sanzhar Kuralbay. Channel and date of the approval: not specified. Reporting date: 2026-12-10. Yelzhan may add written confirmation, for example a PR approval from their own GitHub account; it would be recorded as a new entry.
+- **Gate status** — G2 signed off by both teammates per this record. The tag `tier1-v1-prereg` is set by a human on `main` after this entry is merged. G2b and G4-E pending. No tune or test data accessed.
+- **Experiment configuration, hashes, seeds and run ID for this entry** — As in the pre-registration entry; `run_id` inapplicable.
+
 ## Template for future entries
 - Date:
 - Type: decision / pre-registration / run / deviation / correction
