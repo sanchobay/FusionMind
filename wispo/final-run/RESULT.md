@@ -62,6 +62,57 @@ None. No `summary.json`, `manifest.json` or episodes were produced.
    human under AGENTS.md rule 1.
 6. Apply the decision rule to the committed `summary.json`.
 
+## Checklist for the human operator (recorded Mac only)
+
+Added 2026-12-10. Sources: TRD §7.5–§7.6, `docs/IMPLEMENTATION_PLAN.md:26-27` (G2, G2b rows),
+`docs/RESEARCH_LOG.md` 2026-12-08 entries. Every step below is human-only (AGENTS.md rule 1); agents may
+only prepare drafts. All steps happen on `main` via merged PRs; the second teammate reviews each PR
+(TRD §7.6). Values marked *draft* come from the unapproved G2 review copies quoted in
+`wispo-materials/reports/PROMPT-CLAUDE-TIER1-RUN.md`, not from an approved source.
+
+### Red now (as of 2026-12-10, `main` = `a5df440`)
+
+- [ ] Team decision to leave the G4-I path (selected 2026-12-08) and Yelzhan's written agreement to run.
+- [ ] ADR-007 Part B ("none fixed yet") and the open dev-analysis questions (rule to freeze, rule 5,
+      5% a priori, training batch).
+- [ ] Repository adoption PRs for the December 8 records: C-20 substitution and the TRD §7.3 same-host
+      amendment ("takes effect when a reviewed PR … is merged").
+- [ ] Final configs: `test` count, `[tuning]`, seeds (*draft*: `tune = 32`, `test = 400`,
+      `test_resamples = 9999`, `test_seed = 20261203`, `tuning_seed = 20261201`, M = 1000, n_T = 32).
+- [ ] No `protocol/`, no tags `tier1-v1-prereg` / `tier1-v1-gains`, no tune results.
+- [ ] Registered environment: this check ran on Linux (pin `9b3ea637…753a`); the protected runtime
+      needs the recorded Mac reproducing `148c36c8…2f6c`.
+
+### Order of steps
+
+**Before G2**
+1. Close the red decisions above in writing (IMPLEMENTATION_PLAN §1.2 form), merge the adoption PRs.
+2. On the recorded Mac: fresh `.venv` from `requirements-lock.txt` (Python 3.11), `pip install -e . --no-deps`,
+   `pip check`; `python -m fusionmind.cli verify --environment` must print `148c36c8…2f6c`.
+3. `ruff check .`, `ruff format --check .`, `pytest -q` green on the exact revision; CI green.
+4. Merge the final configs (§7.5 G2-immutable items) via a reviewed PR.
+
+**G2 — protocol freeze (TRD §7.6 step 1)**
+5. Operator's exposure and split-identity checks (RESEARCH_LOG 2026-12-08), recorded.
+6. Write and review `protocol/tier1-v1.prereg.toml`: `suite_version`, `suite_seed`, `test_split_id`,
+   full `code_commit`, `verification_environment_sha256`, `[files]` with SHA-256 of every frozen config.
+7. RESEARCH_LOG pre-registration entry; merge; tag `tier1-v1-prereg`; human G2 sign-off.
+8. `python -m fusionmind.cli verify --frozen` passes.
+
+**Tuning (step 2)**
+9. Clean tree (`git status --porcelain --untracked-files=all` empty), on `main`, HEAD descends from
+   `tier1-v1-prereg`: `python -m fusionmind.cli evaluate --split tune`.
+10. Commit `results/tier1-v1/tune/<run_id>/` via a reviewed PR.
+
+**G2b — gains freeze (step 3)**
+11. Draft `protocol/tier1-v1.gains.toml` (gains of B1, B2, C, C_nom; joint tuning manifest hash).
+12. `python -m fusionmind.cli verify --gains-lock <draft.toml>` passes.
+13. Commit the gains lock; tag `tier1-v1-gains`; human G2b sign-off.
+
+**Then (not part of this checklist):** one held-out attempt `evaluate --split test` (step 4), results
+commit with `verify --ancestry` and `verify --summary` (step 5), and the 4-outcome rule on the
+committed `summary.json`. A crash or refusal is never re-run without a RESEARCH_LOG deviation entry.
+
 ## Human decisions
 
 Unchanged — pending human sign-off. G2, G2b and G4-I remain pending.
