@@ -4,7 +4,7 @@
 - Ты в облачной сессии в репо sanchobay/FusionMind, НЕ на Windows ПК. Все пути вида C:\Projects\... ниже замени на папку `wispo/judge/` в репо: скриншоты в `wispo/judge/screens/`, прогресс в `wispo/judge/PROGRESS.md`, отчёт в `wispo/judge/REPORT.md`.
 - Пункт B: замену постера пропусти (PDF загрузят отдельно), остальное из B делай.
 - Работай в ветке `feature/judge-mode` от актуального main (a5df440). Пушить эту ветку и `deploy/streamlit-cloud` можно. В main не пушить, не мёржить, PR не создавать.
-- Коммиты: автор Turatbek Yelzhan <elzhan.2401@gmail.com>, трейлер `Co-authored-by: Claude <noreply@anthropic.com>`.
+- Коммиты: автор Turatbek Yelzhan <[e-mail removed]>, трейлер `Co-authored-by: Claude <noreply@anthropic.com>`.
 - Если лимит поджимает: порядок важности A → F → C → B → D → G → E.
 
 # Задание для Claude Code: «Судья, которого нельзя обмануть» (FusionMind, WISPO 2026)
@@ -34,7 +34,7 @@
 - `ruff` и `pytest` зелёные: `pytest tests` и `pytest dashboard/tests` (в обоих случаях без падений и без ослабления существующих тестов).
 - НЕ пушить, НЕ мёржить, НЕ создавать PR, не включать auto-merge, не делать force push. Всё остаётся локально. В конце остановись и выдай отчёт. Пуш и деплой решает Ельжан отдельно.
 - Работа в новой ветке `feature/judge-mode` от актуального `main` (сделай `git fetch`; если main ушёл вперёд от a5df440, возьми новый и скажи об этом). Исключение: пункт A (requirements.txt) идёт в отдельной ветке `deploy/streamlit-cloud` от того же main.
-- Коммиты: автор `elzhan.2401@gmail.com` (`git -c user.email=elzhan.2401@gmail.com ...` или настрой в клоне, глобальный конфиг не трогай), в сообщении трейлер `Co-authored-by: Claude`. Мелкие осмысленные коммиты.
+- Коммиты: автор `[e-mail removed]` (`git -c user.email=[e-mail removed] ...` или настрой в клоне, глобальный конфиг не трогай), в сообщении трейлер `Co-authored-by: Claude`. Мелкие осмысленные коммиты.
 - НЕ трогать `C:\Users\TRXpc\a360*` и вообще любую работу A360. НЕ открывать `.env`, credentials и секреты. Пароли и токены не просить и не вставлять никуда.
 - Не трогать чужие сессии Claude Code и Windows Terminal pid 30492.
 - Всё честно: демо помечено как демонстрация, а не результат. Предварительные dev-сравнения подписывай «preliminary / dev, not evidence».
